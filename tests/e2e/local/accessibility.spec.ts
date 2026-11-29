@@ -11,9 +11,11 @@ import {
   makeAdmin,
   resetMock,
   seedCandidate,
+  seedChat,
   seedOwnResponse,
   seedRoom,
   uniqueEmail,
+  userState,
 } from "./helpers";
 
 // Sesión 88 — accesibilidad automática (axe-core, WCAG 2.1 A y AA) de las
@@ -137,6 +139,100 @@ for (const viewport of VIEWPORTS) {
       await expect(page.locator("main")).toBeVisible();
       if (path === "/explorar")
         await expect(page.getByText("Candidata").first()).toBeVisible();
+      await expectNoViolations(page, path);
+      await expectNoHorizontalScroll(page, path);
+    }
+  });
+}
+
+// Sesión 91 — las páginas de detalle (con id) que no auditaban los tests de
+// arriba, en escritorio y en móvil: un chat con un mensaje largo sin espacios
+// (un enlace pegado), el perfil de una candidata, la gestión de una habitación
+// propia (con el aviso de foto demasiado grande), reportar, el detalle del
+// admin, el registro y la cuenta eliminada.
+const LONG_WORD = `https://ejemplo.invalid/${"enlace-larguisimo-sin-espacios".repeat(8)}`;
+/** Un título de 90 caracteres sin espacios (dentro del límite de la app). */
+const LONG_TITLE = "Habitacion".repeat(9);
+
+for (const viewport of VIEWPORTS) {
+  test(`páginas de detalle sin infracciones de axe ni scroll horizontal (${viewport.name})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    const owner = uniqueEmail("a11y-detalle-owner");
+    await loginWithMagicLink(page, owner);
+    await completeOnboarding(page, "Duena Detalle");
+    const othersRoom = await seedRoom(owner, {
+      title: LONG_TITLE,
+      status: "active",
+      complete: true,
+      photos: 1,
+      extra: {
+        description: LONG_WORD,
+        house_rules: LONG_WORD,
+        roommate_preferences: LONG_WORD,
+      },
+    });
+    await page.context().clearCookies();
+
+    for (const path of [
+      "/registro",
+      "/cuenta-eliminada",
+      "/barcelona/habitaciones",
+      `/barcelona/habitaciones/${othersRoom}`,
+    ]) {
+      await page.goto(`${APP}${path}`);
+      await expect(page.locator("main")).toBeVisible();
+      await expectNoViolations(page, path);
+      await expectNoHorizontalScroll(page, path);
+    }
+
+    const email = uniqueEmail("a11y-detalle");
+    await loginWithMagicLink(page, email);
+    await completeOnboarding(page, "Persona Detalle");
+    const ids = getCurrentQuestionnaire().questions.map((q) => q.id);
+    await seedOwnResponse(email, {
+      version: CURRENT_QUESTIONNAIRE_VERSION,
+      questionIds: ids,
+      answer: 2,
+      completed: true,
+    });
+    const candidate = await seedCandidate({
+      name: "Candidata Detalle",
+      version: CURRENT_QUESTIONNAIRE_VERSION,
+      questionIds: ids,
+      answer: 2,
+      bio: LONG_WORD,
+    });
+    const viewerId = (await userState(email)).profile?.id as string;
+    const conversation = await seedChat(viewerId, candidate, {
+      fromA: `Hola, te paso el anuncio: ${LONG_WORD}`,
+      fromB: LONG_WORD,
+    });
+    const ownRoom = await seedRoom(email, { title: LONG_TITLE, photos: 1 });
+    await makeAdmin(email);
+
+    for (const path of [
+      `/explorar/${candidate}`,
+      `/mensajes/${conversation}`,
+      `/habitaciones/${ownRoom}/fotos`,
+      `/habitaciones/${ownRoom}/fotos?error=foto-demasiado-grande`,
+      `/habitaciones/${ownRoom}/editar`,
+      `/habitaciones/${ownRoom}/borrar`,
+      `/reportar/${candidate}`,
+      `/reportar/habitacion/${othersRoom}`,
+      `/admin/usuarios/${candidate}`,
+      `/admin/habitaciones/${othersRoom}`,
+      "/habitaciones",
+      "/admin/habitaciones",
+    ]) {
+      await page.goto(`${APP}${path}`);
+      await expect(page, path).toHaveURL(`${APP}${path}`);
+      await expect(page.locator("main")).toBeVisible();
+      if (path.startsWith("/mensajes/"))
+        await expect(page.getByText(LONG_WORD).first()).toBeVisible();
+      if (path.includes("error=foto"))
+        await expect(page.getByText("no puede superar los 4 MB")).toBeVisible();
       await expectNoViolations(page, path);
       await expectNoHorizontalScroll(page, path);
     }

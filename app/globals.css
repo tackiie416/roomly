@@ -37,4 +37,10 @@
 body {
   background: var(--background);
   color: var(--foreground);
+  /* Sesión 91: un texto de usuario sin espacios (un enlace pegado en la
+     descripción, la bio o el título) desbordaba la página en móvil. Con
+     `anywhere` el navegador lo parte solo cuando no cabe, también dentro de
+     flex y grid (cuenta para el ancho mínimo, a diferencia de break-word).
+     Lo comprueba tests/e2e/local/accessibility.spec.ts. */
+  overflow-wrap: anywhere;
 }
