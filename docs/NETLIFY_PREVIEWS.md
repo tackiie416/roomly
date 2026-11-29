@@ -137,3 +137,27 @@ proceso: no se conecta a nada y nunca imprime un valor ni un ref.
 
 **Límite:** la guarda solo protege si el comando de build la ejecuta (opción
 B de la propuesta). Hoy el build lo define el panel, y no la ejecuta.
+
+## 5. Comprobación del repositorio: `npm run check:netlify-config` (sesión 91)
+
+`scripts/netlify-config-check.mjs` (tests en
+`tests/unit/netlify-config-check.test.ts`, que también corren en la CI sobre
+el `netlify.toml` real). Sin red: solo lee archivos y nunca imprime valores.
+Falla (código 1) si:
+
+- falta `netlify.toml` en la raíz, o le falta `[context.deploy-preview]` o
+  `[context.branch-deploy]`;
+- el `command` de esos contextos no termina en `exit 1`, lleva `||`, `;`,
+  tuberías o sustituciones (`$(…)`, comillas invertidas), o construye o
+  ejecuta la app (`npm`, `npx`, `node`, `next`, `build` fuera de las
+  comillas del `echo`);
+- hay otra clave en esos contextos, claves fuera de una sección u otra
+  sección (`[build]`, `[context.production]`, `[context.<rama>]`…): la opción
+  A no cambia producción;
+- define variables de entorno o contiene algo que parece una clave;
+- hay otro `netlify.toml` en el repositorio: si el panel tuviera un «Base
+  directory», Netlify leería ese y no el de la raíz.
+
+**Lo que no comprueba** (lo confirma el propietario en el panel): que Deploy
+Previews esté en «None», el «Base directory» real, las variables del equipo y
+que el sitio de producción siga construyendo con el comando del panel.

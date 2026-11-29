@@ -98,3 +98,32 @@ describe("proxy — nunca consulta la base de datos", () => {
     expect(ssrMock.dbCalls).toBe(0);
   });
 });
+
+describe("proxy — foto sin JavaScript de más de 5 MB (sesión 91)", () => {
+  const ROOM = "3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b";
+  async function post(headers: Record<string, string>) {
+    const { proxy } = await import("@/proxy");
+    const response = await proxy(
+      new NextRequest(`${ORIGIN}/habitaciones/${ROOM}/fotos`, { method: "POST", headers })
+    );
+    return { status: response.status, location: response.headers.get("location") };
+  }
+
+  it("redirige con 303 a la misma página con el aviso, sin pedir la sesión", async () => {
+    ssrMock.user = { id: "u" };
+    const result = await post({ "content-length": String(6 * 1024 * 1024) });
+    expect(result.status).toBe(303);
+    expect(result.location).toBe(
+      `${ORIGIN}/habitaciones/${ROOM}/fotos?error=foto-demasiado-grande`
+    );
+  });
+
+  it("con Next-Action (JavaScript) o dentro del límite, sigue el camino normal", async () => {
+    ssrMock.user = { id: "u" };
+    expect(
+      (await post({ "content-length": String(6 * 1024 * 1024), "next-action": "x" }))
+        .status
+    ).toBe(200);
+    expect((await post({ "content-length": String(4 * 1024 * 1024) })).status).toBe(200);
+  });
+});

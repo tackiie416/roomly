@@ -4,6 +4,7 @@ import type { Database } from "@/types/database";
 import { getPublicEnv } from "@/lib/env";
 import { isProtectedPath } from "@/lib/auth/protected-routes";
 import { loginPath } from "@/lib/auth/destination";
+import { oversizedPhotoUploadRedirect } from "@/lib/uploads/oversized-upload";
 
 /**
  * Dos responsabilidades, ambas obligatorias en cada request:
@@ -24,6 +25,20 @@ import { loginPath } from "@/lib/auth/destination";
  * (ver docs/SUPABASE_VALIDATION.md y docs/TESTING.md).
  */
 export async function proxy(request: NextRequest) {
+  // Una foto sin JavaScript de más de 5 MB: Next.js respondería con un 500 en
+  // blanco. Se devuelve antes a la página con un aviso (sesión 91,
+  // lib/uploads/oversized-upload.ts). Sin consultar la sesión: la página de
+  // destino aplica sus guards.
+  const oversized = oversizedPhotoUploadRedirect({
+    method: request.method,
+    pathname: request.nextUrl.pathname,
+    nextAction: request.headers.get("next-action"),
+    contentLength: request.headers.get("content-length"),
+  });
+  if (oversized) {
+    return NextResponse.redirect(new URL(oversized, request.url), 303);
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const env = getPublicEnv();

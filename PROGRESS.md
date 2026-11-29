@@ -6,6 +6,82 @@ próximos pasos.**
 
 ---
 
+## 2026-11-29 — Sesión 91: staging reproducible y preparación de la beta cerrada (en local)
+
+Encargo del propietario del 2026-11-29 («Fase final»), con sus restricciones:
+sin proyectos nuevos, sin migraciones remotas, sin B1 ni C-8, sin `uwxb…` ni
+`roomly-validation-2`, sin deploy, sin datos reales y sin merges sin
+autorización.
+
+**Qué se hizo**
+- **Fallos locales de E1 `upload-size`: carrera del test y defecto real.**
+  Evidencia: la CI pasaba 75/75 a la primera; en local, el spec completo
+  fallaba y aislado pasaba. Con un registro de hidratación se vio que
+  `submitWithoutClientCheck` enviaba el formulario antes de que React lo
+  hidratara: el navegador hacía un POST HTML (sin `Next-Action`) y la página
+  quedaba en blanco con «Internal Server Error». Es decir:
+  - la carrera era del test (ahora espera a la hidratación);
+  - lo que dejaba ver era un **defecto real**: sin JavaScript, una foto de más
+    de 5 MB (límite de `bodySizeLimit`) daba ese 500 en blanco. Corregido en
+    `proxy.ts` con `lib/uploads/oversized-upload.ts`: un POST sin
+    `Next-Action` a `/habitaciones/<uuid>/fotos` con `Content-Length` mayor que
+    5 MiB recibe un 303 a la misma página con `?error=foto-demasiado-grande`,
+    que muestra «no puede superar los 4 MB». Ni lee el cuerpo ni consulta la
+    sesión: la página aplica sus guards. Pruebas:
+    `tests/unit/oversized-upload.test.ts`, `auth-proxy.test.ts` y un E1 nuevo
+    sin JavaScript.
+- **Móvil: desbordamiento con textos sin espacios (defecto real).** Un
+  enlace pegado en la descripción, las normas, la bio o un título de 90
+  caracteres desbordaba la página: 580 px de scroll horizontal en la ficha
+  pública a 375 px, y 77 px en `/reportar/habitacion/<id>` en escritorio.
+  Corregido con `overflow-wrap: anywhere` en `body`. El E1 de accesibilidad
+  audita ahora también las páginas de detalle (chat, «Ver perfil», fotos,
+  edición y borrado de una habitación, reportes, detalle del admin, registro,
+  cuenta eliminada, búsqueda y ficha pública), con axe y sin scroll
+  horizontal, en escritorio y en móvil.
+- **Staging** (solo en local, `staging-selftest.sh`):
+  - `scripts/staging/verify-demo-clean.sql` y `seed-demo.sh --verify`
+    (`--cleanup` también verifica): cualquier columna uuid de `public`,
+    `auth.users` y `storage.objects`. `reports` y `admin_action_logs` solo dan
+    un aviso: conservan el UUID por diseño;
+  - `scripts/staging/run.sh`, con los pasos `plan`, `check-config`, `verify`,
+    `install [--apply]`, `seed` y `cleanup`. Lo que escribe exige
+    `STAGING_WRITE_CONFIRM=escribir-en-roomly-staging`, además de la guarda;
+  - `check:deploy-config`: con `DEPLOY_STAGING_SUPABASE_REF` y
+    `DEPLOY_PRODUCTION_SUPABASE_REF`, staging y producción no comparten
+    proyecto. Además, las variables de las herramientas (`STAGING_DB_URL`,
+    `E2E_MAILBOX_CONFIG` y `SUPABASE_VALIDATION_*`) son un error en el entorno
+    de la app;
+  - `docs/STAGING.md`: §3.2 (runbook) y §9 (matriz local/staging por flujo).
+- **Netlify:** `scripts/netlify-config-check.mjs`
+  (`npm run check:netlify-config`, tests en `netlify-config-check.test.ts`).
+  Falla si la opción A deja de estar activa o si hay otro `netlify.toml`.
+  `docs/NETLIFY_PREVIEWS.md` §5. El panel sigue sin confirmar.
+- **Revisión de flujos:** en los registros del servidor solo hay tres
+  `console.warn`, con UUID o rutas de Storage: ningún email, token ni
+  mensaje. Los Server Actions validan en los servicios (esquemas estrictos).
+  El chat pagina con cursor y limita a 30 mensajes por minuto. No se tocó el
+  cuestionario v1 ni el v2.
+
+**Resultados en local** (Chromium preinstalado para E1, orientativo):
+lint, typecheck y `format:check` en verde; `test` 2033/2033; `test:db` en
+verde (1272 líneas `ok`); `test:infra` en verde (547); E1 78/78 con el build de
+producción, `upload-size` incluido en el spec completo; `npm audit` sin
+vulnerabilidades. Smoke: sin URL de despliegue, no se ejecutó.
+
+**Qué queda** (necesita al propietario): crear y marcar el proyecto de
+staging y configurar su Auth; desplegar; las pruebas de `docs/STAGING.md`
+§6, incluido el límite real de 4 MiB; confirmar Deploy Previews en «None»;
+B1, C-8 y las decisiones legales (`docs/PRIVACY_RETENTION.md`).
+
+**Decisiones técnicas**
+- El 303 solo en el envío sin JavaScript. Con JavaScript, el formulario ya
+  avisa antes de enviar, y un 303 a un fetch de React rompería el cliente.
+- Un `reset` del esquema de staging no se implementa a propósito: empezar de
+  cero es crear un proyecto nuevo.
+
+---
+
 ## 2026-11-29 — Sesión 90: merge del PR #47 y opción A de Netlify
 
 Con la autorización del propietario del 2026-11-29 (merge del PR #47 con la

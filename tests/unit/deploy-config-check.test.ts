@@ -171,4 +171,57 @@ describe("checkDeployConfig", () => {
     expect(errors).toEqual([]);
     expect(warnings).toHaveLength(4);
   });
+
+  // Sesión 91: staging y producción nunca comparten proyecto.
+  describe("aislamiento entre staging y producción", () => {
+    const PROD_SITE = { ...VALID, NEXT_PUBLIC_SITE_URL: "https://roomly.example" };
+
+    it("staging no puede apuntar al proyecto de producción", () => {
+      expect(
+        check({ ...VALID, DEPLOY_PRODUCTION_SUPABASE_REF: REF }).errors.join()
+      ).toContain("staging apunta al proyecto de producción");
+    });
+
+    it("staging solo puede usar su ref declarado", () => {
+      expect(check({ ...VALID, DEPLOY_STAGING_SUPABASE_REF: REF }).errors).toEqual([]);
+      expect(
+        check({ ...VALID, DEPLOY_STAGING_SUPABASE_REF: OTHER_REF }).errors.join()
+      ).toContain("DEPLOY_STAGING_SUPABASE_REF");
+    });
+
+    it("producción no puede apuntar al proyecto de staging y solo usa su ref declarado", () => {
+      expect(
+        check(
+          { ...PROD_SITE, DEPLOY_STAGING_SUPABASE_REF: REF },
+          "production"
+        ).errors.join()
+      ).toContain("producción apunta al proyecto de staging");
+      expect(
+        check({ ...PROD_SITE, DEPLOY_PRODUCTION_SUPABASE_REF: REF }, "production").errors
+      ).toEqual([]);
+      expect(
+        check(
+          { ...PROD_SITE, DEPLOY_PRODUCTION_SUPABASE_REF: OTHER_REF },
+          "production"
+        ).errors.join()
+      ).toContain("DEPLOY_PRODUCTION_SUPABASE_REF");
+    });
+
+    it.each([
+      "SUPABASE_VALIDATION_SERVICE_ROLE_KEY",
+      "SUPABASE_VALIDATION_DB_URL",
+      "SUPABASE_VALIDATION_ANON_KEY",
+      "STAGING_DB_URL",
+      "E2E_MAILBOX_CONFIG",
+    ])("%s en el entorno de la app es un error, sin mostrar su valor", (name) => {
+      for (const [env, target] of [
+        [VALID, "staging"],
+        [PROD_SITE, "production"],
+      ] as const) {
+        const { errors } = check({ ...env, [name]: "valor-secreto-ficticio" }, target);
+        expect(errors.join()).toContain(`${name}: es de las herramientas`);
+        expect(errors.join()).not.toContain("valor-secreto-ficticio");
+      }
+    });
+  });
 });

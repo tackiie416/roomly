@@ -12,7 +12,9 @@
 #     se niega a reinstalar;
 #   - preflight.sh pasa P0–P6 sobre la instalación limpia;
 #   - seed-demo.sh carga solo datos ficticios, es idempotente, y --cleanup
-#     los borra sin tocar nada más.
+#     los borra sin tocar nada más;
+#   - (sesión 91) --verify detecta cualquier resto de demostración, también en
+#     Storage, y run.sh exige STAGING_WRITE_CONFIRM para todo lo que escribe.
 # Todo se borra al terminar.
 set -euo pipefail
 
@@ -136,6 +138,38 @@ expect pass "--cleanup borra solo lo ficticio" test "$("${PSQL_STG[@]}" -c "
      and (select count(*) from public.rooms) = 0
      and (select count(*) from auth.users) = 1")" = t
 expect pass "preflight sigue en verde tras limpiar" bash "$ROOT/scripts/staging/preflight.sh"
+
+echo "== verificación de la limpieza (sesión 91)"
+expect pass "--verify en limpio" bash "$ROOT/scripts/staging/seed-demo.sh" --verify
+"${PSQL_STG[@]}" -c "insert into storage.objects (bucket_id, name) values ('room-images', 'de0000de-0000-4000-8000-0000000000a1/x.webp')" >/dev/null
+expect fail "--verify detecta un objeto de Storage de demostración" bash "$ROOT/scripts/staging/seed-demo.sh" --verify
+"${PSQL_STG[@]}" -c "delete from storage.objects where name like 'de0000de-%'" >/dev/null
+"${PSQL_STG[@]}" -c "insert into auth.users (id, email) values ('de0000de-0000-4000-8000-0000000000ff', 'huerfano@ejemplo.test')" >/dev/null
+expect fail "--verify detecta un usuario de demostración" bash "$ROOT/scripts/staging/seed-demo.sh" --verify
+"${PSQL_STG[@]}" -c "delete from auth.users where id::text like 'de0000de-%'" >/dev/null
+expect pass "seed-demo de nuevo" bash "$ROOT/scripts/staging/seed-demo.sh"
+expect fail "--verify falla con los datos cargados" bash "$ROOT/scripts/staging/seed-demo.sh" --verify
+expect pass "--cleanup borra y verifica" bash "$ROOT/scripts/staging/seed-demo.sh" --cleanup
+
+echo "== run.sh (sesión 91)"
+expect pass "plan sin variables ni conexión" with bash "$ROOT/scripts/staging/run.sh" plan
+expect fail "un paso desconocido aborta" bash "$ROOT/scripts/staging/run.sh" deploy
+expect pass "verify (solo lee)" bash "$ROOT/scripts/staging/run.sh" verify
+expect fail "install (dry run) se niega sobre un esquema existente" bash "$ROOT/scripts/staging/run.sh" install
+expect fail "install --apply sin STAGING_WRITE_CONFIRM" env -u STAGING_WRITE_CONFIRM \
+  bash "$ROOT/scripts/staging/run.sh" install --apply
+expect fail "seed sin STAGING_WRITE_CONFIRM" env -u STAGING_WRITE_CONFIRM bash "$ROOT/scripts/staging/run.sh" seed
+expect fail "seed con una confirmación distinta" env STAGING_WRITE_CONFIRM=si \
+  bash "$ROOT/scripts/staging/run.sh" seed
+expect pass "seed no escribió nada sin confirmación" test \
+  "$("${PSQL_STG[@]}" -c "select count(*) from public.profiles")" = 0
+expect pass "seed con STAGING_WRITE_CONFIRM" env STAGING_WRITE_CONFIRM=escribir-en-roomly-staging \
+  bash "$ROOT/scripts/staging/run.sh" seed
+expect fail "cleanup sin STAGING_WRITE_CONFIRM" env -u STAGING_WRITE_CONFIRM bash "$ROOT/scripts/staging/run.sh" cleanup
+expect pass "cleanup con STAGING_WRITE_CONFIRM" env STAGING_WRITE_CONFIRM=escribir-en-roomly-staging \
+  bash "$ROOT/scripts/staging/run.sh" cleanup
+expect fail "seed en otro proyecto (validación): la guarda lo para" env STAGING_WRITE_CONFIRM=escribir-en-roomly-staging \
+  STAGING_DB_URL="$(db_url "$VAL_REF" "$VAL_DB")" bash "$ROOT/scripts/staging/run.sh" seed
 
 if [ "$failed" -ne 0 ]; then
   echo "RESULTADO: staging-selftest FALLIDO" >&2

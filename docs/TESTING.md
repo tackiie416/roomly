@@ -199,6 +199,21 @@ Detalle, con los niveles de evidencia, en `docs/SUPABASE_VALIDATION.md`
 Las secciones siguientes son el registro histórico de cada sesión; lo que
 dicen como "pendiente" puede estar ya superado por esta tabla.
 
+## Sesión 91 (2026-11-29): staging, Netlify y defectos de la beta, en local
+
+- `test` 2033/2033 (nuevos: `oversized-upload.test.ts`,
+  `netlify-config-check.test.ts`, casos en `auth-proxy.test.ts` y
+  `deploy-config-check.test.ts`).
+- `test:db` en verde (1272 líneas `ok`), `test:infra` en verde (547, con la
+  verificación de la limpieza y `run.sh` en `staging-selftest.sh`).
+- E1 78/78 en local (Chromium preinstalado, orientativo): `upload-size` 6
+  (con espera a la hidratación y el caso sin JavaScript de más de 5 MB), y
+  `accessibility` 6 (páginas de detalle con textos sin espacios).
+- Causa de los fallos locales de `upload-size`: el test enviaba antes de la
+  hidratación (POST HTML en vez de la Server Action). En la CI no aparecía.
+- lint, typecheck, `format:check` y `npm audit` (0) en verde. Smoke tests:
+  sin despliegue, no ejecutados. Nada contra Supabase real ni Netlify.
+
 ## Sesión 89 (2026-11-29): previews de Netlify y minimización tras eliminar la cuenta, en local
 
 - `test` 1988/1988 (nuevos: `deploy-preview-check.test.ts` y

@@ -237,6 +237,14 @@ test("un byte de más (sin JavaScript, para llegar al servidor): se rechaza sin 
  * haría un cliente manipulado) y se envía el formulario.
  */
 async function submitWithoutClientCheck(page: Page, bytes: number) {
+  // Sesión 91: esperar a la hidratación. Si el formulario se envía antes de
+  // que React lo hidrate, el navegador hace un POST HTML normal (sin
+  // `Next-Action`) y la prueba deja de medir lo que dice: así fallaba en local
+  // al ejecutar el spec completo, con la máquina cargada.
+  await page.waitForFunction(() => {
+    const form = document.querySelector<HTMLInputElement>('input[name="photo"]')?.form;
+    return !!form && Object.keys(form).some((key) => key.startsWith("__react"));
+  });
   await page.evaluate((size) => {
     const input = document.querySelector<HTMLInputElement>('input[name="photo"]')!;
     const transfer = new DataTransfer();
@@ -296,4 +304,39 @@ test("413 simulado por el proxy local (límite de 4,5 MB delante de la app, no d
   expect(during.some((entry) => entry.path.startsWith("/rest/v1/room"))).toBe(false);
   expect(during.some((entry) => entry.path.startsWith("/storage/v1/"))).toBe(false);
   expect((await roomState(roomId)).images).toHaveLength(0);
+});
+
+test("más de 5 MB sin JavaScript: el proxy devuelve la página con un aviso, en vez del 500 en blanco de Next.js, y no se guarda nada (sesión 91)", async ({
+  page,
+  browser,
+}) => {
+  const { roomId } = await ownerWithRoom(page, "limite-5mb-sin-js");
+  const noJs = await browser.newContext({
+    javaScriptEnabled: false,
+    storageState: await page.context().storageState(),
+  });
+  const p = await noJs.newPage();
+  await p.goto(`${PROXY}/habitaciones/${roomId}/fotos`);
+  const before = actionPosts().length;
+  const logBefore = (await requestLog()).length;
+  await p.locator('input[name="photo"]').setInputFiles({
+    name: "enorme.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.alloc(6 * 1024 * 1024),
+  });
+  await p.getByRole("button", { name: "Subir foto" }).click();
+  await expect(p.getByRole("alert")).toContainText("no puede superar los 4 MB");
+  expect(new URL(p.url()).searchParams.get("error")).toBe("foto-demasiado-grande");
+  await expect(p.locator("body")).not.toContainText(
+    /Internal Server Error|exceeded|bodySizeLimit/i
+  );
+  const [post] = actionPosts().slice(before);
+  expect(post.action).toBeNull();
+  expect(post.status).toBe(303);
+  // La acción no se ejecutó: nada de service_role ni de Storage.
+  const during = (await requestLog()).slice(logBefore);
+  expect(during.some((entry) => entry.apikeyIsService)).toBe(false);
+  expect(during.some((entry) => entry.path.startsWith("/storage/v1/"))).toBe(false);
+  expect((await roomState(roomId)).images).toHaveLength(0);
+  await noJs.close();
 });
