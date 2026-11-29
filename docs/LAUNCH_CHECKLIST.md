@@ -72,7 +72,7 @@ la beta con personas reales:
 - [ ] (C) Preflight P0–P6 (`run.sh verify`) y suite SQL completa (`run.sh rls`,
       sesión 92) en verde contra staging. La api-suite y AU3/AU5 son del
       workflow de validación y no tienen equivalente en staging: lo cubren
-      los smoke tests y las pruebas manuales de `docs/STAGING_RUNBOOK.md` §7.
+      los smoke tests y las pruebas manuales de `docs/STAGING_RUNBOOK.md` §7 y §8.
 - [ ] (P) `SUPABASE_SERVICE_ROLE_KEY` solo en el servidor de staging, nunca en
       `NEXT_PUBLIC_*` (Claude no la configura ni la ve).
 - [ ] (P) Auth: registro abierto solo si se va a probar el alta; URL de

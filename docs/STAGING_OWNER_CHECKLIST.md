@@ -67,7 +67,7 @@ repositorio, en un chat ni en un issue. Aquí solo aparecen nombres.
 - [ ] Sign In / Providers: **Email** activo (magic link). Sin contraseña,
       Google ni Apple.
 - [ ] **Allow new users to sign up: desactivado.** Se abre solo durante la
-      prueba de alta del runbook (§7) y se vuelve a cerrar.
+      prueba de alta del runbook (§8) y se vuelve a cerrar.
 - [ ] Emails → plantilla del magic link: la de Supabase por defecto.
 - [ ] SMTP propio (Resend EU, o el sandbox de Mailtrap para las pruebas),
       con el **seguimiento de clics desactivado**.
@@ -90,8 +90,8 @@ ninguna `SUPABASE_VALIDATION_*`.
 
 En la terminal de quien ejecuta `scripts/staging/`, nunca en el sitio:
 `STAGING_PROJECT_REF`, `STAGING_DB_URL` (secreta), `STAGING_CONFIRM`,
-`DEPLOY_STAGING_SUPABASE_REF` (desde la sesión 93, **obligatoria** para
-escribir y para `check-config`), `DEPLOY_FORBIDDEN_SUPABASE_REFS` y, si ya
+`DEPLOY_STAGING_SUPABASE_REF` (desde la sesión 93, **obligatoria** en toda
+conexión y en `check-config`), `DEPLOY_FORBIDDEN_SUPABASE_REFS` y, si ya
 existe, `DEPLOY_PRODUCTION_SUPABASE_REF`. `STAGING_WRITE_CONFIRM` solo
 durante un paso que escribe, con tu autorización para ese paso.
 
@@ -111,6 +111,10 @@ durante un paso que escribe, con tu autorización para ese paso.
 - [ ] Decidido quién ejecuta cada paso del runbook (§5 en adelante) y que
       cada paso que escribe tiene su autorización expresa.
 
-Cuando estén todas marcadas, la autorización para empezar es, como mínimo:
-`install` (dry run), `install --apply`, `verify`, `rls`, `reconcile` y `seed`
-sobre el ref anotado, y después el despliegue del SHA anotado.
+Cuando estén todas marcadas, la autorización va en dos tiempos:
+
+1. **Conexión** al ref anotado para los pasos 1–7 del runbook (§5): solo
+   comprobaciones, el preflight y el dry run, sin nada que persista.
+2. Con sus resultados, **escritura**: `install --apply`, `verify`, `rls`,
+   `reconcile` y `seed` sobre ese ref y ese SHA (§6), y después el
+   despliegue del SHA anotado (§7).

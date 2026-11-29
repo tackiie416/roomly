@@ -638,6 +638,10 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   `run.sh check-config` exigen también `DEPLOY_STAGING_SUPABASE_REF`; no lo
   vuelvas opcional. Checklist del propietario:
   `docs/STAGING_OWNER_CHECKLIST.md`. Nada ejecutado contra un proyecto real.
+  Tras el PR #51 (`d2976bd`): la guarda exige ese ref en **toda** conexión y
+  el preflight y `--verify` van en sesión de solo lectura. Primera conexión
+  paso a paso: `docs/STAGING_RUNBOOK.md` §5 (sin escribir; la escritura
+  necesita otra autorización).
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni
   modifiques Netlify, Vercel ni Supabase sin autorización.

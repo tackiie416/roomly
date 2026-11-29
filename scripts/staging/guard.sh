@@ -3,8 +3,8 @@
 # scripts/staging/. Nunca imprime valores de variables ni la salida de psql.
 #
 # Para que un script de staging se ejecute, todo esto tiene que cumplirse:
-#   1. existen STAGING_PROJECT_REF y STAGING_DB_URL (se nombran, nunca se
-#      muestran) y STAGING_CONFIRM, que la persona escribe a mano y debe ser
+#   1. existen STAGING_PROJECT_REF, STAGING_DB_URL (se nombran, nunca se
+#      muestran) y DEPLOY_STAGING_SUPABASE_REF, igual al ref, y STAGING_CONFIRM, que la persona escribe a mano y debe ser
 #      exactamente "roomly-staging";
 #   2. el ref tiene formato de project ref, la URL de la base de datos (y
 #      STAGING_SUPABASE_URL, si se da) apuntan a ese mismo ref, y el ref no es
@@ -49,19 +49,23 @@ roomly_staging_guard() {
   done
   for prefix in "${forbidden[@]}"; do
     if [[ "$ref" == "$prefix"* ]]; then
-      echo "ERROR: STAGING_PROJECT_REF es un proyecto prohibido (validación o histórico). Abortado." >&2
+      echo "ERROR: STAGING_PROJECT_REF es un proyecto prohibido (validación, histórico o producción). Abortado." >&2
       return 1
     fi
   done
-  # Sesión 92: si está declarado el ref de staging (el mismo que usa
-  # check:deploy-config), el destino tiene que ser exactamente ese.
-  if [ -n "${DEPLOY_STAGING_SUPABASE_REF:-}" ]; then
-    local declared
-    declared="$(echo "$DEPLOY_STAGING_SUPABASE_REF" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
-    if [ "$ref" != "$declared" ]; then
-      echo "ERROR: STAGING_PROJECT_REF no es el proyecto declarado en DEPLOY_STAGING_SUPABASE_REF. Abortado." >&2
-      return 1
-    fi
+  # Sesión 92: el destino tiene que ser exactamente el ref de staging
+  # declarado (el mismo que usa check:deploy-config). Sesión 93 (tras el PR
+  # #51): obligatorio para cualquier conexión, también las de solo lectura;
+  # un ref no declarado se rechaza.
+  local declared
+  declared="$(echo "${DEPLOY_STAGING_SUPABASE_REF:-}" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
+  if [ -z "$declared" ]; then
+    echo "ERROR: falta DEPLOY_STAGING_SUPABASE_REF (el ref de staging declarado). Abortado." >&2
+    return 1
+  fi
+  if [ "$ref" != "$declared" ]; then
+    echo "ERROR: STAGING_PROJECT_REF no es el proyecto declarado en DEPLOY_STAGING_SUPABASE_REF. Abortado." >&2
+    return 1
   fi
   if [ -n "${STAGING_SUPABASE_URL:-}" ] && [ "$STAGING_SUPABASE_URL" != "https://${ref}.supabase.co" ]; then
     echo "ERROR: STAGING_SUPABASE_URL no corresponde a STAGING_PROJECT_REF" >&2

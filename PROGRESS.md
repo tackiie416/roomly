@@ -6,6 +6,43 @@ próximos pasos.**
 
 ---
 
+## 2026-11-29 — Sesión 93 (continuación): merge del PR #51 y procedimiento del primer staging
+
+Con la autorización del propietario (merge del PR #51, validación final de
+las guardas y procedimiento paso a paso; sin conectar ningún proyecto, sin
+`install --apply`, migraciones, seed, cleanup ni despliegues remotos, sin B1
+ni C-8).
+
+**Qué se hizo**
+- PR #51 integrado con un merge normal (`d2976bd`), tras comprobar la CI
+  obligatoria en verde y el diff (solo las guardas y su documentación).
+- Validación de las guardas contra la lista del propietario. Dos huecos
+  corregidos:
+  - **ref desconocido:** los pasos de solo lectura (`verify`, `rls`,
+    `reconcile`, el dry run) aceptaban cualquier ref con la marca, sin
+    `DEPLOY_STAGING_SUPABASE_REF`. Ahora la guarda lo exige en toda conexión
+    y rechaza un ref no declarado o vacío;
+  - **solo lectura real:** el preflight y `--verify` solo leían por
+    contenido. Ahora abren la sesión con `default_transaction_read_only=on`,
+    como la conciliación.
+  - El mensaje del ref de producción dice ahora «validación, histórico o
+    producción».
+- `staging-selftest.sh` 75/75 (antes 70); `staging-write-confirm-static`
+  5/5. Ensayo local de los pasos 1–7 contra un proyecto simulado, con las
+  salidas reales copiadas al runbook.
+- `docs/STAGING_RUNBOOK.md` §5 nuevo: primera conexión paso a paso
+  (configuración, ref, marca, staging ≠ producción, preflight, dry run,
+  inspección y petición de autorización), con el comando y el resultado
+  esperado de cada paso. Las secciones siguientes se renumeran (6–10).
+  `docs/STAGING_OWNER_CHECKLIST.md`: la autorización en dos tiempos
+  (conexión y escritura).
+
+**Qué queda**
+- El PR de esta continuación, sin merge hasta que se autorice.
+- El checklist del propietario y la autorización de la conexión.
+
+---
+
 ## 2026-11-29 — Sesión 93: merge del PR #50 y preparación final de staging
 
 Con la autorización del propietario del 2026-11-29 (merge del PR #50 y
