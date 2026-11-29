@@ -614,8 +614,11 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
 - **Deploy Previews de Netlify** (sesión 89): no son públicos (Team
   protection), pero su backend no está demostrado
   (`docs/NETLIFY_PREVIEWS.md`). La propuesta para desactivarlos o aislarlos
-  está en `docs/netlify/netlify.toml.proposed`, fuera de la raíz a
-  propósito: activarla cambia Netlify y necesita autorización.
+  está en `docs/netlify/netlify.toml.proposed`. Sesión 90: el propietario
+  adoptó la opción A (2026-11-29) y `netlify.toml` de la raíz hace fallar los
+  previews y las branch deploys sin tocar producción; el ajuste del panel lo
+  hace el propietario. No digas que están desactivados en el panel sin su
+  confirmación, ni los reactives sin un Supabase solo para previews.
   `check:deploy-config` tiene `--target=preview` y `--target=auto`.
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni

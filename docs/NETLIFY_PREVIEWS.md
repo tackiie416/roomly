@@ -49,7 +49,45 @@ la clave service_role de un proyecto con datos, o apuntara a un proyecto de
 validación con el registro abierto, se podrían crear cuentas reales o leer
 datos por las funciones del servidor.
 
-## 3. Qué hacer (decide el propietario; Claude no cambia el panel)
+## 3. Decisión: opción A (2026-11-29)
+
+El propietario adoptó la **opción A** el 2026-11-29: Deploy Previews
+desactivados hasta tener un proyecto de Supabase aislado solo para previews.
+
+**En el repositorio (sesión 90, PR propio, sin fusionar hasta que el
+propietario lo autorice):** `netlify.toml` en la raíz hace fallar a propósito
+el build de `deploy-preview` y `branch-deploy`, con un mensaje que apunta a
+este documento. No tiene `[build]` ni `[context.production]`: producción
+sigue con el comando del panel. Lo fija `tests/unit/netlify-previews-proposal.test.ts`.
+Efecto esperado: desde el merge, cada PR nuevo recibe un Deploy Preview
+**fallido** (check rojo de Netlify) y no se publica nada. El preview del propio
+PR que añade el archivo ya falla así, y eso es la comprobación de que funciona.
+
+**En el panel (lo hace el propietario; Claude no tiene acceso ni inicia
+sesión):** el archivo no evita que Netlify reciba el PR ni que lo intente
+construir. Para que ni siquiera lo intente:
+
+1. Entrar en Netlify con la cuenta propietaria y abrir el proyecto
+   `lovely-tulumba-009360`.
+2. Ir a la configuración del proyecto → «Build & deploy» → «Continuous
+   deployment» → «Branches and deploy contexts» → «Configure».
+3. En «Deploy Previews», elegir «None» (no construir previews de los PR).
+4. En «Branch deploys», elegir que se despliegue solo la rama de producción.
+5. Guardar.
+6. Comprobar: en el siguiente PR, el bot de Netlify no debe comentar un
+   preview listo; si lo intenta antes del cambio del panel, el build debe
+   fallar con «Deploy Previews desactivados en ROOMLY».
+7. Mientras estás ahí, sin copiar valores: revisar los **nombres** de las
+   variables del proyecto y las compartidas del equipo y sus contextos
+   (punto 2 de abajo), y los miembros del equipo.
+
+Las etiquetas del panel son las conocidas por Claude y **no se han podido
+comprobar** desde este entorno (sin red hacia netlify.com): si alguna ha
+cambiado, el ajuste es el de Deploy Previews del apartado de despliegue
+continuo. **Hasta que el propietario lo confirme, no se puede afirmar que los
+previews estén desactivados en el panel.**
+
+## 3.1 Recomendaciones originales (sesión 89)
 
 Recomendado, en este orden:
 

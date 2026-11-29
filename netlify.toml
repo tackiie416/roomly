@@ -1,0 +1,17 @@
+# ROOMLY — Deploy Previews y branch deploys DESACTIVADOS (opción A,
+# decisión del propietario del 2026-11-29; docs/NETLIFY_PREVIEWS.md).
+#
+# Hasta que exista un proyecto de Supabase aislado solo para previews, el
+# build de estos contextos falla a propósito y Netlify no publica nada. No
+# hay sección [build]: el contexto de producción sigue usando el comando del
+# panel, sin cambios.
+#
+# Este archivo complementa, no sustituye, el ajuste del panel (Deploy
+# Previews: «None»). Para volver a activarlos: opción B de
+# docs/netlify/netlify.toml.proposed, con autorización.
+
+[context.deploy-preview]
+  command = "echo 'Deploy Previews desactivados en ROOMLY (docs/NETLIFY_PREVIEWS.md)' && exit 1"
+
+[context.branch-deploy]
+  command = "echo 'Branch deploys desactivados en ROOMLY (docs/NETLIFY_PREVIEWS.md)' && exit 1"

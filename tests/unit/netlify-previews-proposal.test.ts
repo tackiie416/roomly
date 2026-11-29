@@ -1,34 +1,54 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Sesión 89 — la propuesta de netlify.toml (docs/NETLIFY_PREVIEWS.md) no está
-// activa y, tal como está, deja los previews cerrados (el build falla).
-// Si el propietario la activa (copia a la raíz), este test se actualiza en el
-// mismo PR.
+// Sesiones 89 y 90 — Deploy Previews de Netlify (docs/NETLIFY_PREVIEWS.md).
+// Opción A adoptada por el propietario el 2026-11-29: el netlify.toml de la
+// raíz hace fallar a propósito los previews y las branch deploys, y no toca
+// producción. La propuesta (docs/netlify/) conserva la opción B.
 
-const PROPOSAL = "docs/netlify/netlify.toml.proposed";
+function activeLines(text: string): string[] {
+  return text.split("\n").filter((line) => !line.trimStart().startsWith("#"));
+}
 
 function activeBlock(text: string, context: string): string {
-  const lines = text.split("\n").filter((line) => !line.trimStart().startsWith("#"));
+  const lines = activeLines(text);
   const start = lines.findIndex((line) => line.trim() === `[context.${context}]`);
   if (start < 0) return "";
   const end = lines.findIndex((line, i) => i > start && line.trim().startsWith("["));
   return lines.slice(start, end < 0 ? undefined : end).join("\n");
 }
 
-describe("propuesta de netlify.toml", () => {
-  const text = readFileSync(PROPOSAL, "utf8");
-
-  it("no está en la raíz: activarla es una decisión del propietario", () => {
-    expect(existsSync("netlify.toml")).toBe(false);
-  });
+describe("netlify.toml de la raíz (opción A)", () => {
+  const text = readFileSync("netlify.toml", "utf8");
 
   it.each(["deploy-preview", "branch-deploy"])(
-    "el contexto %s falla a propósito (opción A)",
+    "el contexto %s falla a propósito y no construye la app",
     (context) => {
       const block = activeBlock(text, context);
       expect(block).toMatch(/command\s*=.*exit 1/);
       expect(block).not.toContain("npm run build");
+    }
+  );
+
+  it("no cambia producción: sin [build] ni [context.production]", () => {
+    const sections = activeLines(text)
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith("["));
+    expect(sections).toEqual(["[context.deploy-preview]", "[context.branch-deploy]"]);
+  });
+
+  it("no lleva variables de entorno ni valores", () => {
+    expect(activeLines(text).join("\n")).not.toMatch(/environment|SUPABASE|KEY/i);
+  });
+});
+
+describe("propuesta de netlify.toml (docs/netlify/)", () => {
+  const text = readFileSync("docs/netlify/netlify.toml.proposed", "utf8");
+
+  it.each(["deploy-preview", "branch-deploy"])(
+    "la opción A de la propuesta coincide: %s falla",
+    (context) => {
+      expect(activeBlock(text, context)).toMatch(/command\s*=.*exit 1/);
     }
   );
 
