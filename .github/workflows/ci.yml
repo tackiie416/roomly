@@ -5,6 +5,16 @@ on:
   push:
     branches: [master]
 
+# Sesión 90: el token del workflow solo lee el repositorio (ningún job
+# escribe en GitHub), y un push nuevo a un PR cancela la ejecución anterior.
+# En master no se cancela nada: cada merge conserva su resultado.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   lint-typecheck-test-build:
     runs-on: ubuntu-latest
@@ -22,14 +32,11 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
 
-      # El build no necesita Supabase real todavía: ninguna página de
-      # Foundation hace fetch de datos en build time (ver lib/env.ts,
-      # validación perezosa). Se pasan como secrets de todos modos para
-      # cuando Fase 2+ añada páginas que sí lo necesiten.
+      # El build no necesita Supabase: la configuración se valida en tiempo de
+      # ejecución (lib/env.ts, validación perezosa) y ninguna página la lee al
+      # construir. Sesión 90: ya no recibe secrets del repositorio, para que
+      # ningún proyecto real quede incrustado en un build de la CI.
       - run: npm run build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
 
   # Tests de seguridad/RLS (tests/db) contra PostgreSQL real, sin Supabase:
   # aplica todas las migraciones sobre un shim mínimo de Supabase y falla si

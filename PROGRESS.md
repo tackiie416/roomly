@@ -6,6 +6,36 @@ próximos pasos.**
 
 ---
 
+## 2026-11-29 — Sesión 90: merge del PR #47 y opción A de Netlify
+
+Con la autorización del propietario del 2026-11-29 (merge del PR #47 con la
+CI en verde; opción A: desactivar los Deploy Previews; sin merges de PR
+posteriores).
+
+**Qué se hizo**
+- PR #47: merge normal `e8d3950` con la CI del head `093fa97` en verde.
+- Opción A: `netlify.toml` en la raíz. Los contextos `deploy-preview` y
+  `branch-deploy` fallan a propósito; sin `[build]` ni producción. Tests en
+  `tests/unit/netlify-previews-proposal.test.ts`.
+- `docs/NETLIFY_PREVIEWS.md` §3: la decisión, el efecto esperado y los pasos
+  del panel para el propietario. Claude no tiene acceso al panel: **no se
+  puede afirmar que los previews estén desactivados allí**. En el PR #48 los
+  checks de Netlify fallan, como se esperaba (el log no se ha podido leer).
+- CI: `ci.yml` con `permissions: contents: read`, `concurrency` que solo
+  cancela en PR y el build sin los secrets `NEXT_PUBLIC_SUPABASE_*` (no los
+  necesitaba). `tests/unit/ci-workflow-hardening.test.ts` lo fija.
+- CI de `master` tras el merge del #47 en verde (run 122, `46279639084`).
+- E1 en local: 73/75; fallan los dos casos de `upload-size.spec.ts` que
+  dependen del entorno (el de 5 MB muestra el «Internal Server Error» del
+  servidor en vez de la página de error). En la CI pasan; resultado
+  orientativo.
+
+**Qué queda (propietario)**
+- Fusionar el PR de esta sesión y aplicar el ajuste del panel (Deploy
+  Previews «None»), y confirmarlo.
+
+---
+
 ## 2026-11-29 — Sesión 89: merge del PR #46, Deploy Previews de Netlify y minimización tras eliminar la cuenta
 
 Con la autorización del propietario del 2026-11-29 (merge del PR #46 si la CI

@@ -1,4 +1,7 @@
-# PROPUESTA (sesión 89) — NO está activa. Netlify solo lee `netlify.toml` en
+# PROPUESTA (sesión 89). Desde la sesión 90, la opción A está en el
+# netlify.toml de la raíz (activa cuando se fusione su PR) (decisión del propietario del 2026-11-29); este
+# archivo conserva la opción B para cuando exista un Supabase de previews.
+# Netlify solo lee `netlify.toml` en
 # la raíz del repositorio (o en el «Base directory» del sitio). Para activarla,
 # el propietario la copia a la raíz en un PR propio y la revisa antes del
 # merge: el Deploy Preview de ese mismo PR ya se construirá con ella.
