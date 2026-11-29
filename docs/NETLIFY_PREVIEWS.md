@@ -87,6 +87,16 @@ cambiado, el ajuste es el de Deploy Previews del apartado de despliegue
 continuo. **Hasta que el propietario lo confirme, no se puede afirmar que los
 previews estén desactivados en el panel.**
 
+**Estado a 2026-11-29 (sesión 92): el cambio del panel sigue PENDIENTE.** El
+PR #49 recibió un Deploy Preview que Netlify intentó construir y que falló
+en el build, con los checks «deploy-preview», «Header rules», «Pages changed»
+y «Redirect rules» en rojo. Eso demuestra dos cosas: la protección del
+repositorio funciona y el panel sigue construyendo previews. El bloqueo no
+se da por resuelto hasta que el propietario confirme los pasos 3 y 4 y un PR
+posterior no reciba ningún intento de preview. Mientras tanto, esos checks
+rojos de Netlify son esperados y no bloquean el merge (la referencia es
+`ci.yml`).
+
 ## 3.1 Recomendaciones originales (sesión 89)
 
 Recomendado, en este orden:

@@ -16,6 +16,7 @@ case "${1:-}" in
 esac
 # shellcheck source=scripts/staging/guard.sh
 source "$ROOT/scripts/staging/guard.sh"
+if [ -n "$file" ]; then roomly_staging_require_write_confirm; fi
 export PGSSLMODE="${PGSSLMODE:-require}"
 if [ -n "$file" ]; then
   psql -X -q -v ON_ERROR_STOP=1 --no-psqlrc -d "$STAGING_DB_URL" --single-transaction -f "$file"

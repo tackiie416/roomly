@@ -6,6 +6,55 @@ próximos pasos.**
 
 ---
 
+## 2026-11-29 — Sesión 92: merge del PR #49 y preparación del primer staging
+
+Con la autorización del propietario del 2026-11-29 (merge del PR #49, cierre
+técnico y preparación de staging; sin crear proyectos, sin migraciones
+remotas, sin deploy y sin merges posteriores sin autorización).
+
+**Qué se hizo**
+- **PR #49 fusionado** (merge normal `80a6af1`), después de revisar su diff
+  (22 archivos, sin secretos ni cambios inesperados) con la CI en verde en
+  `cf8fb9d`. CI de `master` después del merge: run 127, en verde. No quedan
+  PR abiertos ni cambios locales. Los checks rojos de Netlify del PR son la
+  opción A (`docs/NETLIFY_PREVIEWS.md` §3, estado de la sesión 92): el panel
+  sigue construyendo previews.
+- **Revisión de `scripts/staging/run.sh`: la segunda confirmación era
+  decorativa.** `STAGING_WRITE_CONFIRM` solo la comprobaba `run.sh`. Si se
+  llamaba directamente a `apply-migrations.sh --apply` o a `seed-demo.sh`,
+  bastaba `STAGING_CONFIRM`. Ahora la exigen esos scripts
+  (`roomly_staging_require_write_confirm` en `guard.sh`), y lo prueban el
+  selftest y `tests/unit/staging-write-confirm-static.test.ts`.
+- **Guarda:** rechaza también `DEPLOY_PRODUCTION_SUPABASE_REF`. Si
+  `DEPLOY_STAGING_SUPABASE_REF` está declarado, solo acepta ese ref.
+- **Nuevos pasos:**
+  - `run.sh rls` (`scripts/staging/sql-suite.sh`): la suite de `tests/db` con
+    el runner de la validación, cada archivo en una transacción revertida,
+    con la marca `roomly-staging` comprobada en cada sesión y una
+    comprobación final de que no queda nada;
+  - `run.sh reconcile` (`scripts/staging/reconcile.sh`): la conciliación de
+    fotos, de solo lectura.
+  - Los dos están probados en local en `staging-selftest.sh`.
+- **`docs/STAGING_RUNBOOK.md`:** la secuencia exacta del primer staging
+  (requisitos, proyecto, Auth y redirects, variables por nombre, qué
+  garantizan las guardas, base de datos, despliegue y smoke, pruebas
+  manuales de alta, flujos, fotos y 4 MiB, limpieza, rollback y la tabla de
+  evidencias).
+- **`docs/LAUNCH_CHECKLIST.md`:** estado real de la beta (qué está validado
+  solo en local y qué no) y las decisiones legales, separando las que
+  bloquean la beta.
+
+**Resultados en local:** `staging-selftest.sh` en verde, con la suite SQL
+completa contra la base simulada de staging; `test` y lint, typecheck y
+`format:check` en verde (cifras en `docs/TESTING.md`). No hay cambios de la
+app: E1 sin ejecutar en local (lo ejecuta la CI). Nada contra Supabase real,
+Netlify ni ningún despliegue.
+
+**Qué queda:** lo del propietario en `docs/STAGING_RUNBOOK.md` §0–3 y §6; el
+panel de Netlify; B1, C-8 y las decisiones legales.
+
+---
+
 ## 2026-11-29 — Sesión 91: staging reproducible y preparación de la beta cerrada (en local)
 
 Encargo del propietario del 2026-11-29 («Fase final»), con sus restricciones:
