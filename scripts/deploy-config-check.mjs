@@ -7,6 +7,16 @@
  *
  *   node scripts/deploy-config-check.mjs --target=staging
  *   node scripts/deploy-config-check.mjs --target=production
+ *   node scripts/deploy-config-check.mjs --target=preview
+ *   node scripts/deploy-config-check.mjs --target=auto
+ *
+ * `preview` (sesión 89) es para los Deploy Previews y las branch deploys:
+ * nunca la clave service_role ni secretos de validación, y Supabase solo si
+ * su ref está en la allow-list explícita PREVIEW_ALLOWED_SUPABASE_REFS (y no
+ * es el de staging ni el de producción). Sin Supabase también vale: el
+ * preview no tiene backend. `auto` elige el target con las variables de la
+ * plataforma (Netlify: CONTEXT; Vercel: VERCEL_ENV) y, fuera de ellas, no
+ * comprueba nada (`docs/NETLIFY_PREVIEWS.md`).
  *
  * Sale con 1 si hay algún error. Las advertencias no hacen fallar.
  *
@@ -64,16 +74,133 @@ function parseUrl(value) {
   }
 }
 
+/** Variables que nunca deben llegar al build de un preview. */
+const PREVIEW_FORBIDDEN_VARS = [
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "SUPABASE_VALIDATION_SERVICE_ROLE_KEY",
+  "SUPABASE_VALIDATION_DB_URL",
+  "SUPABASE_VALIDATION_ANON_KEY",
+  "STAGING_DB_URL",
+  "E2E_MAILBOX_CONFIG",
+];
+
+const splitRefs = (value) =>
+  String(value ?? "")
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+
+/**
+ * Target según la plataforma, sin conectarse: Netlify pone CONTEXT
+ * (production, deploy-preview, branch-deploy, dev) y Vercel VERCEL_ENV
+ * (production, preview, development). `null` si no hay plataforma (local o
+ * CI): entonces no hay nada que comprobar.
+ * Un CONTEXT o VERCEL_ENV desconocido se trata como preview (lo más
+ * restrictivo para un despliegue que no es producción).
+ *
+ * @param {Record<string, string | undefined>} env
+ * @returns {"production" | "preview" | null}
+ */
+export function detectDeployTarget(env) {
+  const netlify = env.NETLIFY === "true" || env.CONTEXT !== undefined;
+  if (netlify && env.CONTEXT) {
+    if (env.CONTEXT === "production") return "production";
+    if (env.CONTEXT === "dev") return null;
+    return "preview";
+  }
+  if (env.VERCEL_ENV) {
+    if (env.VERCEL_ENV === "production") return "production";
+    if (env.VERCEL_ENV === "development") return null;
+    return "preview";
+  }
+  if (netlify) return "preview";
+  return null;
+}
+
+/**
+ * Reglas de un Deploy Preview o branch deploy (sesión 89). No puede
+ * demostrar a qué base de datos llegará el preview: solo que el build no
+ * lleva claves de servidor y que, si lleva Supabase, es un proyecto que el
+ * propietario ha declarado de previews.
+ *
+ * @param {Record<string, string | undefined>} env
+ * @returns {{ errors: string[], warnings: string[] }}
+ */
+function checkPreviewConfig(env) {
+  const errors = [];
+  const warnings = [];
+  for (const name of PREVIEW_FORBIDDEN_VARS)
+    if (env[name] && String(env[name]).trim())
+      errors.push(`${name}: un preview no puede tener esta variable`);
+
+  for (const [name, value] of Object.entries(env)) {
+    if (!value) continue;
+    if (/^sb_secret_/.test(value))
+      errors.push(`${name}: un preview no puede llevar una clave secreta de Supabase`);
+    const payload = jwtPayload(value);
+    if (payload?.role === "service_role")
+      errors.push(`${name}: un preview no puede llevar un JWT con el rol service_role`);
+  }
+
+  const rawUrl = env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!rawUrl) {
+    if (anon) errors.push("NEXT_PUBLIC_SUPABASE_ANON_KEY: hay clave sin URL de Supabase");
+    warnings.push(
+      "NEXT_PUBLIC_SUPABASE_URL: sin Supabase; el preview no tendrá backend (es lo más seguro)"
+    );
+    return { errors, warnings };
+  }
+  const url = parseUrl(rawUrl);
+  const match =
+    url?.protocol === "https:" &&
+    url.pathname === "/" &&
+    !url.search &&
+    url.hostname.match(/^([a-z0-9]{20})\.supabase\.co$/);
+  if (!match) {
+    errors.push(
+      "NEXT_PUBLIC_SUPABASE_URL: en un preview debe ser https://<ref>.supabase.co para poder comprobar el proyecto"
+    );
+    return { errors, warnings };
+  }
+  const ref = match[1];
+  const allowed = splitRefs(env.PREVIEW_ALLOWED_SUPABASE_REFS);
+  const forbidden = [
+    ...BUILTIN_FORBIDDEN_REF_PREFIXES,
+    ...splitRefs(env.DEPLOY_FORBIDDEN_SUPABASE_REFS),
+    ...splitRefs(env.DEPLOY_PRODUCTION_SUPABASE_REF),
+    ...splitRefs(env.DEPLOY_STAGING_SUPABASE_REF),
+  ];
+  if (forbidden.some((prefix) => ref.startsWith(prefix)))
+    errors.push(
+      "NEXT_PUBLIC_SUPABASE_URL: el preview apunta a un proyecto prohibido (validación, histórico, staging o producción)"
+    );
+  else if (!allowed.includes(ref))
+    errors.push(
+      "NEXT_PUBLIC_SUPABASE_URL: el proyecto no está en PREVIEW_ALLOWED_SUPABASE_REFS; no se puede demostrar que el preview está aislado"
+    );
+  if (!anon) errors.push("NEXT_PUBLIC_SUPABASE_ANON_KEY: falta");
+  else {
+    const payload = jwtPayload(anon);
+    if (payload && payload.role !== "anon")
+      errors.push("NEXT_PUBLIC_SUPABASE_ANON_KEY: el JWT no tiene el rol anon");
+    if (payload?.ref && payload.ref !== ref)
+      errors.push("NEXT_PUBLIC_SUPABASE_ANON_KEY: es de otro proyecto de Supabase");
+  }
+  return { errors, warnings };
+}
+
 /**
  * @param {Record<string, string | undefined>} env
- * @param {{ target: "staging" | "production" }} options
+ * @param {{ target: "staging" | "production" | "preview" }} options
  * @returns {{ errors: string[], warnings: string[] }}
  */
 export function checkDeployConfig(env, { target }) {
   const errors = [];
   const warnings = [];
+  if (target === "preview") return checkPreviewConfig(env);
   if (target !== "staging" && target !== "production")
-    return { errors: [`--target debe ser staging o production`], warnings };
+    return { errors: [`--target debe ser staging, production o preview`], warnings };
 
   for (const name of REQUIRED)
     if (!env[name] || !String(env[name]).trim()) errors.push(`${name}: falta`);
@@ -194,7 +321,18 @@ export function checkDeployConfig(env, { target }) {
 
 function main() {
   const arg = process.argv.find((value) => value.startsWith("--target="));
-  const target = arg ? arg.slice("--target=".length) : "";
+  let target = arg ? arg.slice("--target=".length) : "";
+  if (target === "auto") {
+    const detected = detectDeployTarget(process.env);
+    if (!detected) {
+      console.log(
+        "Sin plataforma de despliegue (ni CONTEXT de Netlify ni VERCEL_ENV): nada que comprobar."
+      );
+      return;
+    }
+    target = detected;
+    console.log(`Target detectado: ${target}.`);
+  }
   const { errors, warnings } = checkDeployConfig(process.env, { target });
   for (const warning of warnings) console.warn(`aviso: ${warning}`);
   for (const error of errors) console.error(`error: ${error}`);

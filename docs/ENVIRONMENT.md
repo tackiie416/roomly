@@ -119,6 +119,12 @@ ningún panel:
   del build está en el panel de Netlify.
 - Ningún workflow de GitHub despliega (`ci.yml` y `supabase-validation.yml`).
 
+Sesión 89 (2026-11-29, solo lectura, sin sesión de Netlify): el preview del
+PR #46 y el dominio `lovely-tulumba-009360.netlify.app` redirigen a «Team
+protection» (sitio privado, solo cuentas invitadas): no son públicos. Su
+backend sigue sin conocerse; análisis, riesgo y propuesta (desactivar o
+aislar con la guarda `--target=preview`) en `docs/NETLIFY_PREVIEWS.md`.
+
 Sin verificar (necesita el panel de Netlify, y lo revisa el propietario):
 - con qué variables de entorno se construyen los Deploy Previews, a qué
   proyecto de Supabase apuntan y si permiten registros reales;
