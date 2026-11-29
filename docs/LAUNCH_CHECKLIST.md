@@ -10,6 +10,38 @@ propietario (P), legal (L) o Claude con autorización (C).
 Ninguna fase autoriza el despliegue ni el uso con personas reales. Esta lista
 tampoco: es una guía para decidirlo.
 
+## 0. Estado real (sesión 92, 2026-11-29)
+
+Validado **solo en local** (CI de GitHub y PostgreSQL y Supabase
+simulados): todos los flujos del MVP en E1, la RLS y los triggers en
+`test:db`, las herramientas de staging en `test:infra`, la accesibilidad
+automática en escritorio y móvil, y `npm audit` sin vulnerabilidades. Los dos
+defectos de la sesión 91 (foto de más de 5 MB sin JavaScript y textos sin
+espacios en móvil) están corregidos en `master` (PR #49, `80a6af1`).
+
+**Sin validar** (necesita staging, `docs/STAGING_RUNBOOK.md`): Auth y correo
+reales, el runtime de Next.js con la clave real, Storage real y el límite de
+4 MiB de la plataforma, `tests/db/24`–`33` en un Supabase real, el panel de
+Netlify, y la revisión manual con teclado y lector de pantalla. La beta **no**
+está lista: falta además todo lo de la sección 4 marcado (L).
+
+### Decisiones legales pendientes (L), y cuáles bloquean la beta
+
+Ninguna bloquea montar staging con datos ficticios. Las que bloquean empezar
+la beta con personas reales:
+
+| Decisión | ¿Bloquea la beta? | Dónde |
+| --- | --- | --- |
+| Política de privacidad y términos, con los datos de la empresa (razón social, NIF, dirección, DPO) y la base del consentimiento | **Sí** | sección 4 |
+| Datos de tabaco y vapeo del cuestionario | **Sí** (se recogen desde el primer test) | sección 4 |
+| Edad mínima (hoy 18, como restricción técnica) | **Sí** | sección 4 |
+| Transferencias internacionales (Supabase, plataforma de hosting, proveedor de correo) | **Sí** | sección 4 |
+| Acceso operativo a respuestas, mensajes y reportes (quién entra a Supabase y a la service_role) | **Sí** | sección 4 |
+| Plazos de conservación de mensajes de chats cerrados, reportes y auditoría | No para empezar, si no se borra nada mientras tanto (ninguna purga está programada) | `docs/PRIVACY_RETENTION.md` §4–6 |
+| Texto libre de los reportes tras eliminar una cuenta | No para empezar (hoy se conserva, con el UUID como seudónimo) | `docs/PRIVACY_RETENTION.md` §3.1 |
+| Si se impide volver a registrarse tras eliminar una cuenta | No (hoy no se guarda nada para impedirlo) | `docs/PRIVACY_RETENTION.md` §5 |
+| Si «Descargar mis datos» basta para el acceso y la portabilidad | No para empezar, pero debe estar decidido antes de la primera solicitud | sección 4 |
+
 ## 1. Antes de crear staging
 
 - [ ] (P) Elegir el proyecto de Supabase de staging, **nuevo y aislado**
@@ -37,8 +69,10 @@ tampoco: es una guía para decidirlo.
       `scripts/staging/seed-demo.sh` (y `--cleanup` al terminar).
 - [ ] (P/C) `npm run check:deploy-config -- --target=staging` sin errores con
       las variables del sitio.
-- [ ] (C) Preflight P0–P6, suite SQL completa, api-suite y AU3/AU5 en verde
-      contra staging.
+- [ ] (C) Preflight P0–P6 (`run.sh verify`) y suite SQL completa (`run.sh rls`,
+      sesión 92) en verde contra staging. La api-suite y AU3/AU5 son del
+      workflow de validación y no tienen equivalente en staging: lo cubren
+      los smoke tests y las pruebas manuales de `docs/STAGING_RUNBOOK.md` §7.
 - [ ] (P) `SUPABASE_SERVICE_ROLE_KEY` solo en el servidor de staging, nunca en
       `NEXT_PUBLIC_*` (Claude no la configura ni la ve).
 - [ ] (P) Auth: registro abierto solo si se va a probar el alta; URL de

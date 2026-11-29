@@ -14,7 +14,10 @@
 #   - seed-demo.sh carga solo datos ficticios, es idempotente, y --cleanup
 #     los borra sin tocar nada más;
 #   - (sesión 91) --verify detecta cualquier resto de demostración, también en
-#     Storage, y run.sh exige STAGING_WRITE_CONFIRM para todo lo que escribe.
+#     Storage, y run.sh exige STAGING_WRITE_CONFIRM para todo lo que escribe;
+#   - (sesión 92) los scripts que escriben exigen STAGING_WRITE_CONFIRM aunque
+#     se llamen directamente, y la guarda respeta DEPLOY_PRODUCTION_SUPABASE_REF
+#     y DEPLOY_STAGING_SUPABASE_REF.
 # Todo se borra al terminar.
 set -euo pipefail
 
@@ -66,7 +69,8 @@ expect() {
   fi
 }
 with() { env -u STAGING_PROJECT_REF -u STAGING_DB_URL -u STAGING_CONFIRM -u STAGING_SUPABASE_URL \
-  -u DEPLOY_FORBIDDEN_SUPABASE_REFS "$@"; }
+  -u DEPLOY_FORBIDDEN_SUPABASE_REFS -u DEPLOY_PRODUCTION_SUPABASE_REF -u DEPLOY_STAGING_SUPABASE_REF \
+  -u STAGING_WRITE_CONFIRM "$@"; }
 
 echo "== guarda de staging"
 STG_URL="$(db_url "$STG_REF" "$STG_DB")"
@@ -115,6 +119,19 @@ expect fail "otro proyecto: aborta antes de conectar a nada" env STAGING_DB_URL=
   bash "$ROOT/scripts/staging/apply-migrations.sh" --apply
 expect pass "la base de validación sigue vacía" test \
   "$(psql -X -q -At --no-psqlrc -d "$(db_url "$VAL_REF" "$VAL_DB")" -c "select count(*) from pg_tables where schemaname = 'public'")" = 0
+# Sesión 92: la segunda confirmación la exige el propio script, no solo run.sh.
+expect fail "--apply directo sin STAGING_WRITE_CONFIRM" env -u STAGING_WRITE_CONFIRM \
+  bash "$ROOT/scripts/staging/apply-migrations.sh" --apply
+expect fail "--apply directo con otra confirmación" env STAGING_WRITE_CONFIRM=roomly-staging \
+  bash "$ROOT/scripts/staging/apply-migrations.sh" --apply
+expect pass "sin confirmación no se instaló nada" test "$("${PSQL_STG[@]}" -c "select to_regclass('public.profiles') is null")" = t
+expect fail "ref de producción declarado: la guarda lo para" env DEPLOY_PRODUCTION_SUPABASE_REF="$STG_REF" \
+  bash "$ROOT/scripts/staging/apply-migrations.sh"
+expect fail "ref de staging declarado distinto: la guarda lo para" env DEPLOY_STAGING_SUPABASE_REF="$VAL_REF" \
+  bash "$ROOT/scripts/staging/apply-migrations.sh"
+expect pass "ref de staging declarado igual: pasa (dry run)" env DEPLOY_STAGING_SUPABASE_REF=" ${STG_REF^^} " \
+  bash "$ROOT/scripts/staging/apply-migrations.sh"
+export STAGING_WRITE_CONFIRM=escribir-en-roomly-staging
 expect pass "--apply instala todo" bash "$ROOT/scripts/staging/apply-migrations.sh" --apply
 expect pass "las migraciones y el seed están" test \
   "$("${PSQL_STG[@]}" -c "select count(*) > 0 from public.cities where slug = 'barcelona'")" = t
@@ -123,7 +140,25 @@ expect fail "no reinstala sobre un esquema existente" bash "$ROOT/scripts/stagin
 echo "== preflight"
 expect pass "P0–P6 en la instalación limpia" bash "$ROOT/scripts/staging/preflight.sh"
 
+echo "== suite SQL y conciliación en staging (sesión 92)"
+rls_out="$(mktemp)"
+expect pass "run.sh rls: tests/db completo, cada archivo con ROLLBACK" bash -c "bash $ROOT/scripts/staging/run.sh rls >$rls_out 2>&1"
+expect pass "la suite ejecutó los archivos de tests/db" test "$(grep -c "^== " "$rls_out")" -ge "$(ls "$ROOT"/tests/db/[0-9]*.sql | wc -l)"
+rm -f "$rls_out"
+expect pass "la suite no deja usuarios ni perfiles" test "$("${PSQL_STG[@]}" -c "
+  select (select count(*) from auth.users) = 0 and (select count(*) from public.profiles) = 0")" = t
+expect fail "rls en otro proyecto: la guarda lo para" env STAGING_DB_URL="$(db_url "$VAL_REF" "$VAL_DB")" \
+  bash "$ROOT/scripts/staging/run.sh" rls
+expect pass "run.sh reconcile sin fotos: sin inconsistencias" bash "$ROOT/scripts/staging/run.sh" reconcile
+
 echo "== datos ficticios"
+expect fail "seed-demo directo sin STAGING_WRITE_CONFIRM" env -u STAGING_WRITE_CONFIRM \
+  bash "$ROOT/scripts/staging/seed-demo.sh"
+expect fail "--cleanup directo sin STAGING_WRITE_CONFIRM" env -u STAGING_WRITE_CONFIRM \
+  bash "$ROOT/scripts/staging/seed-demo.sh" --cleanup
+expect pass "sin confirmación no se cargó nada" test "$("${PSQL_STG[@]}" -c "select count(*) from public.profiles")" = 0
+expect pass "--verify no necesita confirmación (solo lee)" env -u STAGING_WRITE_CONFIRM \
+  bash "$ROOT/scripts/staging/seed-demo.sh" --verify
 expect pass "seed-demo" bash "$ROOT/scripts/staging/seed-demo.sh"
 expect pass "seed-demo es idempotente" bash "$ROOT/scripts/staging/seed-demo.sh"
 expect pass "4 perfiles y 3 habitaciones activas, todo ficticio" test "$("${PSQL_STG[@]}" -c "

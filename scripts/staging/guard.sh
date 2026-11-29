@@ -41,7 +41,8 @@ roomly_staging_guard() {
     return 1
   fi
   local prefix forbidden=("${ROOMLY_STAGING_FORBIDDEN_PREFIXES[@]}")
-  IFS=',' read -r -a extra <<<"${DEPLOY_FORBIDDEN_SUPABASE_REFS:-}"
+  # Sesión 92: el proyecto de producción, si está declarado, también.
+  IFS=',' read -r -a extra <<<"${DEPLOY_FORBIDDEN_SUPABASE_REFS:-},${DEPLOY_PRODUCTION_SUPABASE_REF:-}"
   for prefix in "${extra[@]}"; do
     prefix="$(echo "$prefix" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
     [ -n "$prefix" ] && forbidden+=("$prefix")
@@ -52,6 +53,16 @@ roomly_staging_guard() {
       return 1
     fi
   done
+  # Sesión 92: si está declarado el ref de staging (el mismo que usa
+  # check:deploy-config), el destino tiene que ser exactamente ese.
+  if [ -n "${DEPLOY_STAGING_SUPABASE_REF:-}" ]; then
+    local declared
+    declared="$(echo "$DEPLOY_STAGING_SUPABASE_REF" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
+    if [ "$ref" != "$declared" ]; then
+      echo "ERROR: STAGING_PROJECT_REF no es el proyecto declarado en DEPLOY_STAGING_SUPABASE_REF. Abortado." >&2
+      return 1
+    fi
+  fi
   if [ -n "${STAGING_SUPABASE_URL:-}" ] && [ "$STAGING_SUPABASE_URL" != "https://${ref}.supabase.co" ]; then
     echo "ERROR: STAGING_SUPABASE_URL no corresponde a STAGING_PROJECT_REF" >&2
     return 1
@@ -75,6 +86,17 @@ roomly_staging_guard() {
     return 1
   fi
   echo "guard: destino verificado como ${ROOMLY_STAGING_MARKER}"
+}
+
+# Segunda confirmación para todo lo que escribe (sesión 92). La exigen los
+# propios scripts que escriben (apply-migrations.sh --apply y seed-demo.sh
+# al cargar o limpiar), no solo run.sh: llamarlos directamente no la salta.
+ROOMLY_STAGING_WRITE_CONFIRM="escribir-en-roomly-staging"
+roomly_staging_require_write_confirm() {
+  if [ "${STAGING_WRITE_CONFIRM:-}" != "$ROOMLY_STAGING_WRITE_CONFIRM" ]; then
+    echo "ERROR: este paso escribe en staging. Define STAGING_WRITE_CONFIRM=${ROOMLY_STAGING_WRITE_CONFIRM} (con autorización). Abortado." >&2
+    return 1
+  fi
 }
 
 roomly_staging_guard

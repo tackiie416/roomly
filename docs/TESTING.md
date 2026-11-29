@@ -199,6 +199,21 @@ Detalle, con los niveles de evidencia, en `docs/SUPABASE_VALIDATION.md`
 Las secciones siguientes son el registro histórico de cada sesión; lo que
 dicen como "pendiente" puede estar ya superado por esta tabla.
 
+## Sesión 92 (2026-11-29): guardas de staging y runbook, en local
+
+- `test` 2036/2036 (nuevo: `staging-write-confirm-static.test.ts`).
+- `test:infra` en verde (562 líneas `ok`). `staging-selftest.sh` prueba ahora:
+  - que los scripts que escriben exigen `STAGING_WRITE_CONFIRM` aunque se
+    llamen directamente;
+  - la guarda con `DEPLOY_PRODUCTION_SUPABASE_REF` y
+    `DEPLOY_STAGING_SUPABASE_REF`;
+  - `run.sh rls`: todos los archivos de `tests/db` contra la base simulada de
+    staging, sin restos;
+  - `run.sh reconcile`.
+- lint, typecheck y `format:check` en verde. Sin cambios de la app: `test:db`
+  y E1 no se repitieron en local (los ejecuta la CI).
+- Nada contra Supabase real, Netlify ni ningún despliegue.
+
 ## Sesión 91 (2026-11-29): staging, Netlify y defectos de la beta, en local
 
 - `test` 2033/2033 (nuevos: `oversized-upload.test.ts`,

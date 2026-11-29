@@ -1,0 +1,48 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+// Sesión 92 — la segunda confirmación de staging no es decorativa: todo
+// script de scripts/staging/ que escribe en la base de datos (COMMIT o
+// --single-transaction sobre STAGING_DB_URL) llama a
+// roomly_staging_require_write_confirm después de la guarda. El selftest
+// (staging-selftest.sh) lo prueba en ejecución; esto evita que un script
+// nuevo se olvide.
+
+const DIR = "scripts/staging";
+const scripts = readdirSync(DIR).filter(
+  (f) => f.endsWith(".sh") && f !== "staging-selftest.sh"
+);
+
+describe("scripts de staging", () => {
+  it("todos los que se conectan cargan la guarda", () => {
+    for (const file of scripts) {
+      const text = readFileSync(join(DIR, file), "utf8");
+      // run.sh no se conecta: solo llama a los otros scripts.
+      if (!text.includes("STAGING_DB_URL") || file === "guard.sh" || file === "run.sh")
+        continue;
+      expect(text, file).toMatch(/source "\$ROOT\/scripts\/staging\/guard\.sh"/);
+    }
+  });
+
+  it("los que escriben exigen STAGING_WRITE_CONFIRM en el propio script", () => {
+    const writers = scripts.filter((file) => {
+      const text = readFileSync(join(DIR, file), "utf8");
+      return /echo "commit;"|--single-transaction/.test(text);
+    });
+    expect(writers.sort()).toEqual(["apply-migrations.sh", "seed-demo.sh"]);
+    for (const file of writers) {
+      expect(readFileSync(join(DIR, file), "utf8"), file).toContain(
+        "roomly_staging_require_write_confirm"
+      );
+    }
+  });
+
+  it("la confirmación es un texto exacto, distinto de STAGING_CONFIRM", () => {
+    const guard = readFileSync(join(DIR, "guard.sh"), "utf8");
+    expect(guard).toContain('ROOMLY_STAGING_WRITE_CONFIRM="escribir-en-roomly-staging"');
+    expect(guard).toMatch(
+      /"\$\{STAGING_WRITE_CONFIRM:-\}" != "\$ROOMLY_STAGING_WRITE_CONFIRM"/
+    );
+  });
+});

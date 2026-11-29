@@ -7,6 +7,8 @@
 #   bash scripts/staging/run.sh plan          # imprime los pasos; no se conecta a nada
 #   bash scripts/staging/run.sh check-config  # variables de la app (sin red)
 #   bash scripts/staging/run.sh verify        # guarda + preflight P0–P6 + limpieza (solo lee)
+#   bash scripts/staging/run.sh rls           # suite SQL de tests/db, cada archivo con ROLLBACK
+#   bash scripts/staging/run.sh reconcile     # conciliación de fotos (solo lee)
 #   bash scripts/staging/run.sh install       # dry run de la instalación limpia (ROLLBACK)
 #   bash scripts/staging/run.sh install --apply   # COMMIT: exige STAGING_WRITE_CONFIRM
 #   bash scripts/staging/run.sh seed          # datos ficticios: exige STAGING_WRITE_CONFIRM
@@ -20,6 +22,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 WRITE_CONFIRM="escribir-en-roomly-staging"
 
+# Comprobación temprana, antes de conectarse. La que cuenta está en los
+# scripts que escriben (guard.sh, roomly_staging_require_write_confirm).
 require_write_confirm() {
   if [ "${STAGING_WRITE_CONFIRM:-}" != "$WRITE_CONFIRM" ]; then
     echo "ERROR: este paso escribe en staging. Define STAGING_WRITE_CONFIRM=${WRITE_CONFIRM} (con autorización). Abortado." >&2
@@ -39,10 +43,11 @@ Runbook de staging (docs/STAGING.md, §3.2). Nada de esto se ha ejecutado contra
   2. run.sh install             dry run de migraciones + seed (ROLLBACK)
   3. run.sh install --apply     instalación limpia (STAGING_WRITE_CONFIRM)
   4. run.sh verify              guarda + P0–P6 + limpieza
-  5. run.sh seed                datos ficticios (STAGING_WRITE_CONFIRM)
-  6. Despliegue (propietario) y npm run test:smoke con SMOKE_BASE_URL
-  7. Pruebas manuales de docs/STAGING.md §6
-  8. run.sh cleanup             borra lo ficticio y verifica (STAGING_WRITE_CONFIRM)
+  5. run.sh rls                 suite SQL de tests/db (RLS y permisos), antes del seed
+  6. run.sh seed                datos ficticios (STAGING_WRITE_CONFIRM)
+  7. Despliegue (propietario) y npm run test:smoke con SMOKE_BASE_URL
+  8. run.sh reconcile; pruebas de docs/STAGING_RUNBOOK.md; run.sh reconcile
+  9. run.sh cleanup             borra lo ficticio y verifica (STAGING_WRITE_CONFIRM)
 PLAN
     ;;
   check-config)
@@ -56,6 +61,12 @@ PLAN
   verify)
     bash "$ROOT/scripts/staging/preflight.sh"
     bash "$ROOT/scripts/staging/seed-demo.sh" --verify
+    ;;
+  rls)
+    bash "$ROOT/scripts/staging/sql-suite.sh"
+    ;;
+  reconcile)
+    bash "$ROOT/scripts/staging/reconcile.sh" "$@"
     ;;
   install)
     case "${1:-}" in
@@ -73,7 +84,7 @@ PLAN
     bash "$ROOT/scripts/staging/seed-demo.sh" --cleanup
     ;;
   *)
-    echo "uso: $0 {plan|check-config|verify|install [--apply]|seed|cleanup}" >&2
+    echo "uso: $0 {plan|check-config|verify|rls|reconcile|install [--apply]|seed|cleanup}" >&2
     exit 2
     ;;
 esac

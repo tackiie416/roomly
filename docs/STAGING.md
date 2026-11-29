@@ -143,6 +143,11 @@ legal pendiente, `docs/PRIVACY_RETENTION.md`).
 
 ### 3.2. Runbook: `scripts/staging/run.sh` (sesión 91)
 
+La secuencia completa del primer staging, con Auth, variables, pruebas y la
+tabla de evidencias, está en `docs/STAGING_RUNBOOK.md` (sesión 92). Desde la
+sesión 92, `STAGING_WRITE_CONFIRM` la exigen también los scripts que escriben,
+no solo `run.sh`.
+
 Un único punto de entrada que encadena los scripts de arriba en orden. Cada
 paso conserva su guarda; lo que escribe en la base de datos exige además
 `STAGING_WRITE_CONFIRM=escribir-en-roomly-staging`, escrito a mano en cada
@@ -157,6 +162,7 @@ sesión de trabajo autorizada. Probado solo en local
 | 3 | `run.sh install` (dry run, ROLLBACK) | no | sí |
 | 4 | `run.sh install --apply` | sí (`STAGING_WRITE_CONFIRM`) | sí |
 | 5 | `run.sh verify` (guarda + P0–P6 + limpieza) | no | sí |
+| 5b | `run.sh rls` (suite SQL de `tests/db`, cada archivo con ROLLBACK; antes del seed) y `run.sh reconcile` (fotos, solo lectura) — sesión 92 | solo dentro de transacciones revertidas | sí |
 | 6 | `run.sh seed` | sí (`STAGING_WRITE_CONFIRM`) | sí |
 | 7 | Propietario: desplegar; después `SMOKE_BASE_URL=… npm run test:smoke` | — | sí (solo lectura anónima) |
 | 8 | Pruebas manuales de la sección 6 | según la prueba | sí |
