@@ -199,6 +199,15 @@ Detalle, con los niveles de evidencia, en `docs/SUPABASE_VALIDATION.md`
 Las secciones siguientes son el registro histórico de cada sesión; lo que
 dicen como "pendiente" puede estar ya superado por esta tabla.
 
+## Sesión 93, continuación (2026-11-29): ref declarado en toda conexión, en local
+
+- `staging-selftest.sh` 75/75: ref no declarado, vacío o distinto rechazado
+  también en solo lectura (guarda, preflight, `--verify`); la sesión de solo
+  lectura rechaza escribir («read-only transaction»).
+- `staging-write-confirm-static.test.ts` 5/5.
+- Ensayo local de los pasos 1–7 del runbook (§5) contra un proyecto
+  simulado. Nada contra Supabase real, Netlify ni ningún despliegue.
+
 ## Sesión 93 (2026-11-29): ref de staging obligatorio para escribir, en local
 
 - `staging-selftest.sh` 70/70 contra PostgreSQL local (antes 61): escribir

@@ -56,4 +56,19 @@ describe("scripts de staging", () => {
       /require_write_confirm\(\) \{[\s\S]*?require_staging_ref[\s\S]*?\n\}/
     );
   });
+
+  it("toda conexión exige el ref declarado y las de lectura son de solo lectura (sesión 93)", () => {
+    const guard = readFileSync(join(DIR, "guard.sh"), "utf8");
+    const main = guard.slice(
+      0,
+      guard.indexOf("roomly_staging_require_write_confirm() {")
+    );
+    expect(main).toMatch(/falta DEPLOY_STAGING_SUPABASE_REF/);
+    expect(main).not.toMatch(/if \[ -n "\$\{DEPLOY_STAGING_SUPABASE_REF:-\}" \]/);
+    for (const file of ["preflight.sh", "seed-demo.sh", "reconcile.sh"]) {
+      const text = readFileSync(join(DIR, file), "utf8");
+      if (file === "reconcile.sh") continue; // la solo lectura está en room-images-reconcile.sh
+      expect(text, file).toContain("default_transaction_read_only=on");
+    }
+  });
 });

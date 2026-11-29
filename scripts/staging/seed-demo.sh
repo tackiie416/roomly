@@ -24,7 +24,8 @@ if [ -n "$file" ]; then
 fi
 if [ "$verify" -eq 1 ]; then
   # Solo lectura: falla si queda algún dato de demostración en cualquier tabla.
-  psql -X -q -v ON_ERROR_STOP=1 --no-psqlrc -d "$STAGING_DB_URL" \
+  PGOPTIONS="${PGOPTIONS:-} -c default_transaction_read_only=on" \
+    psql -X -q -v ON_ERROR_STOP=1 --no-psqlrc -d "$STAGING_DB_URL" \
     -f "$ROOT/scripts/staging/verify-demo-clean.sql"
   echo "verificado: no queda ningún dato de demostración"
 fi

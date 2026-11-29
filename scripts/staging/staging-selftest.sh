@@ -75,31 +75,39 @@ with() { env -u STAGING_PROJECT_REF -u STAGING_DB_URL -u STAGING_CONFIRM -u STAG
 echo "== guarda de staging"
 STG_URL="$(db_url "$STG_REF" "$STG_DB")"
 expect fail "sin variables" with bash -c "source $ROOT/scripts/staging/guard.sh"
-expect fail "sin STAGING_CONFIRM" with STAGING_PROJECT_REF="$STG_REF" STAGING_DB_URL="$STG_URL" \
+expect fail "sin STAGING_CONFIRM" with STAGING_PROJECT_REF="$STG_REF" DEPLOY_STAGING_SUPABASE_REF="$STG_REF" STAGING_DB_URL="$STG_URL" \
   bash -c "source $ROOT/scripts/staging/guard.sh"
-expect fail "STAGING_CONFIRM distinto" with STAGING_PROJECT_REF="$STG_REF" STAGING_DB_URL="$STG_URL" \
+expect fail "STAGING_CONFIRM distinto" with STAGING_PROJECT_REF="$STG_REF" DEPLOY_STAGING_SUPABASE_REF="$STG_REF" STAGING_DB_URL="$STG_URL" \
   STAGING_CONFIRM="roomly-validation-4" bash -c "source $ROOT/scripts/staging/guard.sh"
-expect fail "ref inválido" with STAGING_PROJECT_REF="corto" STAGING_DB_URL="$STG_URL" \
+expect fail "ref inválido" with STAGING_PROJECT_REF="corto" DEPLOY_STAGING_SUPABASE_REF="corto" STAGING_DB_URL="$STG_URL" \
   STAGING_CONFIRM=roomly-staging bash -c "source $ROOT/scripts/staging/guard.sh"
-expect fail "URL de la BD de otro proyecto" with STAGING_PROJECT_REF="$STG_REF" \
+expect fail "URL de la BD de otro proyecto" with STAGING_PROJECT_REF="$STG_REF" DEPLOY_STAGING_SUPABASE_REF="$STG_REF" \
   STAGING_DB_URL="$(db_url "$VAL_REF" "$VAL_DB")" STAGING_CONFIRM=roomly-staging \
   bash -c "source $ROOT/scripts/staging/guard.sh"
-expect fail "STAGING_SUPABASE_URL de otro proyecto" with STAGING_PROJECT_REF="$STG_REF" \
+expect fail "STAGING_SUPABASE_URL de otro proyecto" with STAGING_PROJECT_REF="$STG_REF" DEPLOY_STAGING_SUPABASE_REF="$STG_REF" \
   STAGING_DB_URL="$STG_URL" STAGING_SUPABASE_URL="https://${VAL_REF}.supabase.co" \
   STAGING_CONFIRM=roomly-staging bash -c "source $ROOT/scripts/staging/guard.sh"
-expect fail "base de datos sin marca" with STAGING_PROJECT_REF="$STG_REF" STAGING_DB_URL="$STG_URL" \
+expect fail "base de datos sin marca" with STAGING_PROJECT_REF="$STG_REF" DEPLOY_STAGING_SUPABASE_REF="$STG_REF" STAGING_DB_URL="$STG_URL" \
   STAGING_CONFIRM=roomly-staging bash -c "source $ROOT/scripts/staging/guard.sh"
-expect fail "proyecto con marca de validación" with STAGING_PROJECT_REF="$VAL_REF" \
+expect fail "proyecto con marca de validación" with STAGING_PROJECT_REF="$VAL_REF" DEPLOY_STAGING_SUPABASE_REF="$VAL_REF" \
   STAGING_DB_URL="$(db_url "$VAL_REF" "$VAL_DB")" STAGING_CONFIRM=roomly-staging \
   bash -c "source $ROOT/scripts/staging/guard.sh"
-expect fail "ref uwxb… prohibido aunque lleve la marca" with STAGING_PROJECT_REF="$OLD_REF" \
+expect fail "ref uwxb… prohibido aunque lleve la marca" with STAGING_PROJECT_REF="$OLD_REF" DEPLOY_STAGING_SUPABASE_REF="$OLD_REF" \
   STAGING_DB_URL="$(db_url "$OLD_REF" "$OLD_DB")" STAGING_CONFIRM=roomly-staging \
   bash -c "source $ROOT/scripts/staging/guard.sh"
 "${ADMIN[@]}" -c "comment on database ${STG_DB} is 'roomly-staging-2'" >/dev/null
-expect fail "marca parecida pero no exacta" with STAGING_PROJECT_REF="$STG_REF" STAGING_DB_URL="$STG_URL" \
+expect fail "marca parecida pero no exacta" with STAGING_PROJECT_REF="$STG_REF" DEPLOY_STAGING_SUPABASE_REF="$STG_REF" STAGING_DB_URL="$STG_URL" \
   STAGING_CONFIRM=roomly-staging bash -c "source $ROOT/scripts/staging/guard.sh"
 "${ADMIN[@]}" -c "comment on database ${STG_DB} is 'roomly-staging'" >/dev/null
 export STAGING_PROJECT_REF="$STG_REF" STAGING_DB_URL="$STG_URL" STAGING_CONFIRM=roomly-staging
+# Sesión 93 (tras el PR #51): el ref declarado es obligatorio en toda conexión.
+expect fail "ref no declarado (DEPLOY_STAGING_SUPABASE_REF ausente): la guarda lo para" \
+  env -u DEPLOY_STAGING_SUPABASE_REF bash -c "source $ROOT/scripts/staging/guard.sh"
+expect fail "ref declarado vacío: la guarda lo para" env DEPLOY_STAGING_SUPABASE_REF="  " \
+  bash -c "source $ROOT/scripts/staging/guard.sh"
+expect fail "ref desconocido (declarado otro): la guarda lo para" env DEPLOY_STAGING_SUPABASE_REF="$VAL_REF" \
+  bash -c "source $ROOT/scripts/staging/guard.sh"
+export DEPLOY_STAGING_SUPABASE_REF="$STG_REF"
 expect fail "ref en DEPLOY_FORBIDDEN_SUPABASE_REFS" env DEPLOY_FORBIDDEN_SUPABASE_REFS="otro, ssss" \
   bash -c "source $ROOT/scripts/staging/guard.sh"
 expect pass "control: staging con la marca exacta" bash -c "source $ROOT/scripts/staging/guard.sh"
@@ -146,6 +154,12 @@ expect fail "no reinstala sobre un esquema existente" bash "$ROOT/scripts/stagin
 
 echo "== preflight"
 expect pass "P0–P6 en la instalación limpia" bash "$ROOT/scripts/staging/preflight.sh"
+expect fail "preflight sin el ref declarado: la guarda lo para" env -u DEPLOY_STAGING_SUPABASE_REF \
+  bash "$ROOT/scripts/staging/preflight.sh"
+# Sesión 93: preflight y --verify van en una sesión de solo lectura.
+expect pass "la sesión de solo lectura de preflight/--verify rechaza escribir" bash -c \
+  "PGOPTIONS='-c default_transaction_read_only=on' psql -X -q --no-psqlrc -d '$STG_URL' \
+   -c 'create table public.ro_probe (x int)' 2>&1 | grep -q 'read-only transaction'"
 
 echo "== suite SQL y conciliación en staging (sesión 92)"
 rls_out="$(mktemp)"
@@ -170,7 +184,7 @@ expect fail "seed-demo sin DEPLOY_STAGING_SUPABASE_REF" env -u DEPLOY_STAGING_SU
   bash "$ROOT/scripts/staging/seed-demo.sh"
 expect fail "--cleanup sin DEPLOY_STAGING_SUPABASE_REF" env -u DEPLOY_STAGING_SUPABASE_REF \
   bash "$ROOT/scripts/staging/seed-demo.sh" --cleanup
-expect pass "--verify no necesita el ref declarado (solo lee)" env -u DEPLOY_STAGING_SUPABASE_REF \
+expect fail "--verify sin el ref declarado: la guarda lo para" env -u DEPLOY_STAGING_SUPABASE_REF \
   bash "$ROOT/scripts/staging/seed-demo.sh" --verify
 expect pass "seed-demo" bash "$ROOT/scripts/staging/seed-demo.sh"
 expect pass "seed-demo es idempotente" bash "$ROOT/scripts/staging/seed-demo.sh"
