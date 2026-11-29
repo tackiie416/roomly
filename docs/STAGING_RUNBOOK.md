@@ -148,16 +148,16 @@ Variables en la terminal (sección 3): `STAGING_PROJECT_REF`,
 `DEPLOY_PRODUCTION_SUPABASE_REF`. **Nunca** `STAGING_WRITE_CONFIRM` en los
 pasos 1–7.
 
-| # | Qué | Comando | Resultado esperado |
-| --- | --- | --- | --- |
-| 1 | Configuración de la app (sin red) | `bash scripts/staging/run.sh check-config`, con las 5 variables de la app de la sección 3 en el entorno | `Configuración de staging correcta (0 aviso(s)). No se ha conectado a ningún servicio.` Sin `DEPLOY_STAGING_SUPABASE_REF` aborta con «declara DEPLOY_STAGING_SUPABASE_REF» |
-| 2 | Project ref | `bash -c 'source scripts/staging/guard.sh'` | No da «no tiene formato de project ref», «falta DEPLOY_STAGING_SUPABASE_REF», «no es el proyecto declarado» ni «STAGING_DB_URL no corresponde» |
-| 3 | Marca `roomly-staging` | el mismo comando del paso 2 (la guarda lee la marca) | última línea: `guard: destino verificado como roomly-staging`. Si no, «el destino no lleva la marca» o «no se pudo verificar la identidad del destino» |
-| 4 | Staging ≠ producción | `DEPLOY_PRODUCTION_SUPABASE_REF=<ref de producción> bash -c 'source scripts/staging/guard.sh'` (si aún no hay producción, se omite y se anota) | el paso 3 sigue verde con el ref de producción declarado. Si los dos coinciden, aborta con «es un proyecto prohibido (validación, histórico o producción)» |
-| 5 | Preflight (identidad) | `bash scripts/staging/preflight.sh` | en un proyecto vacío: `ok - P0: destino roomly-staging…` y después `FALLO P1: se esperaban 21 tablas en public, hay 0` y `RESULTADO: preflight de staging FALLIDO`. **Es lo esperado antes de instalar**: solo cuenta que P0 pase. Si P1 encuentra tablas, el proyecto no está vacío: parar |
-| 6 | Dry run de la instalación | `bash scripts/staging/run.sh install` | una línea `migración: …` por cada una de las 26 migraciones, `seed: supabase/seed.sql` y `dry run correcto: todo se aplicó y se deshizo (ROLLBACK). Nada ha cambiado.` Si el esquema ya existe, aborta sin tocar nada |
-| 7 | Inspección del dry run | `bash scripts/staging/preflight.sh` otra vez | idéntico al paso 5 (`hay 0` tablas): el ROLLBACK no dejó nada. Revisar también la salida del paso 6 por si hay `WARNING`/`NOTICE` inesperados (por ejemplo, del bucket `room-images` o de extensiones de Supabase) y anotarlos en la tabla de la sección 10 |
-| 8 | **Pedir autorización** | ninguno | Claude informa de los resultados 1–7 y pide autorización expresa para `install --apply` sobre ese ref y ese SHA. Sin ella, no se define `STAGING_WRITE_CONFIRM` |
+| # | Qué | Comando | Resultado esperado | Parar si |
+| --- | --- | --- | --- | --- |
+| 1 | Configuración de la app (sin red) | `bash scripts/staging/run.sh check-config`, con las 5 variables de la app de la sección 3 en el entorno | `Configuración de staging correcta (0 aviso(s)). No se ha conectado a ningún servicio.` | algún error o aviso; «declara DEPLOY_STAGING_SUPABASE_REF» |
+| 2 | Project ref | `bash -c 'source scripts/staging/guard.sh'` | ningún `ERROR` sobre el ref ni la URL | «no tiene formato de project ref», «falta DEPLOY_STAGING_SUPABASE_REF», «no es el proyecto declarado», «STAGING_DB_URL no corresponde» o «es un proyecto prohibido» |
+| 3 | Marca `roomly-staging` | el mismo comando del paso 2 (la guarda lee la marca) | última línea: `guard: destino verificado como roomly-staging` | «el destino no lleva la marca» o «no se pudo verificar la identidad del destino» |
+| 4 | Staging ≠ producción | `DEPLOY_PRODUCTION_SUPABASE_REF=<ref de producción> bash -c 'source scripts/staging/guard.sh'` (si aún no hay producción, se omite y se anota) | el mismo resultado que el paso 3 | «es un proyecto prohibido (validación, histórico o producción)»: staging y producción son el mismo proyecto |
+| 5 | Preflight (identidad) | `bash scripts/staging/preflight.sh` | en un proyecto vacío: `ok - P0: destino roomly-staging…`, `FALLO P1: se esperaban 21 tablas en public, hay 0` y `RESULTADO: preflight de staging FALLIDO`. **Es lo esperado antes de instalar**: solo cuenta que P0 pase | P0 falla; P1 encuentra tablas (el proyecto no está vacío); error de conexión (ver notas) |
+| 6 | Dry run de la instalación | `bash scripts/staging/run.sh install` | una línea `migración: …` por cada una de las 26 migraciones, `seed: supabase/seed.sql` y `dry run correcto: todo se aplicó y se deshizo (ROLLBACK). Nada ha cambiado.` | cualquier `ERROR`; «el esquema ya existe» |
+| 7 | Inspección del dry run | `bash scripts/staging/preflight.sh` otra vez, y revisar la salida del paso 6 | idéntico al paso 5 (`hay 0` tablas): el ROLLBACK no dejó nada. Anotar cualquier `WARNING`/`NOTICE` del paso 6 en la sección 10 | el preflight encuentra tablas; un `WARNING` sin explicar |
+| 8 | **Pedir la autorización de escritura** | ninguno | Claude informa de los resultados 1–7 y pide la autorización de escritura (sección 5b) para ese ref y ese SHA | — (sin ella, no se define `STAGING_WRITE_CONFIRM` y no se pasa a la sección 6) |
 
 Notas:
 
@@ -170,29 +170,35 @@ Notas:
   termina en ROLLBACK. Toma bloqueos mientras dura; en un proyecto recién
   creado no afecta a nadie.
 
-## 6. Base de datos, después de la autorización (C, con autorización para cada paso que escribe)
+## 5b. Dos autorizaciones separadas
 
-```
-bash scripts/staging/run.sh plan                    # sin conexión
-bash scripts/staging/run.sh check-config            # variables de la app, sin red
-bash scripts/staging/run.sh install                 # dry run de las 26 migraciones y el seed
-STAGING_WRITE_CONFIRM=escribir-en-roomly-staging \
-  bash scripts/staging/run.sh install --apply       # instalación limpia, un COMMIT
-bash scripts/staging/run.sh verify                  # guarda + P0–P6 + limpieza
-bash scripts/staging/run.sh rls                     # tests/db completo, con ROLLBACK (antes del seed)
-bash scripts/staging/run.sh reconcile               # fotos: debe salir 0
-STAGING_WRITE_CONFIRM=escribir-en-roomly-staging \
-  bash scripts/staging/run.sh seed                  # datos ficticios
-```
+Son dos decisiones del propietario, en momentos distintos, y una no implica
+la otra:
 
-Resultados esperados:
+| Autorización | Qué permite | Qué no permite | Cuándo |
+| --- | --- | --- | --- |
+| **Conexión** | pasos 1–7 (sección 5): leer el catálogo, la marca, el preflight y el dry run, que termina en ROLLBACK | definir `STAGING_WRITE_CONFIRM`, `install --apply`, `seed`, `cleanup`, desplegar | cuando el checklist del propietario está completo |
+| **Escritura** | pasos 9–14 (sección 6) sobre el ref y el SHA anotados; después, el despliegue (sección 7) si el propietario lo incluye | otro ref, otro SHA, `cleanup` (se autoriza al final, sección 9), B1, C-8 | después de ver el informe del paso 8 |
 
-- el preflight (P0–P6) da 21 tablas, 43 políticas, 27 triggers y 51
-  funciones;
-- `rls` ejecuta cada archivo de `tests/db` y termina con «suite SQL completa
-  en staging». Los archivos 24 a 33 **nunca han pasado en un Supabase real**:
-  un fallo puede ser una diferencia de Supabase (como pasó con `tests/db/19`
-  en el run 27) y se investiga antes de seguir.
+Cualquier cambio de ref, de SHA o un fallo que obligue a repetir un paso que
+escribe necesita una autorización nueva.
+
+## 6. Base de datos, después de la autorización de escritura (C)
+
+Solo con la **autorización de escritura** (sección 5b), sobre el ref y el SHA
+que anotó el propietario. `STAGING_WRITE_CONFIRM=escribir-en-roomly-staging`
+se define solo en la línea de cada paso que escribe (9 y 13), nunca en el
+entorno de la sesión. Mismo criterio de parada que en la sección 5: un
+resultado distinto del esperado detiene la ejecución y se informa.
+
+| # | Comando | Escribe | Resultado esperado | Parar si |
+| --- | --- | --- | --- | --- |
+| 9 | `STAGING_WRITE_CONFIRM=escribir-en-roomly-staging bash scripts/staging/run.sh install --apply` | sí, un COMMIT | 26 líneas `migración: …`, `seed: supabase/seed.sql` y `migraciones y seed aplicados en una sola transacción` | cualquier `ERROR`; «el esquema ya existe» (alguien instaló antes: no se reintenta) |
+| 10 | `bash scripts/staging/run.sh verify` | no (sesión de solo lectura) | `RESULTADO: P0–P6 superadas en staging` (21 tablas, 43 políticas, 27 triggers y 51 funciones) y `verificado: no queda ningún dato de demostración` | algún `FALLO P…` |
+| 11 | `bash scripts/staging/run.sh rls` | solo dentro de transacciones revertidas | un bloque `== <archivo>` por cada archivo de `tests/db` y `RESULTADO: suite SQL completa en staging (cada archivo revertido con ROLLBACK)` | un archivo `FALLÓ`, un `WARNING` o «la comprobación final de restos FALLÓ». Los archivos 24 a 33 **nunca han pasado en un Supabase real**: un fallo puede ser una diferencia de Supabase (como `tests/db/19` en el run 27) y se investiga antes de seguir |
+| 12 | `bash scripts/staging/run.sh reconcile` | no (solo lectura) | `RESULTADO: sin inconsistencias confirmadas (0 reciente(s) y 0 sin fecha sin concluir). No se ha cambiado nada.` | `RESULTADO: INCONSISTENCIAS` |
+| 13 | `STAGING_WRITE_CONFIRM=escribir-en-roomly-staging bash scripts/staging/run.sh seed` | sí, datos ficticios | `hecho: seed-demo.sql` | cualquier `ERROR` |
+| 14 | `bash scripts/staging/run.sh verify` | no | P0–P6 otra vez en verde; `--verify` **falla** ahora a propósito porque hay datos de demostración cargados | P0–P6 en rojo |
 
 ## 7. Desplegar y smoke tests (P despliega, C comprueba)
 
@@ -277,15 +283,20 @@ claves, emails ni capturas con datos personales:
 
 | Paso | Fecha y hora | Quién | Commit | Resultado | Evidencia (salida resumida, id del deploy) |
 | --- | --- | --- | --- | --- | --- |
-| 1–2 proyecto y Auth | | P | — | | ref anotado fuera del repo |
-| 5 install (dry run) | | C | | | «dry run correcto» |
-| 5 install --apply | | C | | | «aplicados en una sola transacción» |
-| 5 verify | | C | | | «P0–P6 superadas en staging» |
-| 5 rls | | C | | | «suite SQL completa en staging» |
-| 5 reconcile | | C | | | código 0 |
-| 6 deploy | | P | | | id del deploy |
-| 6 smoke | | C | | | N/N |
-| 7 alta y login | | C/P | | | |
-| 7 flujos principales | | C/P | | | |
-| 7 fotos y 4 MiB | | C/P | | | bytes medidos, ¿corte de la plataforma? |
-| 8 limpieza | | C | | | «no queda ningún dato de demostración» |
+| checklist del propietario del propietario | | P | — | | ref anotado fuera del repo |
+| paso 1 check-config | | C | | | «Configuración de staging correcta» |
+| pasos 2–4 guarda, marca, staging ≠ producción | | C | | | «destino verificado como roomly-staging» |
+| paso 5 preflight (vacío) | | C | | | P0 ok, «hay 0» tablas |
+| pasos 6–7 install (dry run) e inspección | | C | | | «dry run correcto», preflight igual que en 5 |
+| paso 8 autorización de escritura | | P | | | fecha y alcance |
+| paso 9 install --apply | | C | | | «aplicados en una sola transacción» |
+| paso 10 verify | | C | | | «P0–P6 superadas en staging» |
+| paso 11 rls | | C | | | «suite SQL completa en staging» |
+| paso 12 reconcile | | C | | | «sin inconsistencias confirmadas» |
+| pasos 13–14 seed y verify | | C | | | «hecho: seed-demo.sql» |
+| §7 deploy | | P | | | id del deploy |
+| §7 smoke | | C | | | N/N |
+| §8 alta y login | | C/P | | | |
+| §8 flujos principales | | C/P | | | |
+| §8 fotos y 4 MiB | | C/P | | | bytes medidos, ¿corte de la plataforma? |
+| §9 limpieza | | C | | | «no queda ningún dato de demostración» |
