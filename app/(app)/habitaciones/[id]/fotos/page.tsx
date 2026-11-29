@@ -16,6 +16,10 @@ import {
 import { getRoomPhotos, type RoomPhotosView } from "@/lib/services/rooms";
 import { uuidSchema } from "@/lib/validation/common";
 import {
+  UPLOAD_TOO_LARGE_PARAM,
+  UPLOAD_TOO_LARGE_VALUE,
+} from "@/lib/uploads/oversized-upload";
+import {
   RoomPhotoDeleteForm,
   RoomPhotoUploadForm,
 } from "@/components/rooms/room-photo-forms";
@@ -36,7 +40,9 @@ import { Card } from "@/components/ui/card";
  * más tiempo del que valen y exigiría abrir `images.remotePatterns`.
  *
  * Tras crear una habitación (sesión 68) la acción redirige aquí con
- * `?creada=1`: el parámetro solo elige un mensaje, no da acceso a nada.
+ * `?creada=1`: el parámetro solo elige un mensaje, no da acceso a nada. Lo
+ * mismo `?error=foto-demasiado-grande` (sesión 91): el proxy redirige aquí un
+ * envío sin JavaScript de más de 5 MB, que Next.js rechazaría con un 500.
  */
 export default async function RoomPhotosPage({
   params,
@@ -46,7 +52,9 @@ export default async function RoomPhotosPage({
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
-  const created = (await searchParams)?.creada === "1";
+  const query = await searchParams;
+  const created = query?.creada === "1";
+  const tooLarge = query?.[UPLOAD_TOO_LARGE_PARAM] === UPLOAD_TOO_LARGE_VALUE;
   const parsed = uuidSchema.safeParse(id);
   const path = parsed.success ? roomPhotosPath(parsed.data) : undefined;
   await requireActiveProfile(path);
@@ -63,10 +71,18 @@ export default async function RoomPhotosPage({
     );
   }
 
-  return <RoomPhotos view={result.data} created={created} />;
+  return <RoomPhotos view={result.data} created={created} tooLarge={tooLarge} />;
 }
 
-function RoomPhotos({ view, created }: { view: RoomPhotosView; created: boolean }) {
+function RoomPhotos({
+  view,
+  created,
+  tooLarge,
+}: {
+  view: RoomPhotosView;
+  created: boolean;
+  tooLarge: boolean;
+}) {
   const { room, images } = view;
   const owner = view.access === "owner";
   return (
@@ -83,6 +99,15 @@ function RoomPhotos({ view, created }: { view: RoomPhotosView; created: boolean 
         >
           Habitación creada como borrador. Puedes añadir fotos ahora (no son obligatorias
           para publicarla) o volver a sus datos para completarla y publicarla.
+        </p>
+      ) : null}
+
+      {owner && tooLarge ? (
+        <p
+          role="alert"
+          className="rounded-[var(--radius)] border border-red-600 p-3 text-sm text-red-700"
+        >
+          La foto no se ha subido: no puede superar los 4 MB. Elige una foto más pequeña.
         </p>
       ) : null}
 
