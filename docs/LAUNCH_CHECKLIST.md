@@ -46,7 +46,10 @@ tampoco: es una guía para decidirlo.
       región EU.
 - [ ] (P) Deploy Previews de Netlify o Vercel: comprobar a qué proyecto de
       Supabase se conectan y que no permiten registros reales; revisar las
-      variables compartidas del equipo.
+      variables compartidas del equipo. Sesión 89: no son públicos (Team
+      protection), pero su backend no está demostrado; desactivarlos o
+      aislarlos según `docs/NETLIFY_PREVIEWS.md` (opción A o B de
+      `docs/netlify/netlify.toml.proposed`).
 
 ## 3. Validar en staging (antes de la beta)
 

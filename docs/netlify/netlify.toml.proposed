@@ -1,0 +1,41 @@
+# PROPUESTA (sesión 89) — NO está activa. Netlify solo lee `netlify.toml` en
+# la raíz del repositorio (o en el «Base directory» del sitio). Para activarla,
+# el propietario la copia a la raíz en un PR propio y la revisa antes del
+# merge: el Deploy Preview de ese mismo PR ya se construirá con ella.
+# Detalle y alternativas: docs/NETLIFY_PREVIEWS.md.
+#
+# Sin verificar contra la documentación de Netlify (este entorno no tiene red
+# hacia netlify.com): `[context.<contexto>]` y `command` son la forma
+# conocida de dar un comando de build por contexto; compruébalo antes.
+
+[build]
+  command = "npm run build"
+
+# Opción A (recomendada mientras no haya un proyecto de Supabase solo para
+# previews): los Deploy Previews y las branch deploys no se construyen. El
+# comando falla a propósito y Netlify no publica nada. Desactivarlos también
+# en el panel («Deploy Previews: none») es complementario.
+[context.deploy-preview]
+  command = "echo 'Deploy Previews desactivados en ROOMLY (docs/NETLIFY_PREVIEWS.md)' && exit 1"
+
+[context.branch-deploy]
+  command = "echo 'Branch deploys desactivados en ROOMLY (docs/NETLIFY_PREVIEWS.md)' && exit 1"
+
+# Opción B (cuando exista un proyecto de Supabase solo para previews, sin
+# datos reales y con el registro cerrado): sustituir los dos bloques de
+# arriba por estos. La guarda falla el build si el preview lleva la clave
+# service_role, secretos de validación o un Supabase fuera de
+# PREVIEW_ALLOWED_SUPABASE_REFS (variable del panel, solo para esos
+# contextos). Sin Supabase, el build sigue y el preview no tiene backend.
+#
+# [context.deploy-preview]
+#   command = "node scripts/deploy-config-check.mjs --target=auto && npm run build"
+#
+# [context.branch-deploy]
+#   command = "node scripts/deploy-config-check.mjs --target=auto && npm run build"
+#
+# Producción, cuando exista (la guarda con --target=auto usa las reglas de
+# producción con CONTEXT=production):
+#
+# [context.production]
+#   command = "node scripts/deploy-config-check.mjs --target=auto && npm run build"

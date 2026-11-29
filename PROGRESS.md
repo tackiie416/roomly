@@ -6,6 +6,51 @@ próximos pasos.**
 
 ---
 
+## 2026-11-29 — Sesión 89: merge del PR #46, Deploy Previews de Netlify y minimización tras eliminar la cuenta
+
+Con la autorización del propietario del 2026-11-29 (merge del PR #46 si la CI
+seguía en verde y el diff no traía cambios inesperados; después, trabajo
+autónomo sin servicios externos, sin migraciones remotas, sin desplegar y sin
+merges de PR nuevos).
+
+**Qué se hizo**
+- PR #46: diff revisado (30 archivos, coincide con la descripción, sin
+  secretos) y CI del head `abb222c` en verde; merge normal `365fd3b`. CI de
+  `master` después del merge en verde (run 120, `46278241358`: los tres
+  jobs).
+- Deploy Previews de Netlify, solo lectura: el repositorio no configura
+  Netlify; el preview del PR #46 y el dominio del sitio redirigen a «Team
+  protection» (no son públicos). El backend y las variables de los previews
+  **no se han podido comprobar** (necesita el panel; Claude no inicia sesión
+  ni lee secretos). Aislamiento no demostrado: `docs/NETLIFY_PREVIEWS.md`.
+- Solución preparada, sin activar: `docs/netlify/netlify.toml.proposed`
+  (opción A: los previews fallan a propósito; opción B: guarda antes del
+  build) y `--target=preview`/`--target=auto` en
+  `scripts/deploy-config-check.mjs` (sin service_role ni secretos de
+  validación; Supabase solo con `PREVIEW_ALLOWED_SUPABASE_REFS`).
+- Privacidad: `tests/db/33_deletion_minimization.sql` (DM1–DM3: tras
+  eliminar una cuenta suspendida no queda su email, nombre ni bio en ninguna
+  columna de `public`; `account_deletion_requests` solo guarda id y fechas;
+  sin lista negra, la misma dirección se vuelve a registrar sin heredar la
+  suspensión). `docs/PRIVACY_RETENTION.md` 3.1: requisitos técnicos y
+  decisiones legales por separado, con lo conservado columna a columna.
+- Tests: `tests/unit/deploy-preview-check.test.ts` y
+  `tests/unit/netlify-previews-proposal.test.ts`.
+
+**Resultados en local:** ver `docs/TESTING.md`, sesión 89.
+
+**Qué queda (propietario)**
+- Revisar en el panel de Netlify las variables de los previews y del equipo
+  (solo nombres y contextos) y elegir la opción A o B.
+- Legal: si el texto libre de reportes y auditoría se recorta al eliminar la
+  cuenta (opción preparada, sin implementar).
+
+**Problemas encontrados**
+- El proxy de este entorno no deja llegar a `*.netlify.app`; la comprobación
+  se hizo con el navegador del propietario, sin sesión de Netlify.
+
+---
+
 ## 2026-11-28 — Sesión 88: merge del PR #45, eliminación de cuentas suspendidas, enumeración en el login y herramientas de staging
 
 Con la autorización del propietario del 2026-11-28 (merge del PR #45 si sus

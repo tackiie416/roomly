@@ -32,6 +32,8 @@ La lista corta de decisiones está en `docs/LAUNCH_CHECKLIST.md`.
 | `SUPABASE_SERVICE_ROLE_KEY` | **solo servidor** (variable secreta de la plataforma, nunca en el build del cliente) | service_role (o `sb_secret_…`) del mismo proyecto. Claude no la ve ni la configura |
 | `NEXT_PUBLIC_SITE_URL` | build y servidor | `https://` del dominio de staging, sin ruta |
 | `NEXT_PUBLIC_CHAT_REALTIME` | build | `false` salvo que `messages` esté en la publicación `supabase_realtime` |
+| `PREVIEW_ALLOWED_SUPABASE_REFS` | solo previews (opcional) | refs de los proyectos declarados para previews; sin él, un preview con Supabase falla la guarda (`docs/NETLIFY_PREVIEWS.md`) |
+| `DEPLOY_PRODUCTION_SUPABASE_REF`, `DEPLOY_STAGING_SUPABASE_REF` | solo previews (opcional) | refs que un preview nunca puede usar, aunque estén en la allow-list |
 | `DEPLOY_FORBIDDEN_SUPABASE_REFS` | solo al comprobar (opcional) | refs (o prefijos) que nunca deben usarse, separados por comas: los de validación y el histórico |
 | `NODE_ENV` | la pone la plataforma | `production` |
 

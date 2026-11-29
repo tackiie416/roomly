@@ -199,6 +199,19 @@ Detalle, con los niveles de evidencia, en `docs/SUPABASE_VALIDATION.md`
 Las secciones siguientes son el registro histórico de cada sesión; lo que
 dicen como "pendiente" puede estar ya superado por esta tabla.
 
+## Sesión 89 (2026-11-29): previews de Netlify y minimización tras eliminar la cuenta, en local
+
+- `test` 1988/1988 (nuevos: `deploy-preview-check.test.ts` y
+  `netlify-previews-proposal.test.ts`).
+- `test:db` en verde, 1272 líneas `ok` (nuevo: `33_deletion_minimization.sql`,
+  DM1–DM3).
+- `test:infra` en verde (530 líneas `ok`).
+- lint, typecheck, `format:check` y build en verde.
+- La guarda de previews, a mano: sin plataforma no comprueba nada; con
+  `CONTEXT=deploy-preview` y una service_role ficticia falla con 1 error.
+- E1 no se ha ejecutado en local (sin cambios de interfaz); lo ejecuta la CI.
+- Nada contra Supabase real, Netlify ni ningún despliegue.
+
 ## Sesión 79 (2026-11-25): Next.js 16.4.6 y verificación de la limpieza, en local
 
 | Comprobación | Resultado |

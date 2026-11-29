@@ -611,6 +611,12 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   `STAGING_CONFIRM`, migraciones con dry run, preflight y datos ficticios),
   probadas por `scripts/staging/staging-selftest.sh` en `test:infra`. Nunca
   ejecutadas contra un proyecto real; hacerlo necesita autorización.
+- **Deploy Previews de Netlify** (sesión 89): no son públicos (Team
+  protection), pero su backend no está demostrado
+  (`docs/NETLIFY_PREVIEWS.md`). La propuesta para desactivarlos o aislarlos
+  está en `docs/netlify/netlify.toml.proposed`, fuera de la raíz a
+  propósito: activarla cambia Netlify y necesita autorización.
+  `check:deploy-config` tiene `--target=preview` y `--target=auto`.
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni
   modifiques Netlify, Vercel ni Supabase sin autorización.

@@ -162,6 +162,44 @@ mensajes, reportes sin FK), `tests/unit/services-account-deletion.test.ts`,
   alcance de la app (sección 5).
 - Nada de esto se ha ejecutado contra un Supabase real.
 
+### 3.1 Requisitos técnicos y decisiones legales, por separado (sesión 89)
+
+**Requisitos técnicos (implementados en local y con pruebas; no dependen de
+legal):**
+
+| Requisito | Dónde se cumple | Prueba |
+|---|---|---|
+| La eliminación está disponible también con la cuenta suspendida | `/cuenta-desactivada` enlaza a la eliminación; `request_account_deletion` acepta cuentas con `deleted_at` | `tests/db/32` (SD1, SD3), `tests/db/33` |
+| Un admin no reactiva una cuenta a medio borrar | `admin_reactivate_user` (23514) | `tests/db/32` (SD2) |
+| Sin retenciones temporales arbitrarias | No hay ningún plazo ni trabajo programado; las dos purgas preparadas no las llama nadie (sección 4) | revisión del código; nada las invoca |
+| Sin lista negra de re-registro | No se guarda el email ni un hash suyo; la misma dirección se vuelve a registrar y la cuenta nueva no hereda la suspensión | `tests/db/33` (DM2, DM3) |
+| Tras eliminar, ningún dato identificativo directo en `public` | Perfil, nombre, bio, mensajes propios, habitaciones, test, intereses, bloqueos y preferencias se borran | `tests/db/31` (AD5), `tests/db/33` (DM1: ni el email, ni el nombre, ni la bio en ninguna columna de texto o jsonb) |
+| Lo conservado, solo con el UUID como seudónimo | `reports` y `admin_action_logs` sin FK de persona | `tests/db/31` (AD0, AD6), `tests/db/32` (SD4) |
+
+**Lo que se conserva tras eliminar la cuenta, columna a columna, y por qué
+(propuesta técnica de mínimo; la base jurídica y el plazo los decide legal):**
+
+| Tabla | Columnas que quedan | Justificación propuesta | Riesgo residual |
+|---|---|---|---|
+| `reports` (hechos o recibidos) | UUID de quien reporta y de quien es reportado, habitación (UUID), `reason` (categoría cerrada), `description` (texto libre de quien reporta), `status`, `resolution_notes`, `resolved_by` (UUID), fechas | Seguridad de la plataforma: poder ver reincidencia y defender una decisión de moderación | `description` y `resolution_notes` son texto libre y **pueden** contener datos personales que escribió una persona; no se pueden filtrar automáticamente |
+| `admin_action_logs` | UUID del admin y del objetivo, `action`, `target_type`, `notes` (motivo del admin), fecha | Auditoría inmutable de la moderación (sesión 85) | `notes` es texto libre; el panel pide el motivo, no datos personales |
+| `account_deletion_requests` | UUID, `requested_at`, `completed_at` | Prueba de que se atendió la solicitud | Ninguno conocido además del UUID |
+| Mensajes que otras personas le escribieron | En el chat cerrado | Son datos de la otra persona (sección 4) | Pueden mencionar a la persona eliminada |
+
+Opción técnica preparada, **sin implementar** (decide el propietario con
+legal): al completar la eliminación, vaciar `description` de los reportes ya
+resueltos o descartados que hizo la cuenta eliminada, conservando la
+categoría, el estado y la resolución. No se ha hecho porque cambia lo que
+queda para defender una decisión de moderación, que es justo lo que debe
+valorar legal.
+
+**Decisiones legales (no las toma Claude):** base jurídica y plazo de cada
+fila de la tabla anterior; si el texto libre de reportes y auditoría se
+recorta al eliminar la cuenta; si un reporte abierto retrasa la eliminación;
+y si alguna vez se guarda algo para impedir el re-registro (hoy no, y
+cualquier cambio sería una retención nueva). Lista completa en las secciones
+5 y 6.
+
 ## 4. Conservación de mensajes (opciones, sin decidir)
 
 | Opción | Qué pasa | A favor | En contra |
