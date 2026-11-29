@@ -97,6 +97,14 @@ roomly_staging_require_write_confirm() {
     echo "ERROR: este paso escribe en staging. Define STAGING_WRITE_CONFIRM=${ROOMLY_STAGING_WRITE_CONFIRM} (con autorización). Abortado." >&2
     return 1
   fi
+  # Sesión 93: para escribir, el ref de staging tiene que estar declarado en
+  # DEPLOY_STAGING_SUPABASE_REF (la guarda ya ha comprobado que coincide con
+  # STAGING_PROJECT_REF). Es la misma variable con la que check:deploy-config
+  # comprueba la app: así las herramientas y la app apuntan al mismo proyecto.
+  if [ -z "$(echo "${DEPLOY_STAGING_SUPABASE_REF:-}" | tr -d '[:space:]')" ]; then
+    echo "ERROR: este paso escribe en staging. Declara DEPLOY_STAGING_SUPABASE_REF (el ref de staging). Abortado." >&2
+    return 1
+  fi
 }
 
 roomly_staging_guard

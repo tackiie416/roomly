@@ -199,6 +199,17 @@ Detalle, con los niveles de evidencia, en `docs/SUPABASE_VALIDATION.md`
 Las secciones siguientes son el registro histórico de cada sesión; lo que
 dicen como "pendiente" puede estar ya superado por esta tabla.
 
+## Sesión 93 (2026-11-29): ref de staging obligatorio para escribir, en local
+
+- `staging-selftest.sh` 70/70 contra PostgreSQL local (antes 61): escribir
+  sin `DEPLOY_STAGING_SUPABASE_REF` falla, directo y por `run.sh`, y no deja
+  nada; `check-config` sin él aborta antes de comprobar.
+- `staging-write-confirm-static.test.ts` 4/4.
+- `test` 2037/2037, `test:infra` en verde (571 líneas `ok`), lint,
+  typecheck y `format:check` en verde. Sin cambios de la app: `test:db` y E1
+  no se repitieron en local (los ejecuta la CI).
+- Nada contra Supabase real, Netlify ni ningún despliegue.
+
 ## Sesión 92 (2026-11-29): guardas de staging y runbook, en local
 
 - `test` 2036/2036 (nuevo: `staging-write-confirm-static.test.ts`).

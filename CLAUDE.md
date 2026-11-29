@@ -634,6 +634,10 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   `run.sh reconcile`; runbook del primer staging en
   `docs/STAGING_RUNBOOK.md`. Nunca ejecutado contra un proyecto real. No
   quites la confirmación de los scripts ni la dejes solo en `run.sh`.
+- **Sesión 93**: PR #50 integrado (`55bce8f`). Escribir en staging y
+  `run.sh check-config` exigen también `DEPLOY_STAGING_SUPABASE_REF`; no lo
+  vuelvas opcional. Checklist del propietario:
+  `docs/STAGING_OWNER_CHECKLIST.md`. Nada ejecutado contra un proyecto real.
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni
   modifiques Netlify, Vercel ni Supabase sin autorización.

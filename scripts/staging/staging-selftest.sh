@@ -132,6 +132,13 @@ expect fail "ref de staging declarado distinto: la guarda lo para" env DEPLOY_ST
 expect pass "ref de staging declarado igual: pasa (dry run)" env DEPLOY_STAGING_SUPABASE_REF=" ${STG_REF^^} " \
   bash "$ROOT/scripts/staging/apply-migrations.sh"
 export STAGING_WRITE_CONFIRM=escribir-en-roomly-staging
+# Sesión 93: para escribir hace falta además el ref de staging declarado.
+expect fail "--apply sin DEPLOY_STAGING_SUPABASE_REF" env -u DEPLOY_STAGING_SUPABASE_REF \
+  bash "$ROOT/scripts/staging/apply-migrations.sh" --apply
+expect fail "--apply con DEPLOY_STAGING_SUPABASE_REF vacío" env DEPLOY_STAGING_SUPABASE_REF=" " \
+  bash "$ROOT/scripts/staging/apply-migrations.sh" --apply
+expect pass "sin el ref declarado no se instaló nada" test "$("${PSQL_STG[@]}" -c "select to_regclass('public.profiles') is null")" = t
+export DEPLOY_STAGING_SUPABASE_REF="$STG_REF"
 expect pass "--apply instala todo" bash "$ROOT/scripts/staging/apply-migrations.sh" --apply
 expect pass "las migraciones y el seed están" test \
   "$("${PSQL_STG[@]}" -c "select count(*) > 0 from public.cities where slug = 'barcelona'")" = t
@@ -158,6 +165,12 @@ expect fail "--cleanup directo sin STAGING_WRITE_CONFIRM" env -u STAGING_WRITE_C
   bash "$ROOT/scripts/staging/seed-demo.sh" --cleanup
 expect pass "sin confirmación no se cargó nada" test "$("${PSQL_STG[@]}" -c "select count(*) from public.profiles")" = 0
 expect pass "--verify no necesita confirmación (solo lee)" env -u STAGING_WRITE_CONFIRM \
+  bash "$ROOT/scripts/staging/seed-demo.sh" --verify
+expect fail "seed-demo sin DEPLOY_STAGING_SUPABASE_REF" env -u DEPLOY_STAGING_SUPABASE_REF \
+  bash "$ROOT/scripts/staging/seed-demo.sh"
+expect fail "--cleanup sin DEPLOY_STAGING_SUPABASE_REF" env -u DEPLOY_STAGING_SUPABASE_REF \
+  bash "$ROOT/scripts/staging/seed-demo.sh" --cleanup
+expect pass "--verify no necesita el ref declarado (solo lee)" env -u DEPLOY_STAGING_SUPABASE_REF \
   bash "$ROOT/scripts/staging/seed-demo.sh" --verify
 expect pass "seed-demo" bash "$ROOT/scripts/staging/seed-demo.sh"
 expect pass "seed-demo es idempotente" bash "$ROOT/scripts/staging/seed-demo.sh"
@@ -203,6 +216,12 @@ expect pass "seed con STAGING_WRITE_CONFIRM" env STAGING_WRITE_CONFIRM=escribir-
 expect fail "cleanup sin STAGING_WRITE_CONFIRM" env -u STAGING_WRITE_CONFIRM bash "$ROOT/scripts/staging/run.sh" cleanup
 expect pass "cleanup con STAGING_WRITE_CONFIRM" env STAGING_WRITE_CONFIRM=escribir-en-roomly-staging \
   bash "$ROOT/scripts/staging/run.sh" cleanup
+expect fail "seed sin DEPLOY_STAGING_SUPABASE_REF (run.sh)" env -u DEPLOY_STAGING_SUPABASE_REF \
+  STAGING_WRITE_CONFIRM=escribir-en-roomly-staging bash "$ROOT/scripts/staging/run.sh" seed
+expect pass "check-config sin DEPLOY_STAGING_SUPABASE_REF aborta antes de comprobar" env -u DEPLOY_STAGING_SUPABASE_REF \
+  bash -c "if out=\$(bash $ROOT/scripts/staging/run.sh check-config 2>&1); then exit 1; fi; grep -q 'declara DEPLOY_STAGING_SUPABASE_REF' <<<\"\$out\""
+expect pass "seed sin el ref no escribió nada" test \
+  "$("${PSQL_STG[@]}" -c "select count(*) from public.profiles")" = 0
 expect fail "seed en otro proyecto (validación): la guarda lo para" env STAGING_WRITE_CONFIRM=escribir-en-roomly-staging \
   STAGING_DB_URL="$(db_url "$VAL_REF" "$VAL_DB")" bash "$ROOT/scripts/staging/run.sh" seed
 

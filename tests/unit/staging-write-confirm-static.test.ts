@@ -45,4 +45,15 @@ describe("scripts de staging", () => {
       /"\$\{STAGING_WRITE_CONFIRM:-\}" != "\$ROOMLY_STAGING_WRITE_CONFIRM"/
     );
   });
+
+  it("escribir exige el ref de staging declarado (sesión 93)", () => {
+    const guard = readFileSync(join(DIR, "guard.sh"), "utf8");
+    const fn = guard.slice(guard.indexOf("roomly_staging_require_write_confirm() {"));
+    expect(fn).toMatch(/DEPLOY_STAGING_SUPABASE_REF/);
+    const run = readFileSync(join(DIR, "run.sh"), "utf8");
+    expect(run).toMatch(/check-config\)\n\s+require_staging_ref/);
+    expect(run).toMatch(
+      /require_write_confirm\(\) \{[\s\S]*?require_staging_ref[\s\S]*?\n\}/
+    );
+  });
 });

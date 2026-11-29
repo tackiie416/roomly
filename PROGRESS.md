@@ -6,6 +6,55 @@ próximos pasos.**
 
 ---
 
+## 2026-11-29 — Sesión 93: merge del PR #50 y preparación final de staging
+
+Con la autorización del propietario del 2026-11-29 (merge del PR #50 y
+preparación final de staging; sin crear proyectos, sin `install --apply`,
+sin migraciones ni seed remotos, sin desplegar y sin tocar Auth ni Storage).
+
+**Qué se hizo**
+- PR #50 integrado con un merge normal (`55bce8f`), tras revisar el diff
+  (15 archivos, sin secretos) y la CI obligatoria en verde. CI de `master`
+  tras el merge: run 129, en verde. Los checks de Netlify del PR fallan a
+  propósito (opción A): el panel sigue construyendo previews.
+- Revisión de las guardas de `install --apply`, seed y cleanup:
+  - **defecto corregido:** el ref de staging declarado
+    (`DEPLOY_STAGING_SUPABASE_REF`) era opcional. Sin él, nada ataba el
+    proyecto donde escriben las herramientas al que usa la app desplegada
+    (`check:deploy-config` solo los compara si está declarado). Ahora lo
+    exigen `roomly_staging_require_write_confirm` (en los propios scripts
+    que escriben) y `run.sh` en los pasos que escriben y en `check-config`.
+    Los pasos de solo lectura (`verify`, `rls`, `reconcile`, `--verify`) no
+    lo necesitan;
+  - `staging-selftest.sh`: 70 casos (antes 61), con `--apply`, `seed-demo` y
+    `--cleanup` directos sin el ref, `run.sh seed` sin el ref y
+    `check-config` sin el ref (comprueba el mensaje), y que sin el ref no se
+    escribe nada;
+  - `staging-write-confirm-static.test.ts`: un caso nuevo.
+- Búsqueda de secretos: archivos versionados, todo el historial de Git
+  (líneas añadidas) y artefactos de la CI (solo el informe de E1 al fallar,
+  con el mock). Sin JWT, claves `sb_secret_`/`sk_live_`, tokens de GitHub ni
+  cadenas de conexión con contraseña. `.env.example` sin valores.
+- `docs/STAGING_OWNER_CHECKLIST.md`: el checklist corto del propietario
+  (Netlify, proyecto en la UE, verificar el ref, la marca, Auth y redirects,
+  variables por nombre y revisiones de seguridad previas a la primera
+  instalación). Enlazado desde el runbook.
+
+**Qué queda**
+- Todo lo del checklist del propietario; ninguna casilla está marcada.
+- La primera instalación y el despliegue, con su autorización.
+- B1, C-8 y las decisiones legales, sin cambios y bloqueados.
+
+**Problemas encontrados**
+- Ninguno nuevo fuera del defecto de arriba.
+
+**Próximos pasos**
+1. Revisar y, si se autoriza, integrar el PR de esta sesión.
+2. El propietario completa `docs/STAGING_OWNER_CHECKLIST.md` y autoriza los
+   pasos del runbook §5.
+
+---
+
 ## 2026-11-29 — Sesión 92: merge del PR #49 y preparación del primer staging
 
 Con la autorización del propietario del 2026-11-29 (merge del PR #49, cierre
