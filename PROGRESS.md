@@ -6,6 +6,33 @@ próximos pasos.**
 
 ---
 
+## 2026-11-29 — Sesión 93 (cierre): merge del PR #52 y preparación técnica congelada
+
+Con la autorización del propietario (merge del PR #52 y cierre de la
+preparación técnica; sin operaciones externas).
+
+**Qué se hizo**
+- PR #52 integrado con un merge normal (`8d846dc`), con la CI obligatoria en
+  verde (lint, typecheck, tests y build; E1; `db-security`).
+- En local, sobre `master`: `test:infra` en verde (576 líneas `ok`, con
+  `staging-selftest` 75/75) y `test:db` en verde («todos los tests de
+  seguridad pasan»). `test` 2038/2038 sobre el mismo árbol.
+- Runbook, solo documentación: cada paso de la sección 6 tiene comando,
+  si escribe, resultado esperado y criterio de parada, igual que la sección 5
+  (que gana la columna «Parar si»). Sección 5b nueva: la autorización de
+  conexión y la de escritura como dos decisiones separadas, con lo que
+  permite y lo que no cada una. Tabla de evidencias con los pasos 1–14.
+- Checklist del propietario: estado real (ninguna casilla marcada, ningún
+  proyecto de staging, panel de Netlify sin cambiar).
+- **La preparación técnica queda congelada.** No se añaden más cambios a
+  las herramientas de staging hasta la primera conexión autorizada.
+
+**Qué queda**
+- El propietario completa el checklist y autoriza la conexión (runbook §5b).
+- B1, C-8, el panel de Netlify y las decisiones legales.
+
+---
+
 ## 2026-11-29 — Sesión 93 (continuación): merge del PR #51 y procedimiento del primer staging
 
 Con la autorización del propietario (merge del PR #51, validación final de

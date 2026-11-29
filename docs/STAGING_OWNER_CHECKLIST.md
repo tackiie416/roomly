@@ -5,6 +5,11 @@ Lo que hace a mano el propietario antes de autorizar la primera instalación
 propietario cuando lo ha hecho. El procedimiento completo y lo que ejecuta
 Claude después están en `docs/STAGING_RUNBOOK.md`.
 
+**Estado a 2026-11-29 (sesión 93):** la preparación técnica está congelada
+tras el PR #52. Ninguna casilla de esta lista está marcada; ningún proyecto de
+staging existe ni se ha conectado. El panel de Netlify sigue construyendo
+previews (checks fallidos en los PR #49–#52).
+
 Nunca pegues un valor (clave, contraseña, URL de la base de datos) en el
 repositorio, en un chat ni en un issue. Aquí solo aparecen nombres.
 
