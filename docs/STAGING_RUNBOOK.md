@@ -19,6 +19,9 @@ nunca en este archivo.
 
 ## 0. Requisitos previos (no se empieza sin ellos)
 
+La lista corta de lo que hace el propietario a mano, con casillas, está en
+`docs/STAGING_OWNER_CHECKLIST.md` (sesión 93).
+
 - [ ] `master` con la CI en verde en el commit que se va a desplegar. Anotar
       el SHA.
 - [ ] (P) Netlify: Deploy Previews en «None» y Branch deploys en «None» en el
@@ -82,7 +85,7 @@ No pueden estar en la plataforma, y `check:deploy-config` las rechaza:
 | `STAGING_DB_URL` | conexión a la base de datos (secreta). Debe contener `postgres.<ref>:` o `@db.<ref>.supabase.co` |
 | `STAGING_CONFIRM` | el texto exacto `roomly-staging` |
 | `STAGING_WRITE_CONFIRM` | el texto exacto `escribir-en-roomly-staging`, solo para los pasos que escriben, y se quita al terminar |
-| `DEPLOY_STAGING_SUPABASE_REF` | el ref de staging. Con él, la guarda solo acepta ese proyecto |
+| `DEPLOY_STAGING_SUPABASE_REF` | el ref de staging. La guarda solo acepta ese proyecto. **Obligatoria** (sesión 93) para los pasos que escriben y para `check-config` |
 | `DEPLOY_PRODUCTION_SUPABASE_REF` | el ref de producción, si existe. La guarda lo rechaza |
 | `DEPLOY_FORBIDDEN_SUPABASE_REFS` | los refs de validación y el histórico, separados por comas (`uwxb…` siempre está prohibido) |
 | `SMOKE_BASE_URL` | `https://<staging>`, para los smoke tests |
@@ -113,8 +116,14 @@ varios proyectos:
 - Ninguna herramienta imprime valores de variables, URL ni claves.
 
 Lo que **no** pueden garantizar: que la persona marque el proyecto
-equivocado con `roomly-staging`. Por eso conviene declarar
-`DEPLOY_STAGING_SUPABASE_REF` y `DEPLOY_PRODUCTION_SUPABASE_REF`.
+equivocado con `roomly-staging`. Por eso, desde la sesión 93, escribir
+(`install --apply`, `seed`, `cleanup`, también llamando a los scripts
+directamente) y `run.sh check-config` exigen `DEPLOY_STAGING_SUPABASE_REF`
+declarado. Es la misma variable con la que `check:deploy-config` comprueba la
+app, así que las herramientas y la app quedan atadas al mismo proyecto.
+Declarar también `DEPLOY_PRODUCTION_SUPABASE_REF` en cuanto exista
+producción. Lo que tiene que hacer el propietario antes de autorizar:
+`docs/STAGING_OWNER_CHECKLIST.md`.
 
 ## 5. Base de datos (C, con autorización para cada paso que escribe)
 

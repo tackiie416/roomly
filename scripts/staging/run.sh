@@ -29,6 +29,16 @@ require_write_confirm() {
     echo "ERROR: este paso escribe en staging. Define STAGING_WRITE_CONFIRM=${WRITE_CONFIRM} (con autorización). Abortado." >&2
     exit 1
   fi
+  require_staging_ref
+}
+
+# Sesión 93: escribir y comprobar la configuración de la app exigen el ref de
+# staging declarado, para que las herramientas y la app usen el mismo proyecto.
+require_staging_ref() {
+  if [ -z "$(echo "${DEPLOY_STAGING_SUPABASE_REF:-}" | tr -d '[:space:]')" ]; then
+    echo "ERROR: declara DEPLOY_STAGING_SUPABASE_REF (el ref de staging). Abortado." >&2
+    exit 1
+  fi
 }
 
 step="${1:-}"
@@ -51,6 +61,7 @@ Runbook de staging (docs/STAGING.md, §3.2). Nada de esto se ha ejecutado contra
 PLAN
     ;;
   check-config)
+    require_staging_ref
     # Solo con las variables de la app: las de las herramientas (STAGING_DB_URL…)
     # son normales en esta máquina y la comprobación las rechazaría.
     env -u STAGING_DB_URL -u STAGING_CONFIRM -u STAGING_WRITE_CONFIRM -u E2E_MAILBOX_CONFIG \
