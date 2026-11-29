@@ -84,6 +84,20 @@ const PREVIEW_FORBIDDEN_VARS = [
   "E2E_MAILBOX_CONFIG",
 ];
 
+/**
+ * Variables de herramientas que no deben llegar al entorno de la app
+ * desplegada (staging o producción). Se comprueban solo en la plataforma, con
+ * las variables de la app: en la máquina de la persona que ejecuta
+ * scripts/staging/ es normal tenerlas (sesión 91).
+ */
+const TOOLING_ONLY_VARS = [
+  "SUPABASE_VALIDATION_SERVICE_ROLE_KEY",
+  "SUPABASE_VALIDATION_DB_URL",
+  "SUPABASE_VALIDATION_ANON_KEY",
+  "STAGING_DB_URL",
+  "E2E_MAILBOX_CONFIG",
+];
+
 const splitRefs = (value) =>
   String(value ?? "")
     .split(",")
@@ -237,6 +251,36 @@ export function checkDeployConfig(env, { target }) {
     errors.push(
       "NEXT_PUBLIC_SUPABASE_URL: es un proyecto prohibido para despliegues (validación o histórico)"
     );
+
+  // Sesión 91: staging y producción nunca comparten proyecto. Con los refs
+  // declarados (opcionales), staging solo puede usar el suyo y nunca el de
+  // producción, y producción nunca el de staging.
+  const productionRefs = splitRefs(env.DEPLOY_PRODUCTION_SUPABASE_REF);
+  const stagingRefs = splitRefs(env.DEPLOY_STAGING_SUPABASE_REF);
+  if (ref && target === "staging") {
+    if (productionRefs.includes(ref))
+      errors.push("NEXT_PUBLIC_SUPABASE_URL: staging apunta al proyecto de producción");
+    if (stagingRefs.length > 0 && !stagingRefs.includes(ref))
+      errors.push(
+        "NEXT_PUBLIC_SUPABASE_URL: no es el proyecto declarado en DEPLOY_STAGING_SUPABASE_REF"
+      );
+  }
+  if (ref && target === "production") {
+    if (stagingRefs.includes(ref))
+      errors.push("NEXT_PUBLIC_SUPABASE_URL: producción apunta al proyecto de staging");
+    if (productionRefs.length > 0 && !productionRefs.includes(ref))
+      errors.push(
+        "NEXT_PUBLIC_SUPABASE_URL: no es el proyecto declarado en DEPLOY_PRODUCTION_SUPABASE_REF"
+      );
+  }
+
+  // Sesión 91: credenciales de herramientas (validación, staging por psql,
+  // buzón del E2) que la app desplegada nunca necesita.
+  for (const name of TOOLING_ONLY_VARS)
+    if (env[name] && String(env[name]).trim())
+      errors.push(
+        `${name}: es de las herramientas de validación o staging; no debe estar en la app`
+      );
 
   // Claves.
   const anon = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
