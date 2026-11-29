@@ -140,6 +140,17 @@ Preparación de un staging aislado (variables sin valores, comprobación con
 `npm run check:deploy-config`, despliegue, smoke tests y rollback):
 `docs/STAGING.md` (sesión 87, sin ejecutar).
 
+## CI de GitHub (sesión 90)
+
+`ci.yml` no usa ningún secret: el build se hace sin Supabase (validación
+perezosa en `lib/env.ts`), E1 usa el Supabase simulado y `tests/db`, un
+PostgreSQL efímero. El token del workflow es de solo lectura
+(`permissions: contents: read`). Lo fija
+`tests/unit/ci-workflow-hardening.test.ts`. Los secrets del repositorio
+`NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`, si existen, ya
+no los usa ningún workflow: el propietario puede borrarlos (Claude no toca
+secretos). Los de `supabase-validation.yml` no cambian.
+
 ## Runtime del proxy
 
 `proxy.ts` (antes `middleware.ts`) se ejecuta en **Node.js**: es el único

@@ -19,7 +19,16 @@ posteriores).
   `tests/unit/netlify-previews-proposal.test.ts`.
 - `docs/NETLIFY_PREVIEWS.md` §3: la decisión, el efecto esperado y los pasos
   del panel para el propietario. Claude no tiene acceso al panel: **no se
-  puede afirmar que los previews estén desactivados allí**.
+  puede afirmar que los previews estén desactivados allí**. En el PR #48 los
+  checks de Netlify fallan, como se esperaba (el log no se ha podido leer).
+- CI: `ci.yml` con `permissions: contents: read`, `concurrency` que solo
+  cancela en PR y el build sin los secrets `NEXT_PUBLIC_SUPABASE_*` (no los
+  necesitaba). `tests/unit/ci-workflow-hardening.test.ts` lo fija.
+- CI de `master` tras el merge del #47 en verde (run 122, `46279639084`).
+- E1 en local: 73/75; fallan los dos casos de `upload-size.spec.ts` que
+  dependen del entorno (el de 5 MB muestra el «Internal Server Error» del
+  servidor en vez de la página de error). En la CI pasan; resultado
+  orientativo.
 
 **Qué queda (propietario)**
 - Fusionar el PR de esta sesión y aplicar el ajuste del panel (Deploy
