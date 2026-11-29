@@ -33,7 +33,7 @@ La lista corta de decisiones está en `docs/LAUNCH_CHECKLIST.md`.
 | `NEXT_PUBLIC_SITE_URL` | build y servidor | `https://` del dominio de staging, sin ruta |
 | `NEXT_PUBLIC_CHAT_REALTIME` | build | `false` salvo que `messages` esté en la publicación `supabase_realtime` |
 | `PREVIEW_ALLOWED_SUPABASE_REFS` | solo previews (opcional) | refs de los proyectos declarados para previews; sin él, un preview con Supabase falla la guarda (`docs/NETLIFY_PREVIEWS.md`) |
-| `DEPLOY_PRODUCTION_SUPABASE_REF`, `DEPLOY_STAGING_SUPABASE_REF` | solo previews (opcional) | refs que un preview nunca puede usar, aunque estén en la allow-list |
+| `DEPLOY_PRODUCTION_SUPABASE_REF`, `DEPLOY_STAGING_SUPABASE_REF` | al comprobar (opcional) | refs que un preview nunca puede usar, aunque estén en la allow-list. Desde la sesión 91, también para `--target=staging` y `--target=production`: staging solo puede usar el suyo y nunca el de producción, y al revés |
 | `DEPLOY_FORBIDDEN_SUPABASE_REFS` | solo al comprobar (opcional) | refs (o prefijos) que nunca deben usarse, separados por comas: los de validación y el histórico |
 | `NODE_ENV` | la pone la plataforma | `production` |
 
@@ -59,7 +59,15 @@ nunca imprime un valor. Falla (código 1) si:
 - alguna `NEXT_PUBLIC_*` contiene la clave service_role, un JWT de
   service_role, una `sb_secret_…` o lleva `SERVICE`/`SECRET` en el nombre;
 - `NEXT_PUBLIC_SITE_URL` no es https, es local, tiene ruta o es la de
-  Supabase; en `--target=production`, si parece un dominio de staging.
+  Supabase; en `--target=production`, si parece un dominio de staging;
+- (sesión 91) con `DEPLOY_STAGING_SUPABASE_REF` o
+  `DEPLOY_PRODUCTION_SUPABASE_REF`, staging usa otro proyecto que el suyo o
+  el de producción, o producción el de staging;
+- (sesión 91) el entorno de la app tiene alguna variable de las
+  herramientas: `STAGING_DB_URL`, `E2E_MAILBOX_CONFIG` o
+  `SUPABASE_VALIDATION_*`. En la máquina de quien ejecuta `scripts/staging/`
+  es normal tenerlas: por eso `scripts/staging/run.sh check-config` las
+  quita antes de comprobar.
 
 Con claves en formato no reconocido o una URL de Supabase propia solo avisa.
 Se ejecuta en el entorno de build de la plataforma (como paso previo al
@@ -119,8 +127,45 @@ bash scripts/staging/apply-migrations.sh          # dry run: todo en una transac
 bash scripts/staging/apply-migrations.sh --apply  # aplica; se niega si public.profiles ya existe
 bash scripts/staging/preflight.sh                 # P0–P6 con expected_marker=roomly-staging
 bash scripts/staging/seed-demo.sh                 # datos ficticios (idempotente)
-bash scripts/staging/seed-demo.sh --cleanup       # borra solo los datos ficticios
+bash scripts/staging/seed-demo.sh --cleanup       # borra solo los datos ficticios y verifica (sesión 91)
+bash scripts/staging/seed-demo.sh --verify        # solo verifica la limpieza, sin escribir (sesión 91)
 ```
+
+**Verificación de la limpieza (sesión 91).** `verify-demo-clean.sql` solo
+lee y falla si queda un id `de0000de-…` en **cualquier** columna uuid de
+`public` (una tabla nueva queda cubierta sola), en `auth.users` (también por
+el dominio `@roomly.invalid`) o en `storage.objects` (por la ruta). Excepción:
+`reports` y `admin_action_logs` conservan el UUID como seudónimo por diseño y
+el registro de admin es inmutable; si en staging se probó la moderación con
+las cuentas de demostración, esas filas se informan con un aviso, no hacen
+fallar la verificación y la limpieza no las borra (su plazo es una decisión
+legal pendiente, `docs/PRIVACY_RETENTION.md`).
+
+### 3.2. Runbook: `scripts/staging/run.sh` (sesión 91)
+
+Un único punto de entrada que encadena los scripts de arriba en orden. Cada
+paso conserva su guarda; lo que escribe en la base de datos exige además
+`STAGING_WRITE_CONFIRM=escribir-en-roomly-staging`, escrito a mano en cada
+sesión de trabajo autorizada. Probado solo en local
+(`staging-selftest.sh`); nunca contra un proyecto real.
+
+| Paso | Comando | Escribe | Se conecta |
+| --- | --- | --- | --- |
+| 0 | Propietario: crear el proyecto, `COMMENT ON DATABASE postgres IS 'roomly-staging'`, Auth (redirects, SMTP, registro cerrado), variables de la plataforma | — | — |
+| 1 | `run.sh plan` | no | no |
+| 2 | `run.sh check-config` (variables de la app, sin las de las herramientas) | no | no |
+| 3 | `run.sh install` (dry run, ROLLBACK) | no | sí |
+| 4 | `run.sh install --apply` | sí (`STAGING_WRITE_CONFIRM`) | sí |
+| 5 | `run.sh verify` (guarda + P0–P6 + limpieza) | no | sí |
+| 6 | `run.sh seed` | sí (`STAGING_WRITE_CONFIRM`) | sí |
+| 7 | Propietario: desplegar; después `SMOKE_BASE_URL=… npm run test:smoke` | — | sí (solo lectura anónima) |
+| 8 | Pruebas manuales de la sección 6 | según la prueba | sí |
+| 9 | `run.sh cleanup` (borra lo ficticio y verifica) | sí (`STAGING_WRITE_CONFIRM`) | sí |
+
+No hay ningún paso que cree proyectos, despliegue, cambie Auth, Storage o la
+configuración de Supabase, ni use claves de la API: eso queda en manos del
+propietario. Un `reset` completo del esquema no existe a propósito: empezar
+de cero es crear un proyecto nuevo.
 
 Datos de demostración (`seed-demo.sql`): 4 personas ficticias con ids
 `de0000de-…` y emails `demo-0N@roomly.invalid` (dominio reservado, nunca
@@ -216,6 +261,11 @@ resultado y fecha en `PROGRESS.md`.
       `ROOM_IMAGE_MAX_BYTES` o cambiar el modelo de subida
       (`docs/SECURITY.md`, «Tamaño real de la subida»).
 - [ ] `limite-4MiB-mas-1.jpg`: la app la rechaza con su aviso.
+- [ ] Sin JavaScript, una foto de más de 5 MB: la página vuelve con el aviso
+      «no puede superar los 4 MB» (`?error=foto-demasiado-grande`, sesión
+      91), no con un «Internal Server Error». Si la plataforma corta antes
+      (413), el navegador muestra la página de error de la plataforma: anotar
+      cuál.
 - [ ] Las URL de las fotos son firmadas y caducan (600 s); la ruta pública
       del bucket da error.
 - [ ] Borrar la habitación: sus objetos desaparecen del bucket.
@@ -271,3 +321,27 @@ Supabase (P) antes que nada.
 - [ ] HSTS presente por https (sin `preload` hasta el dominio definitivo).
 - [ ] Ningún log del servidor imprime emails, tokens ni cuerpos de
       peticiones.
+
+## 9. Qué se prueba en local y qué necesita staging (sesión 91)
+
+E1 es Playwright contra el build de producción y el Supabase simulado
+(`tests/e2e/local/`); `test:db` es PostgreSQL 16 local con la RLS, los
+triggers y las funciones reales. Ninguno de los dos prueba Auth real, el
+correo, Storage real, la plataforma ni la clave service_role real.
+
+| Flujo | En local (spec o suite) | Qué añade staging (sección 6) |
+| --- | --- | --- |
+| Registro y login por magic link, `next`, logout | E1 `student-flow`, `callback-pkce`, `login-enumeration`, `protected-routes`; E2 real en validación (runs 15 y 18) | correo real, redirects de Auth configurados en el proyecto, cookies en el dominio real |
+| Onboarding y cuestionario (v2 vigente; v1 histórica e inmutable) | E1 `student-flow`, `compatibility-flow`, `no-javascript`; `test:db` 14 | runtime de Next.js con la clave real |
+| Perfil, preferencias, visibilidad | E1 `ownership`, `interests-flow` («Ver perfil»); `test:db` 02–13 | — |
+| Explorar e intereses, matches | E1 `compatibility-flow`, `interests-flow`; `test:db`, concurrencia de intereses | service_role real en `matching.ts` e `interests.ts` |
+| Chat: límites, paginación, cierre | E1 `chat-flow`; `test:db`, concurrencia del chat | Realtime, si se activa |
+| Habitaciones: CRUD, búsqueda pública | E1 `rooms-crud`, `public-rooms` | — |
+| Fotos y 4 MiB | E1 `room-photos`, `upload-size` (proxy local que mide el cuerpo); `test:db` 19–21 | **límite real de la plataforma** y Storage real |
+| Bloqueos y reportes (personas y anuncios) | E1 `safety-flow`, `room-report`; `test:db`, concurrencia de bloqueos | — |
+| Moderación y permisos de admin | E1 `admin-panel`; `test:db` (funciones `admin_*`) | — |
+| Exportación de datos | E1 `data-export`; `test:db` | — |
+| Eliminación de cuenta y suspensión | E1 `account-deletion`, `deleted-account`; `test:db` 31–33 | `auth.admin.deleteUser` y Storage reales |
+| Accesibilidad y móvil (375 px) | E1 `accessibility` (axe y sin scroll horizontal, también con textos sin espacios) | revisión manual con lector de pantalla y teclado |
+| Cabeceras, rutas privadas, sin service_role en el JS | E1 `smoke`, `no-service-key-in-client` | `npm run test:smoke` contra el despliegue |
+

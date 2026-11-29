@@ -620,6 +620,15 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   hace el propietario. No digas que están desactivados en el panel sin su
   confirmación, ni los reactives sin un Supabase solo para previews.
   `check:deploy-config` tiene `--target=preview` y `--target=auto`.
+- **Sesión 91** (rama `claude/project-thread-isg5th`, sin merge): el proxy
+  redirige (303) a `/habitaciones/<id>/fotos?error=foto-demasiado-grande` un
+  envío sin JavaScript de más de 5 MB, que Next.js respondía con un 500 en
+  blanco (`lib/uploads/oversized-upload.ts`); `overflow-wrap: anywhere` en
+  `body` para textos de usuario sin espacios; `scripts/staging/run.sh` (lo
+  que escribe exige `STAGING_WRITE_CONFIRM`) y `seed-demo.sh --verify`;
+  `check:deploy-config` separa staging y producción por ref;
+  `npm run check:netlify-config`. Nada se ha ejecutado contra un proyecto
+  real.
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni
   modifiques Netlify, Vercel ni Supabase sin autorización.
@@ -708,6 +717,7 @@ npm run test:supabase         # validación contra el Supabase de validación (s
 npm run test:e2e              # E1: Playwright contra el Supabase simulado (necesita `npx playwright install chromium`)
 npm run test:e2e:real         # E2: alta real contra roomly-validation-3 (solo desde el workflow manual)
 npm run check:deploy-config   # comprueba las variables de un despliegue sin conectarse (docs/STAGING.md)
+npm run check:netlify-config  # la opción A de Netlify sigue activa en el repositorio (docs/NETLIFY_PREVIEWS.md §5)
 npm run test:smoke            # smoke tests de solo lectura contra SMOKE_BASE_URL (docs/STAGING.md)
 npm run test:infra            # auto-tests de guarda, runner SQL, preflight, actualización, R8, conciliación de fotos (4.2), verificación de la limpieza, propuesta de privilegios por defecto y runbook del incidente, contra PostgreSQL local
 npm run format                  # Prettier --write
