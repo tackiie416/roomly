@@ -6,6 +6,50 @@ próximos pasos.**
 
 ---
 
+## 2026-12-03 — Sesión 94: rutas de Windows en los scripts de staging
+
+A petición del propietario, tras la primera conexión de staging (runbook §5,
+pasos 2–7, solo lectura). Sin conectar con Supabase ni con otros servicios.
+
+**Qué se hizo**
+- Problema: el paso 6 (`run.sh install`, dry run) falló en Windows con Git
+  Bash y `psql.exe` (PostgreSQL 18) con «No such file or directory» en
+  `20260925120000_initial_schema.sql`. `apply-migrations.sh` escribía
+  `\ir $ROOT/supabase/migrations/…`, y `$ROOT` salía de `pwd`, que en Git
+  Bash es `/c/Users/…`; `psql.exe` no abre esas rutas. Con `begin;` y
+  `ON_ERROR_STOP`, no se aplicó nada (el paso 7 dio 0 tablas). La guarda, el
+  preflight, la suite SQL y la conciliación no se ven afectados: pasan el SQL
+  con `-c` o por la entrada estándar.
+- Revisión de todos los usos de `\i`, `\ir` y rutas pasadas a `psql` en
+  `scripts/staging/` y en lo que reutiliza de `tests/supabase/`
+  (`sql-suite-lib.sh`, `preflight.sql`, `room-images-reconcile.sh`): solo
+  `apply-migrations.sh` (`\ir` absoluto, el fallo real) y `seed-demo.sh`
+  (`-f` con ruta absoluta, que hoy funciona solo porque Git Bash convierte
+  los argumentos; fallaría con `MSYS_NO_PATHCONV=1`).
+- Arreglo, sin cambiar el comportamiento en Linux:
+  - `apply-migrations.sh`: `\i supabase/migrations/<archivo>` relativo a la
+    raíz, con `psql` ejecutado desde la raíz y el script por la entrada
+    estándar. Mismas líneas `migración: …`, misma transacción única.
+  - `seed-demo.sh`: `-f - <archivo` (lo abre bash) en la carga, `--cleanup`
+    y `--verify`. Sigue con `--single-transaction`.
+- `staging-selftest.sh`: un `psql` de imitación que delega en el real pero
+  rechaza rutas absolutas en `-f`/`--file` y en `\i`/`\ir`, como
+  `psql.exe`, con cuatro controles. Con él, y desde otro directorio de
+  trabajo: dry run, `seed-demo` y `--verify`. Con los scripts anteriores,
+  esos tres casos fallan (comprobado en local).
+- En local: `staging-selftest` en verde y `npm run test:infra` completo en
+  verde (PostgreSQL 16). No se ha probado en Windows real: lo comprueba la
+  repetición del paso 6.
+- `tests/supabase/apply-migrations.sh` (workflow de validación, Linux) no se
+  toca: no forma parte de staging.
+
+**Qué queda**
+- Revisión y merge del PR (autorización del propietario).
+- Repetir el paso 6 (y el 7) desde Git Bash con la autorización de conexión
+  vigente. La escritura (sección 6) sigue necesitando su propia autorización.
+
+---
+
 ## 2026-11-29 — Sesión 93 (cierre): merge del PR #52 y preparación técnica congelada
 
 Con la autorización del propietario (merge del PR #52 y cierre de la

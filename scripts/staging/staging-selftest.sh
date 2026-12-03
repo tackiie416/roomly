@@ -35,7 +35,9 @@ STG_DB="stg_ok_${SUFFIX}"
 VAL_DB="stg_val_${SUFFIX}"
 OLD_DB="stg_old_${SUFFIX}"
 
+WINPSQL_DIR=""
 cleanup() {
+  if [ -n "$WINPSQL_DIR" ]; then rm -rf "$WINPSQL_DIR"; fi
   "${ADMIN[@]}" -c "drop database if exists ${STG_DB}" -c "drop database if exists ${VAL_DB}" \
     -c "drop database if exists ${OLD_DB}" \
     -c "drop role if exists \"postgres.${STG_REF}\"" -c "drop role if exists \"postgres.${VAL_REF}\"" \
@@ -121,6 +123,62 @@ PSQL_STG=(psql -X -q -At -v ON_ERROR_STOP=1 --no-psqlrc -d "$STG_URL")
 
 echo "== migraciones"
 expect pass "dry run" bash "$ROOT/scripts/staging/apply-migrations.sh"
+
+# Sesión 94: Windows con Git Bash. pwd da /c/Users/…, y el psql.exe nativo no
+# abre esas rutas: el paso 6 del runbook falló así el 2026-12-03. Este psql de
+# imitación delega en el real, pero rechaza cualquier ruta absoluta de bash que
+# le llegue como argumento (-f, --file) o en un \i/\ir del script, como haría
+# psql.exe. Los scripts de staging que abren archivos deben pasar con él, y
+# también ejecutados desde otro directorio de trabajo.
+WINPSQL_DIR="$(mktemp -d)"
+REAL_PSQL="$(command -v psql)"
+cat >"$WINPSQL_DIR/psql" <<WINPSQL
+#!/usr/bin/env bash
+reject() { echo "psql (imitación de Windows): \$1: No such file or directory" >&2; exit 2; }
+reads_stdin=1
+prev=""
+for a in "\$@"; do
+  case "\$prev" in
+    -f|--file) [ "\$a" = "-" ] || { case "\$a" in /*) reject "\$a" ;; esac; reads_stdin=0; } ;;
+    -c|--command) reads_stdin=0 ;;
+  esac
+  case "\$a" in
+    --file=-) ;;
+    --file=/*) reject "\${a#--file=}" ;;
+    --file=*|--command=*) reads_stdin=0 ;;
+  esac
+  prev="\$a"
+done
+if [ "\$reads_stdin" -eq 1 ]; then
+  buf="\$(mktemp)"
+  trap 'rm -f "\$buf"' EXIT
+  cat >"\$buf"
+  bad="\$(grep -E '^[[:space:]]*\\\\ir?[[:space:]]+/' "\$buf" | head -n 1 || true)"
+  [ -z "\$bad" ] || reject "\$bad"
+  "$REAL_PSQL" "\$@" <"\$buf"
+  exit \$?
+fi
+exec "$REAL_PSQL" "\$@"
+WINPSQL
+chmod +x "$WINPSQL_DIR/psql"
+winpsql() { (cd / && PATH="$WINPSQL_DIR:$PATH" "$@"); }
+probe_sql="$(mktemp)"
+probe="$(mktemp)"
+echo "select 1;" >"$probe_sql"
+printf '\\i %s\n' "$probe_sql" >"$probe"
+expect pass "control: el psql real acepta un \\i con ruta absoluta" \
+  psql -X -q --no-psqlrc -d "$STG_URL" -f - <"$probe"
+expect fail "control: la imitación de psql.exe rechaza un \\i con ruta absoluta" \
+  winpsql psql -X -q --no-psqlrc -d "$STG_URL" -f - <"$probe"
+expect fail "control: la imitación de psql.exe rechaza -f con ruta absoluta" \
+  winpsql psql -X -q --no-psqlrc -d "$STG_URL" -f "$probe_sql"
+expect pass "control: la imitación de psql.exe acepta el SQL por la entrada estándar" \
+  winpsql psql -X -q --no-psqlrc -d "$STG_URL" -f - <"$probe_sql"
+rm -f "$probe" "$probe_sql"
+expect pass "dry run con psql de Windows (sin rutas absolutas) y desde otro directorio" \
+  winpsql bash "$ROOT/scripts/staging/apply-migrations.sh"
+expect pass "el dry run no dejó nada" test \
+  "$("${PSQL_STG[@]}" -c "select to_regclass('public.profiles') is null")" = t
 expect pass "el dry run no deja nada" test "$("${PSQL_STG[@]}" -c "select to_regclass('public.profiles') is null")" = t
 expect fail "un argumento desconocido aborta" bash "$ROOT/scripts/staging/apply-migrations.sh" --yes
 expect fail "otro proyecto: aborta antes de conectar a nada" env STAGING_DB_URL="$(db_url "$VAL_REF" "$VAL_DB")" \
@@ -187,7 +245,8 @@ expect fail "--cleanup sin DEPLOY_STAGING_SUPABASE_REF" env -u DEPLOY_STAGING_SU
 expect fail "--verify sin el ref declarado: la guarda lo para" env -u DEPLOY_STAGING_SUPABASE_REF \
   bash "$ROOT/scripts/staging/seed-demo.sh" --verify
 expect pass "seed-demo" bash "$ROOT/scripts/staging/seed-demo.sh"
-expect pass "seed-demo es idempotente" bash "$ROOT/scripts/staging/seed-demo.sh"
+expect pass "seed-demo es idempotente (con psql de Windows, desde otro directorio)" \
+  winpsql bash "$ROOT/scripts/staging/seed-demo.sh"
 expect pass "4 perfiles y 3 habitaciones activas, todo ficticio" test "$("${PSQL_STG[@]}" -c "
   select (select count(*) from public.profiles) = 4
      and (select count(*) from public.profiles where id::text not like 'de0000de-%') = 0
@@ -203,6 +262,8 @@ expect pass "preflight sigue en verde tras limpiar" bash "$ROOT/scripts/staging/
 
 echo "== verificación de la limpieza (sesión 91)"
 expect pass "--verify en limpio" bash "$ROOT/scripts/staging/seed-demo.sh" --verify
+expect pass "--verify con psql de Windows, desde otro directorio" \
+  winpsql bash "$ROOT/scripts/staging/seed-demo.sh" --verify
 "${PSQL_STG[@]}" -c "insert into storage.objects (bucket_id, name) values ('room-images', 'de0000de-0000-4000-8000-0000000000a1/x.webp')" >/dev/null
 expect fail "--verify detecta un objeto de Storage de demostración" bash "$ROOT/scripts/staging/seed-demo.sh" --verify
 "${PSQL_STG[@]}" -c "delete from storage.objects where name like 'de0000de-%'" >/dev/null
