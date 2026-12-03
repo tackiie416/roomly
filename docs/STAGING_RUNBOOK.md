@@ -166,6 +166,15 @@ Notas:
   `-c default_transaction_read_only=on`), el paso 5 fallaría por conexión,
   no por P0: usar la cadena de conexión directa (`@db.<ref>.supabase.co`) o
   la del pooler en modo sesión. No se ha comprobado en un proyecto real.
+- Windows con Git Bash y el `psql.exe` nativo (sesión 94): en la primera
+  conexión (2026-12-03) el paso 6 falló con «No such file or directory» en la
+  primera migración, porque `apply-migrations.sh` pasaba a `psql` rutas de
+  bash (`/c/Users/…`) dentro de `\ir`, que `psql.exe` no entiende. No se
+  ejecutó ninguna migración y el paso 7 confirmó 0 tablas. Desde la sesión 94,
+  `apply-migrations.sh` y `seed-demo.sh` no pasan a `psql` ninguna ruta
+  absoluta (rutas relativas a la raíz del repositorio y el SQL por la entrada
+  estándar), y `staging-selftest.sh` lo comprueba con una imitación de
+  `psql.exe`, también desde otro directorio de trabajo.
 - El dry run se ejecuta en el proyecto real, dentro de una transacción que
   termina en ROLLBACK. Toma bloqueos mientras dura; en un proyecto recién
   creado no afecta a nadie.

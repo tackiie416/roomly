@@ -30,20 +30,28 @@ if [ "$("${PSQL[@]}" -At -c "select to_regclass('public.profiles') is not null")
   exit 1
 fi
 
+# Rutas para psql (sesión 94): el script que se genera nombra cada archivo con
+# una ruta RELATIVA a la raíz del repositorio (\i supabase/migrations/…), y
+# psql se ejecuta con esa raíz como directorio de trabajo y el script por la
+# entrada estándar. Así psql nunca recibe una ruta absoluta de bash: en Windows
+# con Git Bash, pwd devuelve /c/Users/…, que el psql.exe nativo no entiende
+# (paso 6 del runbook, 2026-12-03: «No such file or directory»). En Linux y en
+# la CI el resultado es el mismo que antes.
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT
 {
   echo "begin;"
   for migration in "$ROOT"/supabase/migrations/*.sql; do
-    echo "\\echo 'migración: $(basename "$migration")'"
-    echo "\\ir $migration"
+    name="$(basename "$migration")"
+    echo "\\echo 'migración: ${name}'"
+    echo "\\i supabase/migrations/${name}"
   done
   echo "\\echo 'seed: supabase/seed.sql'"
-  echo "\\ir $ROOT/supabase/seed.sql"
+  echo "\\i supabase/seed.sql"
   if [ "$mode" = "apply" ]; then echo "commit;"; else echo "rollback;"; fi
 } >"$tmp"
 
-"${PSQL[@]}" -f "$tmp"
+(CDPATH= cd -- "$ROOT" && "${PSQL[@]}" <"$tmp")
 if [ "$mode" = "apply" ]; then
   echo "migraciones y seed aplicados en una sola transacción"
 else
