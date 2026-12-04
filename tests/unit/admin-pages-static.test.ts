@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Fase 7 — cada página del panel llama a requireAdmin() ella misma (no basta
@@ -18,7 +18,10 @@ const ADMIN_PAGES = pages(join(process.cwd(), "app/admin"));
 
 describe("páginas de /admin", () => {
   it("existen las cinco secciones y sus fichas", () => {
-    const rel = ADMIN_PAGES.map((p) => p.slice(process.cwd().length + 1)).sort();
+    // Relativa y con «/» también en Windows (allí join() usa «\\»).
+    const rel = ADMIN_PAGES.map((p) =>
+      relative(process.cwd(), p).split(sep).join("/")
+    ).sort();
     expect(rel).toEqual([
       "app/admin/habitaciones/[id]/page.tsx",
       "app/admin/habitaciones/page.tsx",
