@@ -47,8 +47,12 @@ La lista corta de lo que hace el propietario a mano, con casillas, está en
    (bucket privado, 5 MiB, solo `image/webp`, ninguna política en
    `storage.objects`). Si el bucket ya existiera con otros valores, la
    migración se detiene.
-4. Realtime: no activar `messages` en `supabase_realtime`. El chat funciona
-   con «Actualizar» (`NEXT_PUBLIC_CHAT_REALTIME=false`).
+4. Realtime: no añadir tablas a `supabase_realtime`. El chat funciona con
+   «Actualizar» (`NEXT_PUBLIC_CHAT_REALTIME=false`). Sesión 95: la migración
+   `20261127120000` añade `messages` a esa publicación y la correctiva
+   `20261203120000` la retira en la misma transacción, así que después del
+   paso 9 la publicación sigue sin tablas de la app. Lo comprueba
+   `tests/db/34_realtime_publication.sql` en el paso 11.
 
 ## 2. Auth y redirects (P)
 
@@ -155,7 +159,7 @@ pasos 1–7.
 | 3 | Marca `roomly-staging` | el mismo comando del paso 2 (la guarda lee la marca) | última línea: `guard: destino verificado como roomly-staging` | «el destino no lleva la marca» o «no se pudo verificar la identidad del destino» |
 | 4 | Staging ≠ producción | `DEPLOY_PRODUCTION_SUPABASE_REF=<ref de producción> bash -c 'source scripts/staging/guard.sh'` (si aún no hay producción, se omite y se anota) | el mismo resultado que el paso 3 | «es un proyecto prohibido (validación, histórico o producción)»: staging y producción son el mismo proyecto |
 | 5 | Preflight (identidad) | `bash scripts/staging/preflight.sh` | en un proyecto vacío: `ok - P0: destino roomly-staging…`, `FALLO P1: se esperaban 21 tablas en public, hay 0` y `RESULTADO: preflight de staging FALLIDO`. **Es lo esperado antes de instalar**: solo cuenta que P0 pase | P0 falla; P1 encuentra tablas (el proyecto no está vacío); error de conexión (ver notas) |
-| 6 | Dry run de la instalación | `bash scripts/staging/run.sh install` | una línea `migración: …` por cada una de las 26 migraciones, `seed: supabase/seed.sql` y `dry run correcto: todo se aplicó y se deshizo (ROLLBACK). Nada ha cambiado.` | cualquier `ERROR`; «el esquema ya existe» |
+| 6 | Dry run de la instalación | `bash scripts/staging/run.sh install` | una línea `migración: …` por cada una de las 27 migraciones, `seed: supabase/seed.sql` y `dry run correcto: todo se aplicó y se deshizo (ROLLBACK). Nada ha cambiado.` | cualquier `ERROR`; «el esquema ya existe» |
 | 7 | Inspección del dry run | `bash scripts/staging/preflight.sh` otra vez, y revisar la salida del paso 6 | idéntico al paso 5 (`hay 0` tablas): el ROLLBACK no dejó nada. Anotar cualquier `WARNING`/`NOTICE` del paso 6 en la sección 10 | el preflight encuentra tablas; un `WARNING` sin explicar |
 | 8 | **Pedir la autorización de escritura** | ninguno | Claude informa de los resultados 1–7 y pide la autorización de escritura (sección 5b) para ese ref y ese SHA | — (sin ella, no se define `STAGING_WRITE_CONFIRM` y no se pasa a la sección 6) |
 
@@ -175,6 +179,9 @@ Notas:
   absoluta (rutas relativas a la raíz del repositorio y el SQL por la entrada
   estándar), y `staging-selftest.sh` lo comprueba con una imitación de
   `psql.exe`, también desde otro directorio de trabajo.
+- Sesión 95: desde `20261203120000` son 27 migraciones. Un dry run con 26
+  (el del 2026-12-04 sobre `36c4fd7`) no vale para autorizar la escritura de
+  un commit que ya la incluye: los pasos 6 y 7 se repiten sobre el SHA nuevo.
 - El dry run se ejecuta en el proyecto real, dentro de una transacción que
   termina en ROLLBACK. Toma bloqueos mientras dura; en un proyecto recién
   creado no afecta a nadie.
@@ -202,7 +209,7 @@ resultado distinto del esperado detiene la ejecución y se informa.
 
 | # | Comando | Escribe | Resultado esperado | Parar si |
 | --- | --- | --- | --- | --- |
-| 9 | `STAGING_WRITE_CONFIRM=escribir-en-roomly-staging bash scripts/staging/run.sh install --apply` | sí, un COMMIT | 26 líneas `migración: …`, `seed: supabase/seed.sql` y `migraciones y seed aplicados en una sola transacción` | cualquier `ERROR`; «el esquema ya existe» (alguien instaló antes: no se reintenta) |
+| 9 | `STAGING_WRITE_CONFIRM=escribir-en-roomly-staging bash scripts/staging/run.sh install --apply` | sí, un COMMIT | 27 líneas `migración: …`, `seed: supabase/seed.sql` y `migraciones y seed aplicados en una sola transacción` | cualquier `ERROR`; «el esquema ya existe» (alguien instaló antes: no se reintenta) |
 | 10 | `bash scripts/staging/run.sh verify` | no (sesión de solo lectura) | `RESULTADO: P0–P6 superadas en staging` (21 tablas, 43 políticas, 27 triggers y 51 funciones) y `verificado: no queda ningún dato de demostración` | algún `FALLO P…` |
 | 11 | `bash scripts/staging/run.sh rls` | solo dentro de transacciones revertidas | un bloque `== <archivo>` por cada archivo de `tests/db` y `RESULTADO: suite SQL completa en staging (cada archivo revertido con ROLLBACK)` | un archivo `FALLÓ`, un `WARNING` o «la comprobación final de restos FALLÓ». Los archivos 24 a 33 **nunca han pasado en un Supabase real**: un fallo puede ser una diferencia de Supabase (como `tests/db/19` en el run 27) y se investiga antes de seguir |
 | 12 | `bash scripts/staging/run.sh reconcile` | no (solo lectura) | `RESULTADO: sin inconsistencias confirmadas (0 reciente(s) y 0 sin fecha sin concluir). No se ha cambiado nada.` | `RESULTADO: INCONSISTENCIAS` |

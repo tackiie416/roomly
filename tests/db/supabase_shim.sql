@@ -13,7 +13,11 @@
 --     storage.buckets y storage.objects que usan las migraciones y las
 --     herramientas de ROOMLY, con la RLS activa, sin políticas y con ALL para
 --     los tres roles, como en Supabase. No reproduce la API de Storage (subir,
---     firmar URL, borrar el archivo): solo las filas de metadatos.
+--     firmar URL, borrar el archivo): solo las filas de metadatos,
+--   - desde la sesión 95, la publicación `supabase_realtime` vacía (no FOR ALL
+--     TABLES), como la crea Supabase en un proyecto nuevo, para que el bloque
+--     de Realtime de 20261127120000 y su corrección 20261203120000 se ejecuten
+--     también en local.
 -- Limitación: no es Supabase. Cuando exista un proyecto real (o
 -- `supabase start`), estos mismos tests deben correr también allí.
 
@@ -76,3 +80,15 @@ alter table storage.objects enable row level security;
 
 grant usage on schema storage to anon, authenticated, service_role;
 grant all on storage.buckets, storage.objects to anon, authenticated, service_role;
+
+-- Sesión 95: la publicación de Realtime de Supabase, vacía. Sin wal_level =
+-- logical, PostgreSQL avisa con un WARNING al crearla; aquí no se replica nada.
+set client_min_messages = error;
+do $$
+begin
+  if not exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    create publication supabase_realtime;
+  end if;
+end;
+$$;
+reset client_min_messages;

@@ -642,6 +642,13 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   el preflight y `--verify` van en sesión de solo lectura. Primera conexión
   paso a paso: `docs/STAGING_RUNBOOK.md` §5 (sin escribir; la escritura
   necesita otra autorización).
+- **Sesión 95** (rama `claude/project-thread-kxh886`, sin merge):
+  `20261203120000` retira `messages` de `supabase_realtime`, que
+  `20261127120000` añadía en todo proyecto de Supabase. Son 27 migraciones.
+  No vuelvas a publicar tablas en Realtime sin una decisión explícita, una
+  migración nueva y la RLS probada con Realtime: `NEXT_PUBLIC_CHAT_REALTIME`
+  no protege nada. El dry run de staging del 2026-12-04 (26 migraciones) no
+  vale para escribir: hay que repetir los pasos 6 y 7.
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni
   modifiques Netlify, Vercel ni Supabase sin autorización.

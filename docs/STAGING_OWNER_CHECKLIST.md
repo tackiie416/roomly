@@ -63,6 +63,8 @@ repositorio, en un chat ni en un issue. Aquí solo aparecen nombres.
 - [ ] No crear tablas, el bucket `room-images` ni políticas de Storage: los
       crean las migraciones.
 - [ ] Database → Publications → `supabase_realtime`: sin tablas añadidas.
+      Las migraciones la dejan igual: `20261127120000` añade `messages` y
+      `20261203120000` la retira en la misma transacción (sesión 95).
 
 ## 5. Auth y redirects
 
