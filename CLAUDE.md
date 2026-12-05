@@ -654,7 +654,7 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   aplicados (`a15124c`), P0–P6, la suite SQL `01`–`34` y la conciliación en
   verde (`5f7582c`). `tests/db/31` ya no borra directamente en Storage, y
   `db-tests-storage-delete-static.test.ts` lo vigila: no vuelvas a hacer un
-  DELETE directo en `storage.*` en `tests/db`. Pendiente: pasos 13–14, §7–§9;
+  DELETE directo en `storage.*` en `tests/db`. Pasos 13–14 (seed de demostración) también hechos. Pendiente: §7–§9;
   despliegue y runtime sin validar. Evidencias: `PROGRESS.md`, sesión 96.
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni

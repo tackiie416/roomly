@@ -6,7 +6,7 @@ de cada pieza están en `docs/STAGING.md`, y aquí no se repiten.
 
 **Estado:** probado en local (`scripts/staging/staging-selftest.sh`, en
 `npm run test:infra` y en la CI). **Primer staging real (2026-12-05,
-`PROGRESS.md`, sesión 96):** pasos 1–12 ejecutados por el propietario sobre
+`PROGRESS.md`, sesión 96):** pasos 1–14 ejecutados por el propietario sobre
 `5f7582c`, con la salida registrada; las secciones 7–9 no se han ejecutado. Ningún paso de
 Claude crea proyectos, despliega, cambia Auth, Storage, secrets ni la
 configuración de un servicio.

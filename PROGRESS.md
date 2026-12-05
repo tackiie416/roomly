@@ -26,7 +26,8 @@ Supabase. Valores, URL y refs omitidos a propósito.
 | PR #57 | 2026-12-05 | C | `5f7582c` | integrado | corrección de `tests/db/31` (abajo), CI en verde |
 | paso 11 (2.º) | 2026-12-05 | P | `5f7582c` | ok | `HEAD` `5f7582c…`, 0 cambios; `01`–`34` en verde (1288 líneas `ok`, sin `FALLÓ`, `WARNING` ni `ERROR`), con `AD5-prep` y RTP1–RTP5; «suite SQL completa en staging (cada archivo revertido con ROLLBACK)», exit 0. Primera vez que `24`–`34` pasan en un Supabase real |
 | paso 12 | 2026-12-05 | P | `5f7582c` | ok | conciliación de `room-images`: 0 en las cinco categorías; «sin inconsistencias confirmadas (0 reciente(s) y 0 sin fecha sin concluir). No se ha cambiado nada.», exit 0 |
-| paso 13 | 2026-12-05 | P | `5f7582c` | autorizado | seed de demostración (ejecución pendiente de registrar) |
+| paso 13 | 2026-12-05 | P | `5f7582c` | ok | autorizado por el propietario; `HEAD` `5f7582c…`, «hecho: seed-demo.sql», exit 0 |
+| paso 14 | 2026-12-05 | P | `5f7582c` | ok (esperado) | «P0–P6 superadas en staging»; `--verify` falla a propósito: «quedan datos de demostración: housing_preferences.profile_id=4 profiles.id=4 rooms.id=3 rooms.owner_id=3 auth.users=4», exit 3 |
 
 **Causa del fallo del paso 11:** el propio test, no la aplicación. Para
 simular que el servidor ya vació Storage, `tests/db/31` hacía `delete from
@@ -47,9 +48,10 @@ por esto en real, pero tampoco roto.
   (comprobado que detecta la versión anterior de `31`).
 
 **Qué queda**
-- Pasos 13 y 14 (seed de demostración y verify), §7 (despliegue y smoke
-  tests), §8 (pruebas en el navegador) y §9 (limpieza), cada uno con su
-  autorización.
+- §7 (despliegue y smoke tests), §8 (pruebas en el navegador) y §9
+  (limpieza de los datos de demostración), cada uno con su autorización.
+  Staging tiene ahora 4 cuentas, 4 perfiles y 3 habitaciones ficticios
+  (`de0000de-…`).
 - Staging verificado en base de datos no es staging validado: faltan el
   runtime de Next.js con la clave real, el despliegue y el límite de 4 MiB.
 
