@@ -22,7 +22,11 @@ Supabase. Valores, URL y refs omitidos a propósito.
 | paso 8 | 2026-12-05 00:15 | P | `a15124c` | autorizado | escritura en staging para el paso 9 |
 | paso 9 | 2026-12-05 | P | `a15124c` | ok | 27 migraciones y seed, «migraciones y seed aplicados en una sola transacción», exit 0 |
 | paso 10 | 2026-12-05 | P | `a15124c` | ok | «P0–P6 superadas en staging» (21 tablas, 43 políticas, 27 triggers, 51 funciones), «no queda ningún dato de demostración», exit 0. Servidor PostgreSQL 17.12 |
-| paso 11 | 2026-12-05 | P | `a15124c` | **falló** | `01`–`30` ok; `31_account_deletion.sql` falló tras AD4 con «Direct deletion from storage tables is not allowed» y se revirtió; `32`–`34` no se ejecutaron; exit 1 |
+| paso 11 (1.º) | 2026-12-05 | P | `a15124c` | **falló** | `01`–`30` ok; `31_account_deletion.sql` falló tras AD4 con «Direct deletion from storage tables is not allowed» y se revirtió; `32`–`34` no se ejecutaron; exit 1 |
+| PR #57 | 2026-12-05 | C | `5f7582c` | integrado | corrección de `tests/db/31` (abajo), CI en verde |
+| paso 11 (2.º) | 2026-12-05 | P | `5f7582c` | ok | `HEAD` `5f7582c…`, 0 cambios; `01`–`34` en verde (1288 líneas `ok`, sin `FALLÓ`, `WARNING` ni `ERROR`), con `AD5-prep` y RTP1–RTP5; «suite SQL completa en staging (cada archivo revertido con ROLLBACK)», exit 0. Primera vez que `24`–`34` pasan en un Supabase real |
+| paso 12 | 2026-12-05 | P | `5f7582c` | ok | conciliación de `room-images`: 0 en las cinco categorías; «sin inconsistencias confirmadas (0 reciente(s) y 0 sin fecha sin concluir). No se ha cambiado nada.», exit 0 |
+| paso 13 | 2026-12-05 | P | `5f7582c` | autorizado | seed de demostración (ejecución pendiente de registrar) |
 
 **Causa del fallo del paso 11:** el propio test, no la aplicación. Para
 simular que el servidor ya vació Storage, `tests/db/31` hacía `delete from
@@ -43,10 +47,11 @@ por esto en real, pero tampoco roto.
   (comprobado que detecta la versión anterior de `31`).
 
 **Qué queda**
-- Revisión y merge del PR.
-- Repetir el paso 11 (y después el 12) sobre el commit nuevo. `32`–`34` no se
-  han ejecutado nunca en Supabase real.
-- Paso 13 (seed de demostración): autorización aparte.
+- Pasos 13 y 14 (seed de demostración y verify), §7 (despliegue y smoke
+  tests), §8 (pruebas en el navegador) y §9 (limpieza), cada uno con su
+  autorización.
+- Staging verificado en base de datos no es staging validado: faltan el
+  runtime de Next.js con la clave real, el despliegue y el límite de 4 MiB.
 
 ---
 
