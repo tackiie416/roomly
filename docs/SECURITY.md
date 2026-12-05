@@ -1679,6 +1679,20 @@ crear un match sin interés mutuo.
   avisa de que hay un mensaje nuevo y la página se vuelve a pedir al
   servidor; la autorización de los eventos es la RLS de `messages`. Antes de
   activarlo en un proyecto real hay que comprobar esa RLS con Realtime.
+  - **Sesión 95 (`20261203120000`, decisión del propietario del
+    2026-12-04):** `20261127120000` añadía `messages` a `supabase_realtime`
+    siempre que la publicación existiera, es decir, en todo proyecto de
+    Supabase. `NEXT_PUBLIC_CHAT_REALTIME=false` no lo evitaba: solo decide si
+    nuestra página se suscribe, y cualquier sesión con la anon key podía
+    suscribirse a los cambios de `messages`, protegida solo por una RLS no
+    probada con Realtime (y Realtime no filtra con RLS los eventos DELETE).
+    La migración correctiva retira `messages` de la publicación, sin tocar
+    otras tablas, la RLS ni los GRANT; es idempotente y se detiene si la
+    publicación es FOR ALL TABLES. La histórica no se edita. Lo comprueban
+    `tests/db/34_realtime_publication.sql` (también en el paso 11 de staging)
+    y `tests/db/realtime_publication.sh` (solo local).
+  - Volver a activar Realtime para el chat necesita una decisión explícita,
+    una migración nueva y la RLS de `messages` probada con Realtime antes.
 - **Sin validar en Supabase real.**
 
 ## Bloqueos, reportes y límites contra el abuso (20261128120000, sesión 83, en local)

@@ -199,6 +199,24 @@ Detalle, con los niveles de evidencia, en `docs/SUPABASE_VALIDATION.md`
 Las secciones siguientes son el registro histórico de cada sesión; lo que
 dicen como "pendiente" puede estar ya superado por esta tabla.
 
+## Sesión 95 (2026-12-04): `messages` fuera de Realtime, en local
+
+- Migración correctiva `20261203120000_messages_realtime_off.sql` (27
+  migraciones). El shim de `tests/db` crea ahora la publicación
+  `supabase_realtime` vacía, como Supabase, para que el bloque de Realtime de
+  `20261127120000` y la corrección se ejecuten también en local.
+- `tests/db/34_realtime_publication.sql` (RTP1–RTP5, solo lee el catálogo;
+  corre también en `run.sh rls` de staging): la publicación existe, no es FOR
+  ALL TABLES, `messages` ni ninguna otra tabla de `public` está publicada y la
+  RLS de `messages` sigue igual. Comprobado en local que falla (RTP3) si se
+  aplican las migraciones sin la correctiva.
+- `tests/db/realtime_publication.sh` (RPL1–RPL4, solo local, transacciones
+  con ROLLBACK): retira `messages`, es idempotente, no toca otras tablas
+  publicadas y se detiene ante FOR ALL TABLES.
+- `test:db` en verde (1282 líneas `ok`), `test:infra` en verde (584),
+  `test` 2038/2038, lint, typecheck, `format:check` y build en verde.
+- Nada contra Supabase real, Netlify ni ningún despliegue.
+
 ## Sesión 93, continuación (2026-11-29): ref declarado en toda conexión, en local
 
 - `staging-selftest.sh` 75/75: ref no declarado, vacío o distinto rechazado

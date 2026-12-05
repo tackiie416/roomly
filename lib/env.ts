@@ -20,10 +20,12 @@ const publicEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
   NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),
   /**
-   * Fase 6: refresco del chat con Supabase Realtime. Desactivado por defecto:
-   * se activa ("true") cuando el proyecto tenga `messages` en la publicación
-   * `supabase_realtime` (20261127120000). Sin él, el chat funciona igual con
-   * «Actualizar».
+   * Fase 6: refresco del chat con Supabase Realtime. Desactivado por defecto.
+   * Desde la sesión 95, `messages` no está en la publicación
+   * `supabase_realtime` (20261203120000 la retira), así que "true" no recibiría
+   * eventos: activarlo exige antes una migración nueva y la RLS probada con
+   * Realtime. Esta variable solo decide si la página se suscribe; no protege
+   * nada. Sin ella, el chat funciona igual con «Actualizar».
    */
   NEXT_PUBLIC_CHAT_REALTIME: z.enum(["true", "false"]).default("false"),
 });

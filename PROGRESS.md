@@ -6,6 +6,49 @@ próximos pasos.**
 
 ---
 
+## 2026-12-04 — Sesión 95: `messages` fuera de la publicación de Realtime
+
+Decisión del propietario (2026-12-04, opción A): migración correctiva nueva,
+sin editar la histórica. Sin conectar con Supabase ni con otros servicios,
+sin `install --apply` ni `STAGING_WRITE_CONFIRM`.
+
+**Contexto (primera conexión de staging, pasos 6 y 7 sobre `36c4fd7`)**
+- Según la salida que el propietario pegó desde su Windows (Git Bash, psql
+  18): paso 6, las 26 migraciones y el seed, «dry run correcto», exit 0, con
+  un único `NOTICE` inocuo (`pgcrypto` ya existía); paso 7, `ok - P0` con la
+  marca exacta y `FALLO P1: … hay 0` tablas (lo esperado antes de instalar).
+  Servidor: PostgreSQL 17.12. No se pegó la salida del bloque 0 (`HEAD` y
+  `psql --version`), así que el SHA de su copia consta solo de palabra.
+- El paso 4 (staging ≠ producción) no tiene evidencia: ni ejecutado ni
+  anotado como omitido.
+- Ese dry run es de 26 migraciones: no vale para escribir con este cambio.
+
+**Qué se hizo**
+- Hallazgo: `20261127120000` (bloque 8) añade `public.messages` a
+  `supabase_realtime` si la publicación existe, es decir, en todo proyecto de
+  Supabase. Contradecía el runbook (§1.4) y el checklist del propietario, y
+  `NEXT_PUBLIC_CHAT_REALTIME=false` no lo evitaba (solo decide si la página
+  se suscribe). Ninguna otra migración toca publicaciones.
+- `20261203120000_messages_realtime_off.sql`: retira `messages` si está; no
+  hace nada si no está o si no existe la publicación; se detiene si es FOR
+  ALL TABLES. No toca otras tablas, la RLS, los GRANT, funciones ni
+  triggers: los recuentos del preflight no cambian.
+- Tests: `tests/db/34_realtime_publication.sql`,
+  `tests/db/realtime_publication.sh` y la publicación vacía en el shim
+  (`docs/TESTING.md`, sesión 95).
+- Documentación: runbook (§1.4, 27 migraciones en los pasos 6 y 9, nota de
+  repetir los pasos 6 y 7), checklist del propietario, `docs/SECURITY.md`
+  (Fase 6, Realtime), `docs/ENVIRONMENT.md`, `docs/STAGING.md` y el
+  comentario de `lib/env.ts`.
+
+**Qué queda**
+- Revisión y merge del PR (autorización del propietario).
+- Repetir los pasos 6 y 7 sobre el SHA nuevo (27 migraciones), con la salida
+  del bloque 0, y resolver el paso 4.
+- La autorización de escritura (§5b), con el ref y el SHA nuevo.
+
+---
+
 ## 2026-12-03 — Sesión 94: rutas de Windows en los scripts de staging
 
 A petición del propietario, tras la primera conexión de staging (runbook §5,

@@ -5,7 +5,8 @@
 # migraciones de supabase/migrations en orden, el seed, y ejecuta cada
 # tests/db/[0-9]*.sql y, después, tests/db/concurrency_room_images.sh,
 # tests/db/concurrency_room_delete.sh, tests/db/concurrency_interests.sh,
-# tests/db/concurrency_chat.sh y tests/db/concurrency_blocks.sh (dos sesiones a la vez). Cualquier aserción
+# tests/db/concurrency_chat.sh y tests/db/concurrency_blocks.sh (dos sesiones a la vez)
+# y tests/db/realtime_publication.sh. Cualquier aserción
 # fallida corta con exit != 0.
 #
 # Conexión: variables estándar de libpq (PGHOST, PGPORT, PGUSER,
@@ -77,6 +78,14 @@ echo "== concurrency_blocks.sh"
 if ! bash "$ROOT/tests/db/concurrency_blocks.sh" "$DB"; then
   failed=1
   echo "   >> concurrency_blocks.sh FALLÓ"
+fi
+
+# Sesión 95: la corrección de Realtime, con la publicación alterada dentro de
+# transacciones revertidas (solo local).
+echo "== realtime_publication.sh"
+if ! bash "$ROOT/tests/db/realtime_publication.sh" "$DB"; then
+  failed=1
+  echo "   >> realtime_publication.sh FALLÓ"
 fi
 
 if [ "$failed" -ne 0 ]; then

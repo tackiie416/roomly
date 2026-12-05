@@ -31,7 +31,7 @@ La lista corta de decisiones está en `docs/LAUNCH_CHECKLIST.md`.
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | build y servidor | clave anon (o `sb_publishable_…`) del **mismo** proyecto |
 | `SUPABASE_SERVICE_ROLE_KEY` | **solo servidor** (variable secreta de la plataforma, nunca en el build del cliente) | service_role (o `sb_secret_…`) del mismo proyecto. Claude no la ve ni la configura |
 | `NEXT_PUBLIC_SITE_URL` | build y servidor | `https://` del dominio de staging, sin ruta |
-| `NEXT_PUBLIC_CHAT_REALTIME` | build | `false` salvo que `messages` esté en la publicación `supabase_realtime` |
+| `NEXT_PUBLIC_CHAT_REALTIME` | build | `false`. Desde la sesión 95, `messages` no está en `supabase_realtime` (`20261203120000`) |
 | `PREVIEW_ALLOWED_SUPABASE_REFS` | solo previews (opcional) | refs de los proyectos declarados para previews; sin él, un preview con Supabase falla la guarda (`docs/NETLIFY_PREVIEWS.md`) |
 | `DEPLOY_PRODUCTION_SUPABASE_REF`, `DEPLOY_STAGING_SUPABASE_REF` | al comprobar (opcional) | refs que un preview nunca puede usar, aunque estén en la allow-list. Desde la sesión 91, también para `--target=staging` y `--target=production`: staging solo puede usar el suyo y nunca el de producción, y al revés |
 | `DEPLOY_FORBIDDEN_SUPABASE_REFS` | solo al comprobar (opcional) | refs (o prefijos) que nunca deben usarse, separados por comas: los de validación y el histórico |
