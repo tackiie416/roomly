@@ -199,6 +199,18 @@ Detalle, con los niveles de evidencia, en `docs/SUPABASE_VALIDATION.md`
 Las secciones siguientes son el registro histórico de cada sesión; lo que
 dicen como "pendiente" puede estar ya superado por esta tabla.
 
+## Sesión 96 (2026-12-05): `tests/db/31` compatible con Supabase real, en local
+
+- El paso 11 de staging (suite SQL en Supabase real) falló en
+  `31_account_deletion.sql`: el test hacía un DELETE directo en
+  `storage.objects`, que Supabase prohíbe. Ahora usa un UPDATE solo ante ese
+  error (`AD5-prep`). Probado en local con un trigger que imita el de Supabase.
+- `tests/unit/db-tests-storage-delete-static.test.ts`: ningún archivo de
+  `tests/db` hace un DELETE o TRUNCATE directo en `storage.*` fuera de
+  `$$…$$`.
+- Los resultados de `test`, `test:db`, `test:infra`, lint, typecheck y
+  `format:check` están en `PROGRESS.md`, sesión 96, y en el PR.
+
 ## Sesión 95 (2026-12-04): `messages` fuera de Realtime, en local
 
 - Migración correctiva `20261203120000_messages_realtime_off.sql` (27

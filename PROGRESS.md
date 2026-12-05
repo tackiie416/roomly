@@ -6,6 +6,50 @@ próximos pasos.**
 
 ---
 
+## 2026-12-05 — Sesión 96: staging instalado y `tests/db/31` compatible con Supabase real
+
+Ejecución del runbook de staging por el propietario, desde su Windows (Git
+Bash, psql 18.6), con la salida pegada en el hilo. Claude no se conectó a
+Supabase. Valores, URL y refs omitidos a propósito.
+
+**Evidencias (runbook §10)**
+
+| Paso | Fecha (UTC) | Quién | Commit | Resultado | Evidencia |
+| --- | --- | --- | --- | --- | --- |
+| bloque 0 | 2026-12-05 | P | `a15124c` | ok | `HEAD` `a15124c…`; psql 18.6; 2 archivos sin seguimiento (`paso6.txt`, `paso7.txt`), ningún cambio del repositorio |
+| paso 4 | 2026-12-05 | P | — | omitido | no hay proyecto de producción (lista de proyectos: staging y los cuatro de validación, en pausa); `DEPLOY_FORBIDDEN_SUPABASE_REFS` con 4 refs |
+| pasos 6–7 | 2026-12-05 | P | `a15124c` | ok | 27 migraciones y seed, «dry run correcto», exit 0 (único `NOTICE`: `pgcrypto` ya existe); preflight: P0 ok, «hay 0» tablas, exit 1 (esperado) |
+| paso 8 | 2026-12-05 00:15 | P | `a15124c` | autorizado | escritura en staging para el paso 9 |
+| paso 9 | 2026-12-05 | P | `a15124c` | ok | 27 migraciones y seed, «migraciones y seed aplicados en una sola transacción», exit 0 |
+| paso 10 | 2026-12-05 | P | `a15124c` | ok | «P0–P6 superadas en staging» (21 tablas, 43 políticas, 27 triggers, 51 funciones), «no queda ningún dato de demostración», exit 0. Servidor PostgreSQL 17.12 |
+| paso 11 | 2026-12-05 | P | `a15124c` | **falló** | `01`–`30` ok; `31_account_deletion.sql` falló tras AD4 con «Direct deletion from storage tables is not allowed» y se revirtió; `32`–`34` no se ejecutaron; exit 1 |
+
+**Causa del fallo del paso 11:** el propio test, no la aplicación. Para
+simular que el servidor ya vació Storage, `tests/db/31` hacía `delete from
+storage.objects` como `postgres`, y en Supabase el trigger de plataforma lo
+prohíbe (lo mismo que `tests/db/19` en el run 27). `delete_account_data`
+solo **cuenta** los objetos de Storage; la app los borra con la API
+(`removeAccountRoomObjects`). El flujo real de eliminación no queda probado
+por esto en real, pero tampoco roto.
+
+**Qué se hizo**
+- `tests/db/31`: intenta el DELETE y, solo ante ese error de Supabase, saca el
+  objeto de la carpeta de la habitación con un UPDATE (para
+  `delete_account_data` equivale a borrarlo); cualquier otro error falla. Nueva
+  aserción `AD5-prep`. Probado en local con un trigger que imita el de
+  Supabase: AD4–AD5 en verde.
+- `tests/unit/db-tests-storage-delete-static.test.ts`: falla si un archivo de
+  `tests/db` hace un DELETE o TRUNCATE directo en `storage.*` fuera de `$$…$$`
+  (comprobado que detecta la versión anterior de `31`).
+
+**Qué queda**
+- Revisión y merge del PR.
+- Repetir el paso 11 (y después el 12) sobre el commit nuevo. `32`–`34` no se
+  han ejecutado nunca en Supabase real.
+- Paso 13 (seed de demostración): autorización aparte.
+
+---
+
 ## 2026-12-04 — Sesión 95: `messages` fuera de la publicación de Realtime
 
 Decisión del propietario (2026-12-04, opción A): migración correctiva nueva,

@@ -169,8 +169,35 @@ select roomly_test.ok(
 -- ------------------------------------------------------------
 -- 5. Con Storage vacío: borra lo de A y conserva lo de los demás
 -- ------------------------------------------------------------
-delete from storage.objects
-  where name = '31100000-0000-0000-0000-000000000001/31200000-0000-0000-0000-000000000001.webp';
+-- Simula que el servidor ya vació la carpeta con la API de Storage. Sesión 96:
+-- en Supabase real, el trigger de plataforma de Storage rechaza el DELETE
+-- directo («Direct deletion from storage tables is not allowed»; paso 11 de
+-- staging, 2026-12-05). Allí, el objeto se saca de la carpeta de la habitación
+-- con un UPDATE, que para delete_account_data equivale a haberlo borrado (solo
+-- cuenta los objetos bajo `<room_id>/`). El archivo entero se revierte. En
+-- PostgreSQL local el DELETE funciona. Cualquier otro error hace fallar el test.
+do $$
+begin
+  begin
+    delete from storage.objects
+      where bucket_id = 'room-images'
+        and name = '31100000-0000-0000-0000-000000000001/31200000-0000-0000-0000-000000000001.webp';
+  exception when others then
+    if sqlerrm not like '%Direct deletion from storage tables%' then
+      raise;
+    end if;
+    update storage.objects
+      set name = 'roomly-test-31/31200000-0000-0000-0000-000000000001.webp'
+      where bucket_id = 'room-images'
+        and name = '31100000-0000-0000-0000-000000000001/31200000-0000-0000-0000-000000000001.webp';
+  end;
+end;
+$$;
+select roomly_test.ok(
+  not exists (select 1 from storage.objects
+              where bucket_id = 'room-images'
+                and name like '31100000-0000-0000-0000-000000000001/%'),
+  'AD5-prep: la carpeta de la habitación queda vacía en Storage');
 set role service_role;
 select roomly_test.ok(
   public.delete_account_data('31000000-0000-0000-0000-00000000000a') ->> 'status' = 'deleted',
