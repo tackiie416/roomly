@@ -6,6 +6,59 @@ próximos pasos.**
 
 ---
 
+## 2026-12-09 — Sesión 97: smoke test §7 del runtime de staging desplegado (6/6)
+
+Primera validación del **runtime desplegado** de staging (runbook §7.2). El
+propietario (P) ejecutó el smoke desde su máquina (Windows / Git Bash) y pegó
+la salida; esta sesión (C) **no pudo ejecutarlo** (la red del sandbox cloud no
+alcanza el host, el *request fixture* de Playwright no pasa por el proxy) y solo
+**leyó e interpretó** la salida pegada. Fecha: 2026-12-09 (fecha de la sesión;
+la hora UTC exacta no aparece en la salida del smoke, por confirmar).
+
+**Evidencias — §7 (deploy + smoke)**
+
+| Paso | Fecha y hora | Quién | Commit | Resultado | Evidencia (salida resumida, id del deploy) |
+| --- | --- | --- | --- | --- | --- |
+| §7 deploy | 2026-12-09 (hora por confirmar) | P | `2e01477` | ok | Netlify «Published deploy for roomly-staging — Production: master@2e01477»; id del deploy por anotar (lo tiene P). Tras resolver I1 e I2 |
+| §7 smoke | 2026-12-09 (hora por confirmar) | P (ejecutado en su máquina; C leyó/interpretó) | `2e01477` | **6/6** | `npm run test:smoke` contra `https://roomly-staging.netlify.app`, anónimo y de solo lectura: `6 passed` |
+
+**Resultado individual del smoke (6/6, todas `ok`):**
+- a) **Cabeceras de seguridad** (home): CSP `frame-ancestors 'none'` + `object-src 'none'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS, sin `x-powered-by`.
+- b) **Páginas públicas** (home, `/login`, `/registro`, búsqueda de Barcelona) → 200.
+- c) **Rutas privadas** sin sesión → redirigen a `/login`, sin contenido privado.
+- d) **Sin open redirect**: un `next` externo no sale del dominio.
+- e) **Anuncio inexistente** → 404.
+- f) **La `service_role` no llega al navegador**: ningún script contiene `SUPABASE_SERVICE_ROLE_KEY` ni clave `sb_secret_…`.
+
+**Problemas encontrados (I1 e I2, resueltos por P; el smoke los destapó).**
+- **I1 — Visibilidad de Netlify:** la producción estaba privada (401 en todas las
+  rutas). Se cambió «Visitor access» a *Customize → «Previews only»*: producción
+  pública, previews privados (coherente con la opción A de `netlify.toml`).
+- **I2 — Variables de entorno ausentes:** el deploy no tenía
+  `NEXT_PUBLIC_SUPABASE_URL` ni `NEXT_PUBLIC_SUPABASE_ANON_KEY`; la app mostró su
+  error de validación de entorno (`lib/env.ts`, fallo en voz alta). P las añadió
+  en Netlify y re-desplegó con «Clear cache and deploy site» (rebuild necesario:
+  las `NEXT_PUBLIC_*` se incrustan en build).
+
+**Trazabilidad.**
+- **Comprobado directamente por esta sesión (C):** `origin/master =
+  2e014779a5b5b7e355a884e2c2819838ef4d67ed`; PR #59 integrado y CI de `master`
+  en verde; smoke confirmado anónimo y de solo lectura por lectura de
+  `playwright.smoke.config.ts` y `tests/e2e/smoke/deploy-smoke.spec.ts`.
+- **Comunicado por P (no verificado de forma independiente por esta sesión):**
+  que el deploy sirve exactamente `2e01477`, la URL de staging, el id del deploy
+  y la salida 6/6 (ejecutada por P en su máquina).
+
+**Qué queda (cada uno con su autorización).** El smoke **no** valida: el §8
+autenticado (alta/login por magic link, onboarding+test, `/explorar`/matches/
+chat, CRUD de habitación y detalle público, bloqueo/reporte, admin, descargar
+datos y eliminar cuenta), la carga de **4 MiB** (§8) ni la **limpieza §9**.
+Requisito previo del §8: añadir en Supabase Auth el redirect
+`https://roomly-staging.netlify.app/callback` y configurar SMTP. La producción
+de staging queda **pública** (datos de prueba).
+
+---
+
 ## 2026-12-05 — Sesión 96: staging instalado y `tests/db/31` compatible con Supabase real
 
 Ejecución del runbook de staging por el propietario, desde su Windows (Git
