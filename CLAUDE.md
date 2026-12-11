@@ -665,6 +665,13 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   barrios (mejora progresiva, sin `name`), botón de Google retirado y un
   perfil completo vuelve a `/explorar` (`SIGNED_IN_HOME_PATH`), no a la
   portada. Pendiente de decisión: UX-2, «Otros» de barrios, FEAT-1, UX-5, UX-6.
+- **Sesión 101** (rama `claude/qa-o1-staging`, sin commit): rediseño en tema
+  claro único (sustituye al modo oscuro de la sesión 100, por decisión del
+  propietario), tokens de marca en `app/globals.css` y `buttonClasses`. Los
+  enlaces a páginas dinámicas desde la cabecera o la portada llevan
+  `prefetch={false}` (si no, cada vista consulta Supabase; lo vigila
+  `shell.test.tsx`). Sin `scroll-behavior: smooth`. Enter en el buscador de
+  barrios ya no envía el formulario. QA: `docs/QA_UX_SESION_101.md`.
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni
   modifiques Netlify, Vercel ni Supabase sin autorización.

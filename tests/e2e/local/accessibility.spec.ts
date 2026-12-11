@@ -241,8 +241,9 @@ for (const viewport of VIEWPORTS) {
 
 // Sesión 100: axe solo se pasaba en modo claro, y el rojo de los errores
 // (`red-600`) daba 3,9:1 sobre el fondo oscuro sin que nada lo detectara.
-// Esta pasada en modo oscuro cubre páginas públicas, el login con error y un
-// error de campo del onboarding.
+// Sesión 101 (UX-6): ya no hay modo oscuro; esta pasada comprueba que, con el
+// sistema en oscuro, la página sigue clara y sin infracciones (páginas
+// públicas, el login con error y un error de campo del onboarding).
 test("modo oscuro: páginas y mensajes de error sin infracciones de axe", async ({
   page,
 }) => {

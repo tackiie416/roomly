@@ -13,7 +13,15 @@ import { test, expect } from "@playwright/test";
  */
 test("la home carga y muestra el nombre del producto", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Roomly" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: /Encuentra habitación y compañeros/ })
+  ).toBeVisible();
+  // Sesión 101 (UX-6): el buscador de la portada lleva a la búsqueda con el filtro.
+  await page.getByLabel("Precio máximo (€/mes)").fill("600");
+  await page.getByRole("button", { name: "Buscar habitaciones" }).click();
+  await expect(page).toHaveURL(/\/barcelona\/habitaciones\?precio_max=600/);
+  await expect(page.locator(`#precio_max`)).toHaveValue("600");
+  await page.goto("/");
   // Sesión 100: sin texto de relleno y con acceso a la búsqueda pública.
   await expect(page.getByText("en construcción")).toHaveCount(0);
   await page.getByRole("link", { name: "Ver habitaciones en Barcelona" }).click();

@@ -1,36 +1,46 @@
 @import "tailwindcss";
 
 /*
-  Tokens mínimos, no un sistema de diseño completo — eso corresponde a
-  Fase 8 (Polish) con más contenido real que mirar. Paleta deliberadamente
-  distinta de los defaults genéricos (nada de crema+terracota, nada de
-  azul SaaS por defecto): un verde azulado sobrio para una plataforma de
-  vivienda/confianza.
+  Sistema visual (sesión 101, UX-6): tema claro y luminoso, con las
+  convenciones de los buscadores de viajes y alojamiento (buscador
+  protagonista, azul de confianza, naranja que invita a buscar, tarjetas
+  blancas con sombra, microinteracciones). Identidad propia de Roomly: no
+  reproduce colores, logos ni textos de ninguna marca.
+
+  Sin modo oscuro: el propietario lo descartó («no negro plasma»). La página
+  declara `color-scheme: light`, así que los controles nativos (lista de un
+  <select>, calendario) también son claros aunque el sistema esté en oscuro.
+
+  Contraste comprobado (WCAG AA, mínimo 4,5:1): texto 14,9:1 sobre el fondo;
+  secundario 7,0:1; blanco sobre azul 6,2:1 (8,1:1 al pasar el ratón); blanco
+  sobre naranja 5,2:1 (7,3:1); enlaces azules 5,8:1; errores 6,0:1. Lo vigila
+  también axe en E1 (accessibility.spec.ts).
 */
 :root {
-  --background: #ffffff;
-  --foreground: #16181c;
-  --surface: #f6f5f3;
-  --border: #e4e2dd;
-  --muted: #6b6b66;
-  --accent: #1f6f5c;
-  /* Sesión 100: color de error con contraste AA en los dos temas. El
-     `red-600` anterior daba 3,9:1 sobre el fondo oscuro y 4,4:1 sobre
-     `--surface` claro (mínimo 4,5:1). Ahora 6,5:1 / 5,9:1 (claro) y
-     6,8:1 / 6,3:1 (oscuro). */
-  --danger: #b91c1c;
-  /* Texto sobre `--accent` (botones, burbujas del chat). Sesión 100: el
-     blanco daba 2,9:1 sobre el verde del modo oscuro; ahora 6,0:1 (claro)
-     y 6,5:1 (oscuro). */
+  --background: #f4f7fc;
+  --foreground: #14213d;
+  /* Superficie suave (fondos de apoyo, «hover» de botones secundarios). */
+  --surface: #eaf0fa;
+  /* Tarjetas y campos de formulario. */
+  --card: #ffffff;
+  --border: #d6deea;
+  --muted: #4b5568;
+  /* Azul de marca: botones principales, enlaces y foco. */
+  --accent: #1a56db;
+  --accent-hover: #1446b8;
   --accent-foreground: #ffffff;
-  --radius: 8px;
-  --radius-lg: 16px;
-  /* UX-1 (sesión 100): sin `color-scheme`, el navegador pintaba los
-     controles nativos (lista de un <select>, calendario de un input de
-     fecha) con el tema claro del sistema mientras el texto heredaba el
-     color claro del modo oscuro: texto casi invisible sobre blanco. Así,
-     los controles nativos siguen el mismo tema que la página. */
-  color-scheme: light dark;
+  /* Cabecera y bandas de color. */
+  --brand-dark: #0f3a8f;
+  /* Naranja de las acciones de búsqueda («Buscar»). */
+  --cta: #c2410c;
+  --cta-hover: #9a3412;
+  --cta-foreground: #ffffff;
+  --danger: #b91c1c;
+  --radius: 10px;
+  --radius-lg: 18px;
+  --shadow-card: 0 1px 2px rgb(20 33 61 / 0.06), 0 4px 16px rgb(20 33 61 / 0.06);
+  --shadow-raised: 0 8px 28px rgb(20 33 61 / 0.16);
+  color-scheme: light;
 }
 
 @theme inline {
@@ -38,25 +48,37 @@
   --color-foreground: var(--foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #101211;
-    --foreground: #eef0ee;
-    --surface: #181a18;
-    --border: #2a2d2a;
-    --muted: #9a9c98;
-    --accent: #3fa98a;
-    --danger: #f87171;
-    --accent-foreground: #101211;
-  }
+/* Algunos navegadores pintan las opciones con los colores del <select>. */
+select option {
+  background-color: var(--card);
+  color: var(--foreground);
 }
 
-/* UX-1: algunos navegadores (Chrome en Windows, Firefox) pintan las opciones
-   con los colores del <select>; como el select es transparente, se fijan
-   aquí para que el contraste no dependa del navegador. */
-select option {
-  background-color: var(--background);
-  color: var(--foreground);
+/* Campos de formulario blancos sobre el fondo azulado. Fuera de las capas de
+   Tailwind a propósito: así prevalece sobre los `bg-transparent` repartidos
+   por los formularios, sin tocarlos uno a uno. */
+select,
+textarea,
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+    [type="submit"]
+  ):not([type="button"]) {
+  background-color: var(--card);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+/* Sin `scroll-behavior: smooth` a propósito (sesión 101): el desplazamiento
+   animado movía los campos mientras se pulsaban y puede marear. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 body {

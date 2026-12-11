@@ -6,6 +6,60 @@ próximos pasos.**
 
 ---
 
+## 2026-12-11 — Sesión 101: QA de O1/lote UX, corrección del buscador y rediseño visual (sin commit)
+
+Tarea del propietario: desplegar staging con el merge del PR #61 (`0659e4a`),
+QA exhaustivo de O1/UX y correcciones. A mitad, pidió además un rediseño
+inspirado en buscadores de viajes («no negro plasma»). Rama
+`claude/qa-o1-staging` (desde `0659e4a`), **sin commit, sin push y sin merge**
+por instrucción del propietario. Informe completo:
+`docs/QA_UX_SESION_101.md`.
+
+**Despliegue: bloqueado.** El proxy del entorno rechaza
+`roomly-staging.netlify.app` (403). Se creó, con aprobación del propietario,
+el entorno personal `roomly`, que permite ese host, pero esta sesión no puede
+cambiarse a él. GitHub no tiene estados de Netlify para `0659e4a`: no hay
+evidencia de qué commit sirve staging. Sin acceso a Netlify; no se tocó.
+
+**Hecho (con evidencia, en local).**
+- Batería de la CI sobre `master`: formato, lint, tipos, unit, build,
+  `test:db` y `test:infra` en verde (el primer `test:infra` falló porque el
+  PostgreSQL temporal no escuchaba por TCP; era del entorno).
+- QA exploratorio (spec fuera del repo, mismo arranque que E1): axe en claro y
+  con el sistema en oscuro a tres tamaños, teclado, consola, red, buscador de
+  barrios, callback y destinos. Halló **B1**: Enter en el buscador de barrios
+  enviaba el formulario (terminaba el onboarding). Corregido
+  (`neighborhood-picker.tsx`) y cubierto en E1.
+- **Rediseño (UX-6)**: tema claro único (se retira el modo oscuro de la sesión
+  100), paleta azul/naranja con contraste AA comprobado, `Button` con
+  variantes y `buttonClasses`, `Card`/`Input` blancos, cabecera con logotipo
+  propio y enlaces, portada con buscador GET y búsquedas rápidas, pestañas en
+  la navegación de la cuenta, tarjetas de habitación con elevación. Tomado de
+  las **convenciones** del sector, sin copiar marca, colores exactos, textos
+  ni imágenes de terceros. Sin cambios de lógica, datos ni seguridad.
+- Dos fallos que introdujo el rediseño, detectados por E1 antes de entregar:
+  la precarga de `next/link` lanzaba consultas a Supabase en cada vista
+  (`prefetch={false}` en los enlaces a la búsqueda y a `/login`, con test
+  estático comprobado por mutación) y `scroll-behavior: smooth` hacía
+  inestables los campos (retirado).
+- Smoke §7: nuevo test «huella» de la versión desplegada (portada nueva, tema
+  claro, sin Google, sin errores de consola).
+
+**Verificación final (local).** `test` 2091/2091; lint, tipos y formato
+limpios; E1 83/83 (orientativo; la CI es la referencia); QA exploratorio
+246/248 (los 2 restantes comprobaban el modo oscuro retirado).
+
+**Decisiones.** Sin modo oscuro (propietario). La cabecera enlaza «Buscar
+habitaciones» y «Entrar» (antes solo el logotipo); sigue sin leer la sesión ni
+enlazar páginas de cuenta.
+
+**Qué queda.** Commit/PR/merge (autorización), despliegue en Netlify y smoke
+7/7 contra staging (propietario), O1 en real (login sin `?code=`), rediseño de
+las pantallas interiores, UX-2, «Otros» de barrios, FEAT-1, UX-5 y limpieza
+§9.
+
+---
+
 ## 2026-12-11 — Sesión 100: lote UX, fase 1 (auditoría + arreglos sin decisión pendiente)
 
 Autorizado por el propietario («haz todos los UX y FEAT… y lo que veas que

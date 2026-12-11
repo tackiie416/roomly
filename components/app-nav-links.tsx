@@ -15,7 +15,7 @@ export function AppNavLinks({
 }) {
   const pathname = usePathname();
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+    <ul className="flex flex-wrap gap-1.5 text-sm">
       {links.map((link) => {
         const current = pathname === link.href || pathname.startsWith(`${link.href}/`);
         return (
@@ -25,8 +25,8 @@ export function AppNavLinks({
               aria-current={current ? "page" : undefined}
               className={
                 current
-                  ? "font-medium underline"
-                  : "text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
+                  ? "inline-block rounded-full bg-[var(--accent)] px-3 py-1.5 font-semibold text-[var(--accent-foreground)] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
+                  : "inline-block rounded-full px-3 py-1.5 font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               }
             >
               {link.label}
