@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 export function FieldError({ id, messages }: { id: string; messages?: string[] }) {
   if (!messages || messages.length === 0) return null;
   return (
-    <p id={id} className="mt-1 text-sm text-red-600">
+    <p id={id} className="mt-1 text-sm text-[var(--danger)]">
       {messages.join(" ")}
     </p>
   );
@@ -17,7 +17,7 @@ export function FieldError({ id, messages }: { id: string; messages?: string[] }
 export function FormError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p role="alert" className="text-sm text-red-600">
+    <p role="alert" className="text-sm text-[var(--danger)]">
       {message}
     </p>
   );

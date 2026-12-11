@@ -72,7 +72,7 @@ export default async function OwnRoomsPage() {
         <h1 className="text-xl font-medium">Tus habitaciones</h1>
         <Link
           href={NEW_ROOM_PATH}
-          className="rounded-[var(--radius)] bg-[var(--accent)] px-3 py-2 text-sm text-white hover:opacity-90"
+          className="rounded-[var(--radius)] bg-[var(--accent)] px-3 py-2 text-sm text-[var(--accent-foreground)] hover:opacity-90"
         >
           Nueva habitación
         </Link>
@@ -123,7 +123,10 @@ export default async function OwnRoomsPage() {
                   <Link href={roomPhotosPath(room.id)} className="underline">
                     Fotos
                   </Link>
-                  <Link href={roomDeletePath(room.id)} className="text-red-700 underline">
+                  <Link
+                    href={roomDeletePath(room.id)}
+                    className="text-[var(--danger)] underline"
+                  >
                     Borrar
                   </Link>
                 </nav>

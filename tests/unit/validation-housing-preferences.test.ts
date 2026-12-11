@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   housingPreferencesCreateSchema,
+  housingPreferencesOnboardingSchema,
   housingPreferencesUpdateSchema,
 } from "@/lib/validation/housing-preferences";
+import { todayUtc } from "@/lib/validation/common";
+
+/** Fecha ISO a `n` días de hoy (UTC). Relativa para que los tests no caduquen. */
+const daysFromToday = (n: number) => todayUtc(new Date(Date.now() + n * 86_400_000));
 
 const CITY = "3f1c6a4e-8b2d-4c1a-9e7f-2a6b5c4d3e21";
 const UNIVERSITY = "7d2e1f0a-3b4c-4d5e-8f6a-9b0c1d2e3f40";
@@ -125,25 +130,72 @@ describe("housingPreferencesCreateSchema — fechas", () => {
   it("acepta fechas válidas, iguales o en orden", () => {
     expect(
       housingPreferencesCreateSchema.safeParse({
-        move_in_date: "2026-10-01",
-        move_out_date: "2027-06-30",
+        move_in_date: daysFromToday(30),
+        move_out_date: daysFromToday(270),
       }).success
     ).toBe(true);
     expect(
       housingPreferencesCreateSchema.safeParse({
-        move_in_date: "2026-10-01",
-        move_out_date: "2026-10-01",
+        move_in_date: daysFromToday(30),
+        move_out_date: daysFromToday(30),
       }).success
     ).toBe(true);
   });
 
   it("rechaza entrada posterior a salida", () => {
     const result = housingPreferencesCreateSchema.safeParse({
-      move_in_date: "2027-01-01",
-      move_out_date: "2026-12-31",
+      move_in_date: daysFromToday(60),
+      move_out_date: daysFromToday(59),
     });
     expect(result.success).toBe(false);
     expect(paths(result)).toContain("move_out_date");
+  });
+
+  // UX-3 (sesión 100): las fechas de mudanza no pueden ser anteriores a hoy.
+  it("acepta hoy como fecha de entrada y de salida", () => {
+    expect(
+      housingPreferencesCreateSchema.safeParse({
+        move_in_date: todayUtc(),
+        move_out_date: todayUtc(),
+      }).success
+    ).toBe(true);
+  });
+
+  it("rechaza una fecha de entrada anterior a hoy, con mensaje en su campo", () => {
+    const result = housingPreferencesCreateSchema.safeParse({
+      move_in_date: daysFromToday(-1),
+    });
+    expect(result.success).toBe(false);
+    expect(paths(result)).toEqual(["move_in_date"]);
+    expect(result.error?.issues[0]?.message).toBe(
+      "La fecha de entrada no puede ser anterior a hoy"
+    );
+  });
+
+  it("rechaza una fecha de salida anterior a hoy, con mensaje en su campo", () => {
+    const result = housingPreferencesCreateSchema.safeParse({
+      move_out_date: daysFromToday(-1),
+    });
+    expect(result.success).toBe(false);
+    expect(paths(result)).toEqual(["move_out_date"]);
+    expect(result.error?.issues[0]?.message).toBe(
+      "La fecha de salida no puede ser anterior a hoy"
+    );
+  });
+
+  it("aplica la misma regla en el onboarding y al editar (/preferencias)", () => {
+    const CITY_ID = "3f1c6a4e-8b2d-4c1a-9e7f-2a6b5c4d3e21";
+    for (const schema of [
+      housingPreferencesUpdateSchema,
+      housingPreferencesOnboardingSchema,
+    ]) {
+      const result = schema.safeParse({
+        city_id: CITY_ID,
+        move_in_date: daysFromToday(-30),
+      });
+      expect(result.success).toBe(false);
+      expect(paths(result)).toContain("move_in_date");
+    }
   });
 
   it("rechaza fechas inexistentes", () => {

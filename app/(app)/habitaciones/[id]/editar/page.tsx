@@ -88,7 +88,7 @@ export default async function EditRoomPage({
         <Link href={ROOMS_PATH} className="underline">
           Tus habitaciones
         </Link>
-        <Link href={roomDeletePath(room.id)} className="text-red-700 underline">
+        <Link href={roomDeletePath(room.id)} className="text-[var(--danger)] underline">
           Borrar la habitación
         </Link>
       </nav>

@@ -6,6 +6,7 @@ import {
 } from "@/lib/validation/form-data";
 import { profileCreateSchema } from "@/lib/validation/profile";
 import { housingPreferencesOnboardingSchema } from "@/lib/validation/housing-preferences";
+import { todayUtc } from "@/lib/validation/common";
 
 const PROFILE: FormFields = {
   full_name: "text",
@@ -213,8 +214,9 @@ describe("formDataToObject + housingPreferencesOnboardingSchema", () => {
       ["budget_max", "25000"],
       ["roommates_wanted_min", "12"],
       ["roommates_wanted_max", "20"],
-      ["move_in_date", "2026-10-01"],
-      ["move_out_date", "2027-06-30"],
+      // Relativas a hoy: una fecha fija acabaría siendo pasada (UX-3).
+      ["move_in_date", todayUtc(new Date(Date.now() + 30 * 86_400_000))],
+      ["move_out_date", todayUtc(new Date(Date.now() + 270 * 86_400_000))],
       ["preferred_neighborhood_ids", N1],
       ["preferred_neighborhood_ids", N1],
     ]);

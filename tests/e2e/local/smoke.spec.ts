@@ -14,11 +14,16 @@ import { test, expect } from "@playwright/test";
 test("la home carga y muestra el nombre del producto", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Roomly" })).toBeVisible();
+  // Sesión 100: sin texto de relleno y con acceso a la búsqueda pública.
+  await expect(page.getByText("en construcción")).toHaveCount(0);
+  await page.getByRole("link", { name: "Ver habitaciones en Barcelona" }).click();
+  await expect(page).toHaveURL(/\/barcelona\/habitaciones$/);
 });
 
-test("login pide email y ofrece Google como alternativa", async ({ page }) => {
+test("login pide email y no ofrece Google mientras esté diferido", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Entrar en Roomly" })).toBeVisible();
   await expect(page.getByPlaceholder("tucorreo@ejemplo.com")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Continuar con Google" })).toBeVisible();
+  // Sesión 100: el proveedor no está configurado; el botón llevaba a un error.
+  await expect(page.getByRole("button", { name: "Continuar con Google" })).toHaveCount(0);
 });

@@ -4,6 +4,8 @@ import { useActionState, useState } from "react";
 import { submitOnboardingPreferences } from "@/app/actions/onboarding";
 import type { PreferencesFormState } from "@/lib/validation/preferences-form";
 import { Input } from "@/components/ui/input";
+import { todayUtc } from "@/lib/validation/common";
+import { NeighborhoodPicker } from "./neighborhood-picker";
 import { NeighborhoodsAttribution } from "@/components/rooms/neighborhoods-attribution";
 import {
   FieldError,
@@ -95,6 +97,12 @@ export function PreferencesForm({
     </div>
   );
 
+  // UX-3: el calendario no ofrece días pasados (también sin JavaScript). La
+  // regla real la aplica el servidor (`checkRanges`). `today` puede diferir
+  // entre el servidor y el navegador cerca de medianoche UTC: de ahí
+  // `suppressHydrationWarning` en el input.
+  const today = todayUtc();
+
   const dateField = (name: string, label: string) => (
     <div className="flex-1">
       <label htmlFor={name} className={labelClass}>
@@ -104,6 +112,8 @@ export function PreferencesForm({
         id={name}
         name={name}
         type="date"
+        min={today}
+        suppressHydrationWarning
         defaultValue={text(name)}
         aria-invalid={Boolean(errors[name])}
         aria-describedby={described(name)}
@@ -223,21 +233,10 @@ export function PreferencesForm({
               : "Elige primero una ciudad."}
           </p>
         ) : (
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {cityNeighborhoods.map((neighborhood) => (
-              <label key={neighborhood.id} className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  name="preferred_neighborhood_ids"
-                  value={neighborhood.id}
-                  defaultChecked={list("preferred_neighborhood_ids").includes(
-                    neighborhood.id
-                  )}
-                />
-                {neighborhood.name}
-              </label>
-            ))}
-          </div>
+          <NeighborhoodPicker
+            neighborhoods={cityNeighborhoods}
+            defaultSelected={list("preferred_neighborhood_ids")}
+          />
         )}
         <NeighborhoodsAttribution />
         <FieldError

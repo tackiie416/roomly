@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEACTIVATED_PATH,
-  HOME_PATH,
+  SIGNED_IN_HOME_PATH,
   ONBOARDING_PREFERENCES_PATH,
   ONBOARDING_PROFILE_PATH,
   loginPath,
@@ -52,8 +52,8 @@ describe("resolveDestination — por estado", () => {
     );
   });
 
-  it("complete sin next → /", () => {
-    expect(resolveDestination({ status: "complete" })).toBe(HOME_PATH);
+  it("complete sin next → /explorar (no la home pública)", () => {
+    expect(resolveDestination({ status: "complete" })).toBe(SIGNED_IN_HOME_PATH);
   });
 
   it("deleted → /cuenta-desactivada", () => {
@@ -70,14 +70,14 @@ describe("resolveDestination — estado + next", () => {
     expect(resolveDestination({ status: "complete" }, "/admin")).toBe("/admin");
   });
 
-  it("next vacío o ausente → /", () => {
+  it("next vacío o ausente → /explorar", () => {
     for (const next of ["", null, undefined]) {
-      expect(resolveDestination({ status: "complete" }, next)).toBe(HOME_PATH);
+      expect(resolveDestination({ status: "complete" }, next)).toBe(SIGNED_IN_HOME_PATH);
     }
   });
 
-  it.each(MALICIOUS)("next malicioso %s → /", (next) => {
-    expect(resolveDestination({ status: "complete" }, next)).toBe(HOME_PATH);
+  it.each(MALICIOUS)("next malicioso %s → /explorar", (next) => {
+    expect(resolveDestination({ status: "complete" }, next)).toBe(SIGNED_IN_HOME_PATH);
   });
 
   it("cualquier destino resuelve siempre al propio origen", () => {
@@ -88,8 +88,8 @@ describe("resolveDestination — estado + next", () => {
     }
   });
 
-  it.each(EXCLUDED)("next excluido %s → /", (next) => {
-    expect(resolveDestination({ status: "complete" }, next)).toBe(HOME_PATH);
+  it.each(EXCLUDED)("next excluido %s → /explorar", (next) => {
+    expect(resolveDestination({ status: "complete" }, next)).toBe(SIGNED_IN_HOME_PATH);
   });
 
   it("en los demás estados manda el estado, nunca next", () => {

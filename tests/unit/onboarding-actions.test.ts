@@ -135,7 +135,11 @@ describe("submitOnboardingProfile", () => {
 
   it.each([
     ["incompleto", profileRow(), "/bienvenida/preferencias"],
-    ["completo", profileRow({ onboarding_completed_at: "2026-09-20T10:00:00Z" }), "/"],
+    [
+      "completo",
+      profileRow({ onboarding_completed_at: "2026-09-20T10:00:00Z" }),
+      "/explorar",
+    ],
     [
       "eliminado",
       profileRow({ deleted_at: "2026-09-25T10:00:00Z" }),
@@ -266,7 +270,11 @@ describe("submitOnboardingPreferences", () => {
 
   it.each([
     ["sin perfil", null, "/bienvenida/perfil"],
-    ["completo", profileRow({ onboarding_completed_at: "2026-09-20T10:00:00Z" }), "/"],
+    [
+      "completo",
+      profileRow({ onboarding_completed_at: "2026-09-20T10:00:00Z" }),
+      "/explorar",
+    ],
     [
       "eliminado",
       profileRow({ deleted_at: "2026-09-25T10:00:00Z" }),

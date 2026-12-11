@@ -3,6 +3,7 @@ import {
   isoDateSchema,
   nonNegativeIntegerSchema,
   optionalTextSchema,
+  todayUtc,
   uuidSchema,
 } from "@/lib/validation/common";
 
@@ -53,6 +54,25 @@ function checkRanges(value: Shape, ctx: z.RefinementCtx) {
       code: "custom",
       path: ["budget_max"],
       message: "El presupuesto máximo no puede ser menor que el mínimo",
+    });
+  }
+  // UX-3 (sesión 100): una fecha de mudanza ya pasada no sirve para buscar
+  // piso. Se compara con el día actual en UTC, como la edad mínima
+  // (`todayUtc`). Solo en la aplicación: un CHECK con `current_date` no es
+  // inmutable y rompería las filas guardadas que ya hayan quedado atrás.
+  const today = todayUtc();
+  if (move_in_date != null && move_in_date < today) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["move_in_date"],
+      message: "La fecha de entrada no puede ser anterior a hoy",
+    });
+  }
+  if (move_out_date != null && move_out_date < today) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["move_out_date"],
+      message: "La fecha de salida no puede ser anterior a hoy",
     });
   }
   if (move_in_date != null && move_out_date != null && move_in_date > move_out_date) {

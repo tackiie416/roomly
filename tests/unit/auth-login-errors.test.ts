@@ -116,7 +116,7 @@ describe("LoginPage", () => {
       [{ status: "no_profile" }, "/perfil", "/bienvenida/perfil"],
       [{ status: "incomplete" }, "/perfil", "/bienvenida/preferencias"],
       [{ status: "complete" }, "/perfil", "/perfil"],
-      [{ status: "complete" }, "https://evil.com", "/"],
+      [{ status: "complete" }, "https://evil.com", "/explorar"],
       [{ status: "deleted" }, "/perfil", "/cuenta-desactivada"],
     ] as const;
     for (const [state, next, expected] of cases) {

@@ -156,7 +156,7 @@ export default async function ConversationPage({
                 <p
                   className={`max-w-[85%] whitespace-pre-line break-words rounded-[var(--radius-lg)] px-3 py-2 text-sm ${
                     m.mine
-                      ? "bg-[var(--accent)] text-white"
+                      ? "bg-[var(--accent)] text-[var(--accent-foreground)]"
                       : "border border-[var(--border)] bg-[var(--surface)]"
                   }`}
                 >
