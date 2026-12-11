@@ -6,6 +6,174 @@ próximos pasos.**
 
 ---
 
+## 2026-12-11 — Sesión 99: Grupo B de §8 (onboarding + cuestionario V2 de A y B) ejecutado en staging por el propietario (PASS)
+
+Ejecución del **Grupo B** del runbook de staging (§8: onboarding + cuestionario
+V2 de dos cuentas A y B) contra el runtime desplegado
+`https://roomly-staging.netlify.app`. Las pruebas manuales de navegador las
+ejecutó el **propietario (P)**; esta sesión (C) **no** ejecutó el flujo (el
+sandbox cloud no alcanza el host ni Mailtrap): C guió paso a paso y **registró**
+los resultados que comunicó P. Fecha: 2026-12-11 (hora exacta por confirmar).
+Prerrequisito confirmado por P: `SUPABASE_SERVICE_ROLE_KEY` presente en Netlify
+solo en el servidor (y, en la práctica, el guardado del test en A y B lo
+corrobora).
+
+**Evidencias — §8 Grupo B (runbook §10)**
+
+| Paso | Fecha y hora | Quién | Commit | Resultado | Evidencia (sin datos personales) |
+| --- | --- | --- | --- | --- | --- |
+| §8 Grupo B — flujos de A y B | 2026-12-11 (hora por confirmar) | P (ejecuta en su navegador; C guía/registra) | `2e01477` (comunicado por P; no verificado por C) | A y B completos; aislamiento observacional OK | detalle por subprueba abajo |
+
+**Resultado individual (comunicado por P):**
+- **A** — onboarding (perfil + preferencias, Barcelona obligatoria → `/test`): **PASS**.
+- **A** — cuestionario V2 **29/29** → `/explorar`: **PASS**.
+- **A** — persistencia (`/perfil`, `/preferencias`, `/test` completado): **PASS**.
+- **B** — onboarding: **PASS**.
+- **B** — cuestionario V2 **29/29**: **PASS**.
+- **B** — persistencia: **PASS**.
+- **Aislamiento observacional** (A ve solo A; B ve solo B): **PASS**.
+  - **Solo observacional:** no se afirma «aislamiento cruzado por RLS probado en
+    staging»; esa garantía está respaldada por código y `tests/db/{11,13,14}`
+    [V][T], y se prueba a fondo en grupos posteriores.
+
+**Aclaraciones (ninguna es fallo).**
+- Al re-entrar como A (perfil ya completo), `/login` redirige a la **home** y
+  «se queda ahí»: comportamiento correcto (destino «completo» → home,
+  `lib/auth/destination.ts`). Desde ahí se navega a `/perfil`, `/preferencias`,
+  `/test`, donde **persisten** los datos de A.
+- Fricción puntual del magic link («está mal») = enlace caducado/reusado;
+  resuelto pidiendo uno nuevo y pulsándolo directo desde Mailtrap.
+
+**Trazabilidad.**
+- Resultados **comunicados por P** (ejecutados en su navegador); C no los ejecutó
+  ni los verificó de forma independiente.
+- **Commit servido:** `2e01477` comunicado por P (sesión 97); **NO VERIFICADO**
+  por C. Sin re-despliegue de código entre §7 y el Grupo B.
+
+**Estado operativo.**
+- **Signup: CERRADO** (confirmado por P tras crear B).
+- **Cuentas QA A y B:** creadas y pobladas (perfil + preferencias + test v2) →
+  **limpieza §9 pendiente**, con autorización aparte.
+
+**Hallazgos de producto registrados durante la ejecución (para trabajo APARTE,
+con autorización, rama y tests; no implementados en esta sesión).**
+- **UX-1** — contraste bajo en los desplegables del onboarding
+  (`components/onboarding/*`).
+- **UX-2** — faltan universidades de Barcelona: `supabase/seed.sql` solo siembra
+  6 (UB, UAB, UPC, UPF, ESADE, URL); se pide incluir adscritas, privadas y
+  concertadas (requiere deep-research + migración de datos; constraint
+  universidad↔ciudad en `20260930140000`).
+- **UX-3** — las fechas de mudanza **no** validan «anterior a hoy»
+  (`lib/validation/housing-preferences.ts` solo valida salida ≥ entrada); se pide
+  aviso.
+- **UX-4** — barrios: se pide **buscador** + opción **«Otros»**; «Otros» choca
+  con el catálogo cerrado de 73 barrios oficiales (FK + atribución R1 +
+  integridad) → decisión de diseño.
+- **UX-5** — `/test` poco atractivo: hacerlo más ameno/motivador, respetando D7
+  (sin JavaScript) y sin tocar ids/escala/pesos de V2.
+- **UX-6** — rediseño general moderno/dinámico (target joven), como mejora
+  progresiva (D7), accesible y sin alterar lógica (matching determinista, RLS,
+  datos).
+- **FEAT-1** — redes sociales (Instagram, etc.) para contacto: campo nuevo en
+  perfil con **decisión de privacidad** (cuándo se revela; probablemente solo
+  tras match, como el chat), validación y moderación; encaje con el alcance MVP.
+
+**Criterio final: GRUPO B = PASS** (ejecución manual de P; A y B completos,
+persistencia y aislamiento observacional correctos). Pendientes: limpieza §9
+(autorización aparte) y el lote UX-1…UX-6 + FEAT-1 (trabajo propio).
+
+---
+
+## 2026-12-09 — Sesión 98: Grupo A de §8 (magic link, callback y auth) ejecutado en staging por el propietario
+
+Primera ejecución del **Grupo A** del runbook de staging (§8: alta/login por
+magic link, callback y autenticación) contra el runtime desplegado
+`https://roomly-staging.netlify.app`. Las pruebas manuales de navegador las
+ejecutó el **propietario (P)**; esta sesión (C) **no** ejecutó el flujo (el
+sandbox cloud no alcanza el host ni Mailtrap): C guió los pasos, **interpretó
+las capturas** que pegó P y **diagnosticó con el código**
+(`app/(auth)/callback/route.ts`, `lib/auth/{destination,safe-redirect,login-errors}.ts`,
+`lib/supabase/client.ts`). Fecha: 2026-12-09 (hora UTC exacta por confirmar).
+
+**Evidencias — §8 Grupo A (runbook §10)**
+
+| Paso | Fecha y hora | Quién | Commit | Resultado | Evidencia (sin email/token/enlace) |
+| --- | --- | --- | --- | --- | --- |
+| §8 Grupo A — alta y login | 2026-12-09 (hora por confirmar) | P (ejecuta en su navegador; C interpreta/diagnostica) | `2e01477` (comunicado por P; no verificado por C) | 6 PASS · 1 PASS funcional con observación · 1 NOT TESTED | detalle por subprueba abajo |
+
+**Resultado individual (8 subpruebas):**
+- **1. Anti-enumeración** (signup cerrado, email sin cuenta): **PASS** — «enlace
+  enviado» sin envío real; Mailtrap vacío.
+- **2. Alta — envío del magic link**: **PASS** (tras resolver I1).
+- **3. Recepción en Mailtrap**: **PASS** — correo con enlace a
+  `…/auth/v1/verify…redirect_to=…/callback`.
+- **4. Callback y sesión**: **PASS funcional** — sesión iniciada y aterrizaje en
+  el onboarding (`/bienvenida/perfil`, «Crea tu perfil»); ver observación **O1**.
+- **5. Reutilización del enlace**: **PASS** — aviso genérico «El enlace ha
+  caducado o ya se ha usado. Pide uno nuevo.», sin detalles técnicos.
+- **6. `next` interno → `/explorar`**: **NOT TESTED (fuera de alcance)** — por
+  diseño, una cuenta con onboarding incompleto va siempre al onboarding e ignora
+  `next` (`resolveDestination` solo respeta `next` con perfil `complete`,
+  `lib/auth/destination.ts`); verlo requeriría completar el perfil (Grupo B). No
+  se convierte en PASS pese a existir tests locales (`safe-redirect.test.ts`,
+  `auth-destination.test.ts`).
+- **7. `next` externo `//evil.com`**: **PASS** — el usuario permaneció en
+  `roomly-staging.netlify.app` (aterrizó en el onboarding), nunca en `evil.com`;
+  ver **O1**.
+- **8. Logout**: **PASS** — «Cerrar sesión» devuelve a `/login` sin sesión.
+
+**Problemas y observaciones.**
+- **I1 — SMTP no entregaba:** el envío del magic link fallaba (`send_failed`) y
+  Mailtrap quedaba vacío. Causa: **puerto SMTP**. P lo corrigió (cambió de
+  puerto) y la recepción quedó validada (subpruebas 2 y 3).
+- **I2 — Enlaces hacia `/bienvenida/perfil`:** los magic links no entraban por
+  `/callback`. Causa: **Site URL** mal configurada (no era la raíz). P la
+  corrigió a `https://roomly-staging.netlify.app`; tras ello el error de un
+  enlace caducado pasa a `/login?error=link_expired` (lo genera el servidor
+  `/callback`), lo que confirma el routing correcto.
+- **O1 — `?code=` en la URL de destino tras el callback:** en los aterrizajes de
+  éxito la barra conserva `…/bienvenida/perfil?code=…`. P observó que podría
+  tratarse de un **canje de código en el cliente** (el navegador detecta
+  `?code=`) en lugar del redirect limpio del servidor `/callback` (que no deja
+  `code`). Queda como **observación técnica pendiente de investigar**, **no**
+  como vulnerabilidad confirmada ni como fallo funcional demostrado. Impacto
+  aparente bajo: la protección de `next` actúa en `/login` (por eso `//evil.com`
+  no escapó) y el `code` es de un solo uso. **No se investiga ni se corrige en
+  esta tarea.**
+
+**Trazabilidad.**
+- **Resultados de las 8 subpruebas:** **comunicados por P** (ejecutados en su
+  navegador; C interpretó las capturas). No ejecutados ni verificados de forma
+  independiente por C.
+- **Comprobado directamente por C (solo lectura del código):** que
+  `auth_callback_failed`/`link_expired` solo los genera el servidor `/callback`;
+  que `resolveDestination` solo respeta `next` con perfil completo; que
+  `getSafeRedirectPath` rechaza `//host`; que el cliente de navegador usa
+  `detectSessionInUrl` por defecto (base del diagnóstico de O1).
+- **Commit servido:** `2e01477` es el que **P comunicó** para el deploy de
+  staging (sesión 97); **C no lo ha verificado** de forma independiente. Entre
+  §7 y el Grupo A no hubo re-despliegue de código (I1/I2 fueron cambios de
+  configuración en Supabase/Netlify, no del build).
+
+**Estado operativo (no modificado por esta sesión).**
+- La **cuenta ficticia de QA** (`qa-grupoa@roomly-staging.test`) **sigue
+  creada**.
+- La **limpieza §9 está pendiente** y requiere **autorización independiente** (no
+  ejecutada).
+- El **registro público (signup) sigue abierto** hasta que **P confirme su
+  cierre** (la subprueba 1 pide cerrarlo al terminar); esta sesión **no** afirma
+  que esté cerrado.
+- La **Prueba 6** (`next` interno) **no se ejecutó**: queda fuera del alcance
+  ejecutado (requiere perfil completo, Grupo B).
+
+**Qué queda (cada uno con su autorización).** Investigar **O1**; completar el
+resto de §8 (onboarding + test, `/explorar`/matches/chat, CRUD y detalle
+público, bloqueo/reporte, admin, descargar datos y eliminar cuenta, carga de
+4 MiB); **limpieza §9**; cierre del signup; `next` interno (Grupo B). Nada de
+esto se ejecuta aquí.
+
+---
+
 ## 2026-12-09 — Sesión 97: smoke test §7 del runtime de staging desplegado (6/6)
 
 Primera validación del **runtime desplegado** de staging (runbook §7.2). El
