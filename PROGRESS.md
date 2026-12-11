@@ -6,6 +6,95 @@ próximos pasos.**
 
 ---
 
+## 2026-12-11 — Sesión 100: lote UX, fase 1 (auditoría + arreglos sin decisión pendiente)
+
+Autorizado por el propietario («haz todos los UX y FEAT… y lo que veas que
+necesita detección de errores o incoherencia»; «haz la opción que creas más
+conveniente»). Se hizo por fases: **fase 0** (auditoría de solo lectura) y
+**fase 1** (arreglos de bajo riesgo y sin decisión de producto pendiente). Las
+fases 2–3 (UX-2, «Otros» de UX-4, FEAT-1, UX-5, UX-6) quedan para después,
+porque tocan datos/esquema, privacidad o el diseño general. Rama
+`claude/ux-fase1`, apilada sobre `5b8c060` (sesiones 98–99). Sin migraciones,
+sin tocar Supabase, Netlify ni staging, sin push.
+
+**Hecho (fase 1).**
+- **UX-1 — desplegables ilegibles en modo oscuro.** Causa: la página no
+  declaraba `color-scheme`, así que la lista del `<select>` y el calendario se
+  pintaban con el tema claro del sistema y el texto claro del modo oscuro
+  (`app/globals.css`: `color-scheme: light dark` y colores explícitos para
+  `select option`). Afectaba a todos los desplegables (onboarding,
+  habitaciones, búsqueda, admin).
+- **Contraste AA en modo oscuro (hallazgo de la auditoría).** El rojo de los
+  errores (`red-600`/`red-700`) daba 3,9:1 sobre el fondo oscuro (4,4:1 sobre
+  `--surface` claro) y el texto blanco de los botones principales 2,9:1 sobre
+  el verde oscuro. Nuevos tokens `--danger` y `--accent-foreground` (≥ 5,9:1 en
+  los dos temas) en los 9 textos de error y los 5 elementos sobre `--accent`
+  (botón principal, «Buscar», «Nueva habitación», burbuja propia del chat y
+  contador de no leídos). E1 solo pasaba axe en modo claro: nuevo test de axe
+  en modo oscuro (`accessibility.spec.ts`), que fue el que detectó lo de los
+  botones.
+- **UX-3 — fechas de mudanza anteriores a hoy.** Rechazadas en
+  `checkRanges` (`lib/validation/housing-preferences.ts`) con mensaje en su
+  campo, en el onboarding y en `/preferencias`, comparando con el día en UTC
+  como la edad mínima. Solo en la aplicación: un CHECK con `current_date` no es
+  inmutable y rompería las filas guardadas. Los inputs llevan `min` (el
+  calendario no ofrece días pasados, también sin JavaScript).
+- **Fecha de nacimiento (coherencia):** `max` en los dos formularios (onboarding
+  y `/perfil`), para que el calendario no ofrezca fechas de menores o futuras;
+  la regla sigue siendo del servidor y de `chk_min_age`.
+- **UX-4 (parte sin decisión) — buscador de barrios**
+  (`components/onboarding/neighborhood-picker.tsx`): filtra sin mayúsculas ni
+  tildes y cuenta los elegidos. Mejora progresiva (D7): sin JavaScript se ven
+  todas las casillas, como antes; el buscador no tiene `name` (no viaja en el
+  formulario estricto) y una casilla oculta y marcada se sigue enviando
+  (`hidden`, nunca `disabled`). **«Otros» no se implementa**: choca con el
+  catálogo cerrado de 73 barrios (FK, R1, triggers) y necesita decisión.
+- **Botón «Continuar con Google» retirado** de `/login`: Google OAuth está
+  diferido y el proveedor no está configurado; en staging el botón llevaba a un
+  error técnico de Supabase. `docs/ROADMAP.md` lo recoge; se vuelve a añadir al
+  activar y verificar el proveedor.
+- **Portada sin salida (caso B6 de la sesión 99).** Un perfil completo que
+  volvía a entrar iba a la portada pública, que no enlaza la app.
+  `resolveDestination` lleva ahora a `SIGNED_IN_HOME_PATH` (`/explorar`, que a
+  su vez lleva a `/test` si falta el cuestionario); afecta también a los guards
+  que reenviaban a un perfil completo (`/bienvenida/*`, `/cuenta-desactivada`,
+  `/admin` sin permiso, `/login` con sesión). `next` sigue igual. La portada
+  pierde el texto de relleno «Foundation — Fase 1 en construcción» y enlaza la
+  búsqueda pública `/barcelona/habitaciones`.
+- **Tests con fechas fijas ya pasadas** (`2026-10-01`…) en fixtures de
+  preferencias: ahora relativas a hoy, para que no caduquen.
+
+**Diagnosticado sin cambios de código.**
+- **O1 (`?code=` en la URL tras el login, sesión 98).** Solo `login-form` y el
+  refresco del chat crean el cliente de navegador, y el proxy no reenvía
+  parámetros: un `/bienvenida/perfil?code=…` no lo produce la app, sino Supabase
+  redirigiendo a la *Site URL* (entonces mal configurada, I2). Ese `code` nunca
+  se canjea. Encaja con que, tras corregir la Site URL, la cuenta B (nueva, sin
+  sesión previa) entrase por `/callback`. **Pendiente: una re-comprobación del
+  propietario** (un login nuevo debe acabar sin `?code=`). [I] por lectura de
+  código; [NV] la configuración real.
+- **«Disponible desde» de una habitación en el pasado:** se mantiene. Significa
+  «disponible ya»; rechazarlo rompería la edición de anuncios existentes.
+- **Páginas legales (privacidad, términos):** no existen ni se enlazan. Ya era
+  un pendiente de REVISIÓN LEGAL; no lo resuelve código.
+- Enlaces internos: todos apuntan a rutas existentes.
+
+**Verificación (local).** `test` 2088/2088 (89 archivos); `lint`, `typecheck` y
+`format:check` limpios; E1 83/83 con el Chromium preinstalado (resultado
+orientativo; el de referencia es la CI): la última ejecución completa dio
+82/83 y el fallo era el selector de un test nuevo (corregido y repetido:
+`accessibility.spec.ts` 7/7). Nuevo `tests/e2e/local/preferences-ux.spec.ts`
+(buscador, fechas, esquema de color, re-entrada) y
+`tests/unit/neighborhood-picker.test.tsx`. **Sin validar en staging**: el
+propietario puede comprobarlo tras desplegar (con autorización aparte).
+
+**Qué queda (fases 2–3, cada una con su decisión).** UX-2 (deep-research de
+universidades + migración de datos), «Otros» de UX-4, FEAT-1 (redes sociales,
+decisión de privacidad), UX-5 (`/test` más ameno) y UX-6 (rediseño), además de
+la re-comprobación de O1 y la limpieza §9.
+
+---
+
 ## 2026-12-11 — Sesión 99: Grupo B de §8 (onboarding + cuestionario V2 de A y B) ejecutado en staging por el propietario (PASS)
 
 Ejecución del **Grupo B** del runbook de staging (§8: onboarding + cuestionario

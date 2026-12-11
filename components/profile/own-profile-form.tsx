@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { submitOwnProfile, type ProfileFormState } from "@/app/actions/profile";
 import { Input } from "@/components/ui/input";
+import { latestBirthDateForAge } from "@/lib/validation/common";
+import { MINIMUM_AGE_YEARS } from "@/lib/validation/profile";
 import {
   FieldError,
   FormError,
@@ -68,6 +70,12 @@ export function OwnProfileForm({
           type="date"
           required
           autoComplete="bday"
+          // Coherencia (sesión 100): el calendario no ofrece fechas de menores
+          // de edad ni futuras. La regla real es del servidor y de la BD
+          // (`dateOfBirthSchema`, `chk_min_age`); el día puede diferir entre
+          // servidor y navegador cerca de medianoche UTC.
+          max={latestBirthDateForAge(MINIMUM_AGE_YEARS)}
+          suppressHydrationWarning
           defaultValue={text("date_of_birth")}
           aria-invalid={Boolean(errors.date_of_birth)}
           aria-describedby={

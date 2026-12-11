@@ -105,7 +105,7 @@ function RoomPhotos({
       {owner && tooLarge ? (
         <p
           role="alert"
-          className="rounded-[var(--radius)] border border-red-600 p-3 text-sm text-red-700"
+          className="rounded-[var(--radius)] border border-[var(--danger)] p-3 text-sm text-[var(--danger)]"
         >
           La foto no se ha subido: no puede superar los 4 MB. Elige una foto más pequeña.
         </p>
@@ -145,7 +145,7 @@ function RoomPhotos({
         </div>
 
         {images === null ? (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-[var(--danger)]">
             No hemos podido cargar las fotos. Recarga la página en un momento.
           </p>
         ) : images.length === 0 ? (
@@ -211,7 +211,7 @@ function RoomPhotos({
 
       {owner ? (
         <p className="text-sm">
-          <Link href={roomDeletePath(room.id)} className="text-red-700 underline">
+          <Link href={roomDeletePath(room.id)} className="text-[var(--danger)] underline">
             Borrar la habitación
           </Link>
         </p>

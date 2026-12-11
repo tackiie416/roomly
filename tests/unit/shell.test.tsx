@@ -77,8 +77,16 @@ describe("Página de inicio pública", () => {
   it("conserva su contenido y ofrece «Entrar» → /login", () => {
     const html = renderToStaticMarkup(<HomePage />);
     expect(html).toContain("Encuentra piso. Encuentra compañeros. Encaja de verdad.");
-    expect(html).toContain("Foundation — Fase 1 en construcción.");
     expect(html).toMatch(/<a[^>]*href="\/login"[^>]*>Entrar<\/a>/);
+  });
+
+  // Sesión 100: sin el texto de relleno de la Fase 1 y con la búsqueda pública.
+  it("no muestra texto de relleno y enlaza la búsqueda pública de habitaciones", () => {
+    const html = renderToStaticMarkup(<HomePage />);
+    expect(html).not.toContain("en construcción");
+    expect(html).toMatch(
+      /<a[^>]*href="\/barcelona\/habitaciones"[^>]*>Ver habitaciones en Barcelona<\/a>/
+    );
   });
 });
 

@@ -195,10 +195,10 @@ describe("requireOnboardingStep", () => {
     );
   });
 
-  it("completo: cualquier paso → /", async () => {
+  it("completo: cualquier paso → /explorar", async () => {
     for (const step of ["perfil", "preferencias"] as const) {
       as("complete");
-      await expect(requireOnboardingStep(step)).rejects.toEqual(redirectsTo("/"));
+      await expect(requireOnboardingStep(step)).rejects.toEqual(redirectsTo("/explorar"));
     }
   });
 
@@ -226,7 +226,7 @@ describe("requireDeletedAccount", () => {
   it.each([
     ["no_profile", "/bienvenida/perfil"],
     ["incomplete", "/bienvenida/preferencias"],
-    ["complete", "/"],
+    ["complete", "/explorar"],
   ] as const)(
     "%s → %s (no hay reactivación ni pantalla para cuentas activas)",
     async (fixture, expected) => {
@@ -259,7 +259,7 @@ describe("requireAdmin", () => {
 
   it("usuario normal → no entra, vuelve a donde le toca", async () => {
     as("complete", "user");
-    await expect(requireAdmin()).rejects.toEqual(redirectsTo("/"));
+    await expect(requireAdmin()).rejects.toEqual(redirectsTo("/explorar"));
     as("incomplete", "user");
     await expect(requireAdmin()).rejects.toEqual(redirectsTo("/bienvenida/preferencias"));
   });
@@ -286,7 +286,7 @@ describe("/admin: layout Y página aplican requireAdmin", () => {
     const { default: AdminPage } = await import("@/app/admin/page");
     for (const [fixture, role, expected] of [
       ["deleted", "admin", "/cuenta-desactivada"],
-      ["complete", "user", "/"],
+      ["complete", "user", "/explorar"],
     ] as const) {
       as(fixture, role);
       await expect(AdminPage()).rejects.toEqual(redirectsTo(expected));

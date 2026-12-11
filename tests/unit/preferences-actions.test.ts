@@ -17,6 +17,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { submitOwnPreferences } from "@/app/actions/housing-preferences";
+import { todayUtc } from "@/lib/validation/common";
 
 const BCN = "3f1c6a4e-8b2d-4c1a-9e7f-2a6b5c4d3e21";
 const MAD = "4a2d7b5f-9c3e-4d2b-8f8a-3b7c6d5e4f32";
@@ -178,8 +179,9 @@ const fullForm: Array<[string, string]> = [
   ["field_of_study", "  Ingeniería "],
   ["budget_min", "300"],
   ["budget_max", "900"],
-  ["move_in_date", "2026-10-01"],
-  ["move_out_date", "2027-06-30"],
+  // Relativas a hoy: una fecha fija acabaría siendo pasada y la rechazaría UX-3.
+  ["move_in_date", todayUtc(new Date(Date.now() + 30 * 86_400_000))],
+  ["move_out_date", todayUtc(new Date(Date.now() + 270 * 86_400_000))],
   ["preferred_neighborhood_ids", N_BCN],
   ["roommates_wanted_min", "1"],
   ["roommates_wanted_max", "3"],

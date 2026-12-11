@@ -45,7 +45,7 @@ describe("callback — canje correcto", () => {
   it.each([
     ["no_profile", `${ORIGIN}/bienvenida/perfil`],
     ["incomplete", `${ORIGIN}/bienvenida/preferencias`],
-    ["complete", `${ORIGIN}/`],
+    ["complete", `${ORIGIN}/explorar`],
     ["deleted", `${ORIGIN}/cuenta-desactivada`],
   ] as const)("%s → %s", async (fixture, expected) => {
     const fake = stubSupabase(fixture);
@@ -71,7 +71,7 @@ describe("callback — canje correcto", () => {
     expect(cookieCleared(result.setCookie)).toBe(true);
   });
 
-  it("vuelve a sanear la cookie: un next malicioso o excluido → /", async () => {
+  it("vuelve a sanear la cookie: un next malicioso o excluido → /explorar", async () => {
     for (const next of [
       "https://evil.com",
       "//evil.com",
@@ -80,14 +80,14 @@ describe("callback — canje correcto", () => {
     ]) {
       stubSupabase("complete");
       const result = await callback("?code=abc", encodeURIComponent(next));
-      expect(result.location).toBe(`${ORIGIN}/`);
+      expect(result.location).toBe(`${ORIGIN}/explorar`);
     }
   });
 
   it("ignora next en la query (solo se acepta por cookie)", async () => {
     stubSupabase("complete");
     const result = await callback("?code=abc&next=%2Fajustes");
-    expect(result.location).toBe(`${ORIGIN}/`);
+    expect(result.location).toBe(`${ORIGIN}/explorar`);
   });
 });
 

@@ -28,7 +28,7 @@ auth funcionando de extremo a extremo y CI básica.
 - [x] Commit de Foundation (`d1089aa`).
 
 **Diferido por decisión del usuario (no bloquea el cierre)**
-- Google OAuth: el botón existe en `/login`, pero el proveedor no está configurado en Supabase ni se ha verificado.
+- Google OAuth: el proveedor no está configurado en Supabase ni se ha verificado. Su botón de `/login` se retiró en la sesión 100 (llevaba a un error técnico de Supabase); se volverá a añadir al activar y verificar el proveedor.
 - Apple OAuth: no existe.
 - E2E con Playwright en CI → Fase 2, cuando existan flujos reales de usuario. `npx playwright install` no se ha ejecutado con red real; el smoke test solo ha pasado con el Chromium preinstalado del entorno cloud y una config temporal (ver `docs/TESTING.md`).
 

@@ -18,6 +18,13 @@ export const DEACTIVATED_PATH = "/cuenta-desactivada";
 export const TEST_PATH = "/test";
 /** Lista de candidatos (Fase 3.5, D13): exige el test completado. */
 export const EXPLORE_PATH = "/explorar";
+/**
+ * Destino de un perfil completo sin `next` válido (sesión 100). Antes era la
+ * home pública (`HOME_PATH`), que no enlaza la app: quien volvía a entrar se
+ * quedaba en una portada sin salida. `/explorar` ya lleva a `/test` si falta
+ * completar el cuestionario.
+ */
+export const SIGNED_IN_HOME_PATH = EXPLORE_PATH;
 /** Fase 5.1: matches e intereses enviados y recibidos. */
 export const MATCHES_PATH = "/matches";
 /** Fase 6: chat entre matches. */
@@ -90,7 +97,7 @@ export function resolveDestination(
     case "incomplete":
       return ONBOARDING_PREFERENCES_PATH;
     case "complete":
-      return sanitizeNext(next) ?? HOME_PATH;
+      return sanitizeNext(next) ?? SIGNED_IN_HOME_PATH;
   }
 }
 

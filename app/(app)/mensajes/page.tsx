@@ -91,7 +91,7 @@ export default async function MessagesPage({
                   </span>
                   {c.unread ? (
                     <span
-                      className="shrink-0 rounded-full bg-[var(--accent)] px-2 py-0.5 text-xs text-white"
+                      className="shrink-0 rounded-full bg-[var(--accent)] px-2 py-0.5 text-xs text-[var(--accent-foreground)]"
                       data-testid="unread"
                     >
                       Nuevo<span className="sr-only"> mensaje sin leer</span>

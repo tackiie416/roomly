@@ -656,6 +656,15 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   `db-tests-storage-delete-static.test.ts` lo vigila: no vuelvas a hacer un
   DELETE directo en `storage.*` en `tests/db`. Pasos 13–14 (seed de demostración) también hechos. Pendiente: §7–§9;
   despliegue y runtime sin validar. Evidencias: `PROGRESS.md`, sesión 96.
+- **Sesiones 97–99**: smoke §7 6/6 y Grupos A y B de §8 en verde en
+  staging, ejecutados por el propietario (`PROGRESS.md`).
+- **Sesión 100** (rama `claude/ux-fase1`, sin merge): lote UX, fase 1.
+  `color-scheme` y tokens `--danger`/`--accent-foreground` (contraste AA en
+  los dos temas; no uses `text-white` sobre `--accent` ni rojos sueltos), axe
+  también en modo oscuro, fechas de mudanza no anteriores a hoy, buscador de
+  barrios (mejora progresiva, sin `name`), botón de Google retirado y un
+  perfil completo vuelve a `/explorar` (`SIGNED_IN_HOME_PATH`), no a la
+  portada. Pendiente de decisión: UX-2, «Otros» de barrios, FEAT-1, UX-5, UX-6.
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni
   modifiques Netlify, Vercel ni Supabase sin autorización.

@@ -93,7 +93,11 @@ export default async function ReportPage({
           </p>
         ) : null}
         {fieldError ? (
-          <p role="alert" data-testid="report-error" className="text-sm text-red-700">
+          <p
+            role="alert"
+            data-testid="report-error"
+            className="text-sm text-[var(--danger)]"
+          >
             {fieldError}
           </p>
         ) : null}

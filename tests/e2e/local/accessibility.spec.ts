@@ -238,3 +238,33 @@ for (const viewport of VIEWPORTS) {
     }
   });
 }
+
+// Sesión 100: axe solo se pasaba en modo claro, y el rojo de los errores
+// (`red-600`) daba 3,9:1 sobre el fondo oscuro sin que nada lo detectara.
+// Esta pasada en modo oscuro cubre páginas públicas, el login con error y un
+// error de campo del onboarding.
+test("modo oscuro: páginas y mensajes de error sin infracciones de axe", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+
+  for (const path of ["/", "/login", "/barcelona/habitaciones"]) {
+    await page.goto(`${APP}${path}`);
+    await expectNoViolations(page, `${path} (oscuro)`);
+  }
+
+  await page.goto(`${APP}/login?error=link_expired`);
+  await expect(page.getByText("El enlace ha caducado o ya se ha usado")).toBeVisible();
+  await expectNoViolations(page, "/login con error (oscuro)");
+
+  // Error de campo del servidor: fecha de menor de edad (sin el `max` del
+  // navegador, para que llegue al servidor).
+  await loginWithMagicLink(page, uniqueEmail("a11y-oscuro"));
+  await page.locator("#full_name").fill("Persona Oscura");
+  await page.locator("#date_of_birth").evaluate((el) => el.removeAttribute("max"));
+  await page.locator("#date_of_birth").fill("2015-01-01");
+  await page.getByLabel("Busco habitación").check();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByText("Tienes que tener al menos 18 años")).toBeVisible();
+  await expectNoViolations(page, "/bienvenida/perfil con error (oscuro)");
+});

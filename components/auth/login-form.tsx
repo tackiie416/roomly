@@ -59,14 +59,11 @@ export function LoginForm({
     setStatus("sent");
   }
 
-  async function handleGoogle() {
-    rememberNext();
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/callback` },
-    });
-  }
+  // Google OAuth está diferido (decisión del propietario, CLAUDE.md): el
+  // proveedor no está configurado en Supabase y su botón llevaba a un error
+  // técnico. Se retiró en la sesión 100; al activarlo, volver a añadir
+  // `signInWithOAuth({ provider: "google", options: { redirectTo:
+  // `${origin}/callback` } })` tras `rememberNext()`, y verificarlo en real.
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-65px)] max-w-sm flex-col justify-center p-8">
@@ -97,21 +94,12 @@ export function LoginForm({
               {status === "sending" ? "Enviando…" : "Enviar enlace"}
             </Button>
             {status === "error" && errorMessage && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-[var(--danger)]">
                 {errorMessage}
               </p>
             )}
           </form>
         )}
-
-        <div className="flex items-center gap-3 text-xs text-[var(--muted)]">
-          <div className="h-px flex-1 bg-[var(--border)]" />o
-          <div className="h-px flex-1 bg-[var(--border)]" />
-        </div>
-
-        <Button variant="secondary" onClick={handleGoogle}>
-          Continuar con Google
-        </Button>
       </Card>
     </main>
   );
