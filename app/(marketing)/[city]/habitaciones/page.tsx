@@ -92,16 +92,18 @@ export default async function PublicRoomSearchPage(props: PageProps) {
   const { city, neighborhoods, outcome } = result.data;
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-6 p-8">
+    <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
       <div>
-        <h1 className="text-xl font-medium">Habitaciones en {city.name}</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Habitaciones en {city.name}
+        </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
           Anuncios publicados. De cada habitación mostramos el barrio y la ciudad, nunca
           la dirección exacta.
         </p>
       </div>
 
-      <section className="rounded-[var(--radius-lg)] border border-[var(--border)] p-6">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-5 shadow-[var(--shadow-card)] sm:p-6">
         <PublicRoomSearchForm
           citySlug={city.slug}
           neighborhoods={neighborhoods}

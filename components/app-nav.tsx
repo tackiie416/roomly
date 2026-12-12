@@ -29,9 +29,9 @@ export function AppNav() {
   return (
     <nav
       aria-label="Tu cuenta"
-      className="border-b border-[var(--border)] bg-[var(--background)]"
+      className="border-b border-[var(--border)] bg-[var(--card)] shadow-sm"
     >
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-3">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <AppNavLinks links={APP_NAV_LINKS} />
         <SignOutButton />
       </div>

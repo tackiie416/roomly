@@ -58,11 +58,16 @@ beforeEach(() => {
 });
 
 describe("Nav raíz (estático)", () => {
-  it("solo el logotipo: ni «Entrar» ni enlaces de cuenta", () => {
+  // Sesión 101 (UX-6): la cabecera enlaza también la búsqueda pública y
+  // «Entrar» (con sesión, /login lleva a su destino). Sigue sin enlaces de
+  // cuenta: no sabe si hay sesión.
+  it("logotipo, búsqueda pública y «Entrar»; ningún enlace de cuenta", () => {
     const html = renderToStaticMarkup(<Nav />);
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
-    expect(hrefs).toEqual(["/"]);
-    expect(html).not.toMatch(/Entrar|Cerrar sesión|\/perfil|\/preferencias|\/ajustes/);
+    expect(hrefs).toEqual(["/", "/barcelona/habitaciones", "/login"]);
+    expect(html).not.toMatch(
+      /Cerrar sesión|\/perfil|\/preferencias|\/ajustes|\/explorar/
+    );
   });
 
   it("no lee la sesión: síncrono y sin imports de Supabase ni de sesión", () => {
@@ -73,11 +78,41 @@ describe("Nav raíz (estático)", () => {
   });
 });
 
+// Sesión 101: `next/link` precarga las páginas enlazadas, y la búsqueda
+// pública y /login son dinámicas (consultan Supabase). Sin `prefetch={false}`,
+// cada vista de la cabecera o de la portada lanzaba esas consultas en segundo
+// plano (lo detectaron los E1 que cuentan peticiones).
+describe("Sin precarga de páginas dinámicas desde la cabecera y la portada", () => {
+  it.each(["components/nav.tsx", "app/page.tsx"])("%s", (file) => {
+    const source = sourceWithoutComments(file);
+    const links = [...source.matchAll(/<Link\b[^>]*?>/g)].map((match) => match[0]);
+    const dynamic = links.filter((tag) =>
+      /href=\{?["`]?(\/login|\/barcelona|\{SEARCH_PATH|\{`\$\{SEARCH_PATH)/.test(tag)
+    );
+    expect(dynamic.length).toBeGreaterThan(0);
+    for (const tag of dynamic) expect(tag, tag).toContain("prefetch={false}");
+  });
+});
+
 describe("Página de inicio pública", () => {
   it("conserva su contenido y ofrece «Entrar» → /login", () => {
     const html = renderToStaticMarkup(<HomePage />);
     expect(html).toContain("Encuentra piso. Encuentra compañeros. Encaja de verdad.");
-    expect(html).toMatch(/<a[^>]*href="\/login"[^>]*>Entrar<\/a>/);
+    // Sesión 101 (UX-6): la llamada a la acción para entrar es «Crear mi perfil».
+    expect(html).toMatch(/<a[^>]*href="\/login"[^>]*>Crear mi perfil<\/a>/);
+  });
+
+  // Sesión 101 (UX-6): buscador protagonista, sin JavaScript (formulario GET).
+  it("el buscador de la portada es un formulario GET a la búsqueda pública", () => {
+    const html = renderToStaticMarkup(<HomePage />);
+    expect(html).toMatch(/<form[^>]*action="\/barcelona\/habitaciones"/);
+    expect(html).toMatch(/<form[^>]*method="get"/);
+    expect(html).toContain('name="precio_max"');
+    expect(html).toContain('name="entrada"');
+    expect(html).toMatch(/href="\/barcelona\/habitaciones\?precio_max=500"/);
+    // Solo los filtros de la búsqueda pública: ningún otro campo con nombre.
+    const names = [...html.matchAll(/name="([^"]+)"/g)].map((m) => m[1]);
+    expect(new Set(names)).toEqual(new Set(["precio_max", "entrada"]));
   });
 
   // Sesión 100: sin el texto de relleno de la Fase 1 y con la búsqueda pública.

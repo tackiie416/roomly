@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonClasses } from "@/components/ui/button";
 import type { PublicNeighborhood } from "@/lib/services/room-search";
 import {
   ROOM_SEARCH_ORDERS,
@@ -249,10 +250,7 @@ export function PublicRoomSearchForm({
       </details>
 
       <div className="flex flex-wrap items-center gap-4">
-        <button
-          type="submit"
-          className="inline-flex items-center justify-center rounded-[var(--radius)] bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-foreground)] hover:opacity-90"
-        >
+        <button type="submit" className={buttonClasses("cta", "px-6")}>
           Buscar
         </button>
         <Link href={roomSearchPath(citySlug)} className="text-sm underline">

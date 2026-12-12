@@ -88,3 +88,35 @@ test("la clave service_role no llega al navegador", async ({ page }) => {
     expect(body, url).not.toMatch(/sb_secret_[A-Za-z0-9_-]{10,}/);
   }
 });
+
+// Sesión 101: «huella» de la versión desplegada. Si pasa, el despliegue
+// incluye el lote UX de las sesiones 100–101 (merge 0659e4a y el rediseño):
+// portada con buscador, tema claro aunque el sistema esté en oscuro, sin el
+// botón de Google y sin errores de consola. Solo lectura: el buscador es un
+// formulario GET.
+test("la versión desplegada incluye el lote UX (sesiones 100–101)", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: /Encuentra habitación y compañeros/ })
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
+  ).toBe("light");
+
+  await page.getByLabel("Precio máximo (€/mes)").fill("600");
+  await page.getByRole("button", { name: "Buscar habitaciones" }).click();
+  await expect(page).toHaveURL(/\/barcelona\/habitaciones\?precio_max=600/);
+
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Entrar en Roomly" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Google/ })).toHaveCount(0);
+
+  expect(errors, "errores de consola").toEqual([]);
+});

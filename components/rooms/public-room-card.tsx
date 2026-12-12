@@ -46,7 +46,7 @@ export function PublicRoomCard({
   return (
     <li>
       <article
-        className="flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)]"
+        className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-raised)]"
         data-testid="public-room-card"
       >
         {room.cover ? (
@@ -54,7 +54,7 @@ export function PublicRoomCard({
           <img
             src={room.cover.url}
             alt=""
-            className="aspect-[4/3] w-full object-cover"
+            className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             loading="lazy"
             referrerPolicy="no-referrer"
           />
@@ -64,14 +64,19 @@ export function PublicRoomCard({
           </div>
         )}
         <div className="flex flex-1 flex-col gap-2 p-4">
-          <h2 className="font-medium">
-            <Link href={publicRoomPath(citySlug, room.id)} className="hover:underline">
+          <h2 className="font-semibold">
+            <Link
+              href={publicRoomPath(citySlug, room.id)}
+              className="text-[var(--foreground)] hover:text-[var(--accent)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
               {room.title}
             </Link>
           </h2>
           <p className="text-sm text-[var(--muted)]">{location}</p>
           <p>
-            <span className="text-lg font-medium">{formatEuros(room.priceMonth)}</span>{" "}
+            <span className="text-xl font-bold text-[var(--accent)]">
+              {formatEuros(room.priceMonth)}
+            </span>{" "}
             <span className="text-sm text-[var(--muted)]">
               al mes · {room.expensesIncluded ? "gastos incluidos" : "gastos aparte"}
             </span>

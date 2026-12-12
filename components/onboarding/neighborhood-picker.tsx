@@ -74,6 +74,12 @@ export function NeighborhoodPicker({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            // Sesión 101: Enter en un campo de un formulario lo envía; aquí
+            // terminaba el onboarding a mitad de búsqueda. El buscador solo
+            // filtra, así que Enter no hace nada.
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.preventDefault();
+            }}
             placeholder="Buscar barrio…"
             autoComplete="off"
             className="w-full rounded-[var(--radius)] border border-[var(--border)] bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"

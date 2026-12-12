@@ -8,8 +8,8 @@ import {
 } from "./helpers";
 
 // Sesión 100 (lote UX, fase 1): buscador de barrios (UX-4, mejora progresiva),
-// fechas de mudanza no anteriores a hoy (UX-3) y `color-scheme` para que los
-// controles nativos sigan el tema de la página (UX-1).
+// fechas de mudanza no anteriores a hoy (UX-3) y tema claro también con el
+// sistema en oscuro (UX-1, revisado en la sesión 101).
 test.describe.configure({ mode: "serial" });
 
 const GRACIA = "55555555-5555-4555-8555-555555555555";
@@ -52,6 +52,14 @@ test("buscador de barrios: filtra sin tildes y una casilla oculta y marcada se g
   await expect(page.getByText("Ningún barrio coincide.", { exact: false })).toBeVisible();
   await expect(gracia).toBeHidden();
 
+  // Sesión 101: Enter en el buscador no envía el formulario (antes terminaba
+  // el onboarding y llevaba a /test).
+  await search.fill("gracia");
+  await search.press("Enter");
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(`${APP}/bienvenida/preferencias`);
+  expect((await userState(email)).preferences).toBeNull();
+
   await page.getByRole("button", { name: "Terminar" }).click();
   await expect(page).toHaveURL(`${APP}/test`);
   const state = await userState(email);
@@ -91,15 +99,20 @@ test("fechas de mudanza: el calendario empieza hoy y el servidor rechaza una fec
   expect((await userState(email)).preferences?.move_in_date).toBe(isoDay(20));
 });
 
-test("modo oscuro: los controles nativos usan el esquema de color de la página", async ({
+test("tema claro siempre: con el sistema en oscuro, la página y sus controles siguen claros", async ({
   page,
 }) => {
+  // Sesión 101 (UX-6): el propietario descartó el modo oscuro («no negro
+  // plasma»). `color-scheme: light` mantiene claros también los controles
+  // nativos (lista de un <select>, calendario).
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/login");
-  const scheme = await page.evaluate(
-    () => getComputedStyle(document.documentElement).colorScheme
-  );
-  expect(scheme).toContain("dark");
+  const { scheme, background } = await page.evaluate(() => ({
+    scheme: getComputedStyle(document.documentElement).colorScheme,
+    background: getComputedStyle(document.body).backgroundColor,
+  }));
+  expect(scheme).toBe("light");
+  expect(background).toBe("rgb(244, 247, 252)");
 });
 
 // Sesión 100: con el perfil completo, volver a entrar llevaba a la portada
