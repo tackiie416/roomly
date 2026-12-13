@@ -84,6 +84,15 @@ describe("callback — canje correcto", () => {
     }
   });
 
+  it("un next con code (O1) termina en una ruta limpia, sin el código antiguo", async () => {
+    stubSupabase("complete");
+    const result = await callback(
+      "?code=abc",
+      encodeURIComponent("/explorar?code=codigo-antiguo")
+    );
+    expect(result.location).toBe(`${ORIGIN}/explorar`);
+  });
+
   it("ignora next en la query (solo se acepta por cookie)", async () => {
     stubSupabase("complete");
     const result = await callback("?code=abc&next=%2Fajustes");
