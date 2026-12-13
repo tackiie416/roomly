@@ -61,6 +61,7 @@ La lista corta de lo que hace el propietario a mano, con casillas, está en
 | --- | --- |
 | Site URL | `https://<staging>` |
 | Redirect URLs | exactamente `https://<staging>/callback`, sin comodines ni `localhost` |
+| (nota, sesión 102) | si `/callback` no está en Redirect URLs, Supabase devuelve el enlace a la Site URL con `?code=`. Desde la sesión 102 la app lo reenvía a `/callback` y el login funciona igual, pero la configuración correcta sigue siendo la de arriba |
 | Proveedor Email | activo, con magic link (PKCE). Sin contraseñas ni OAuth (diferidos) |
 | Plantilla del magic link | la de Supabase por defecto (`{{ .ConfirmationURL }}`). No cambiarla por un enlace con `token_hash` |
 | SMTP | propio (Resend EU, o el sandbox de Mailtrap para las pruebas), con **click/link tracking desactivado**: un enlace reescrito no llega a `/callback` |

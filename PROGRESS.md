@@ -81,6 +81,51 @@ Lint, typecheck y formato en verde.
 - foto de perfil (migración, Storage y service_role: autorización aparte para
   aplicarla en real);
 - rediseño de las pantallas interiores.
+## 2026-12-13 — Sesión 102: O1, el login terminaba en `/explorar?code=…`
+
+Tarea del propietario: corregir O1 de forma robusta, con tests y un PR sin
+merge. Rama `claude/o1-auth-code-callback`, desde `master` (`ffed44a`, merge
+del PR #62).
+
+**Evidencia real (staging, login del propietario).** Primer intento:
+`/login?error=auth_callback_failed` (el enlace se abrió en otra ventana, sin
+la cookie PKCE; las instrucciones de la sesión lo inducían). Segundo intento,
+todo en la misma ventana: entra con sesión, pero la URL final es
+`/explorar?code=…`: **O1 falla**. Esta sesión no llega a staging (entorno
+Default, proxy 403); los smoke tests de staging siguen sin ejecutar (7/7
+pasan contra un build local de `ffed44a`).
+
+**Causa.**
+- Confirmada en el código: una ruta protegida abierta sin sesión con
+  `?code=` (p. ej. `/explorar?code=X`) llevaba a `/login?next=/explorar?code=X`;
+  `sanitizeNext` conservaba la query, el formulario la guardaba en la cookie
+  `next` y, tras el siguiente login, `/callback` redirigía a
+  `/explorar?code=X`.
+- Hipótesis, sin verificar (no hay acceso a Auth de staging): el `code` llega
+  fuera de `/callback` porque Supabase no acepta `redirect_to=/callback` y
+  usa la Site URL. El mock de E1 reproduce ese comportamiento.
+
+**Corrección.**
+- `lib/auth/stray-auth-code.ts` + `proxy.ts`: un GET/HEAD fuera de
+  `/callback` con `code` (o `error_code`) se reenvía a `/callback` con solo
+  ese parámetro (sin `next`, `error_description` ni nada más; `error_code`
+  raro → `unknown`; `code` vacío o > 512 → sin code). Antes de la protección
+  de rutas, para que el código no llegue a `next`. `/callback` no se reenvía
+  (sin bucles) y el destino es una ruta fija del origen (sin open redirect).
+- `sanitizeNext` quita `code`, `error`, `error_code` y `error_description`:
+  ni `resolveDestination` ni `loginPath` devuelven ya un código.
+
+**Tests (en local).** Unitarios 2108/2108 (nuevos en `auth-proxy`,
+`auth-destination` y `auth-callback`; los del proxy y de `sanitizeNext`
+fallan con el código de `master`), E1 87/87 (4 nuevos en
+`callback-pkce.spec.ts`: `/explorar?code=` y `/?code=` canjean y terminan en
+`/bienvenida/perfil`; sin sesión y code inválido → `/login?error=…` sin code ni
+next; con sesión, un code caducado no deja code), lint, typecheck, formato y
+build.
+
+**Pendiente.** Merge (autorización aparte), deploy de staging y repetir el
+login real: O1 no está validado en staging. Revisar en Supabase de staging
+Site URL y Redirect URLs (`docs/STAGING_RUNBOOK.md` §2).
 
 ---
 
