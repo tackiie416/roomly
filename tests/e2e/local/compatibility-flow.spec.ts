@@ -335,3 +335,28 @@ test("/explorar: las zonas del catálogo llevan su atribución, también sin Jav
   }
   await noJs.close();
 });
+
+// Sesión 104: el test en estilo app. Con JavaScript, el progreso y el aviso
+// final se actualizan sin guardar; nada se guarda hasta pulsar el botón.
+test("el test muestra el progreso en vivo y avisa al responder todo", async ({
+  page,
+}) => {
+  const email = uniqueEmail("test-progreso");
+  await loginWithMagicLink(page, email);
+  await completeOnboarding(page, "Progreso E1");
+
+  await expect(page.getByTestId("progress")).toHaveText(`0/${IDS.length}`);
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
+  await answerQuestions(page, IDS.slice(0, 2), 2);
+  await expect(page.getByTestId("progress")).toHaveText(`2/${IDS.length}`);
+  await expect(page.getByTestId("unanswered")).toHaveCount(IDS.length - 2);
+
+  await answerQuestions(page, IDS.slice(2), 2);
+  await expect(page.getByTestId("progress")).toHaveText(`${IDS.length}/${IDS.length}`);
+  await expect(page.getByText("¡Todo respondido!")).toBeVisible();
+  const state = await userState(email);
+  expect(state.compatibility).toBeNull();
+
+  await page.getByRole("button", { name: "Guardar respuestas" }).click();
+  await expect(page).toHaveURL(`${APP}/explorar?test=completado`);
+});
