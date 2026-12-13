@@ -99,6 +99,55 @@ describe("proxy — nunca consulta la base de datos", () => {
   });
 });
 
+describe("proxy — `code` de Auth fuera de /callback (O1)", () => {
+  it("sin sesión: un code colgando se reenvía al endpoint de canje", async () => {
+    const result = await hit("/explorar?code=abc123");
+    expect(result.status).toBe(307);
+    expect(result.location).toBe(`${ORIGIN}/callback?code=abc123`);
+  });
+
+  it("sin sesión: también desde una ruta pública como la raíz", async () => {
+    const result = await hit("/?code=abc123");
+    expect(result.status).toBe(307);
+    expect(result.location).toBe(`${ORIGIN}/callback?code=abc123`);
+  });
+
+  it("no reconduce `error`: /login?error= es parámetro propio de la app (sin bucle)", async () => {
+    // El /callback manda los canjes fallidos a /login?error=<código>. Si el
+    // proxy reenviara `error` a /callback, volvería a /login: un bucle.
+    const result = await hit("/login?error=enlace_invalido");
+    expect(result.status).toBe(200);
+    expect(result.location).toBeNull();
+  });
+
+  it("con sesión: limpia el code conservando el resto, sin recanjear", async () => {
+    ssrMock.user = { id: "u" };
+    const result = await hit("/explorar?code=abc123&pagina=2");
+    expect(result.status).toBe(307);
+    expect(result.location).toBe(`${ORIGIN}/explorar?pagina=2`);
+  });
+
+  it("con sesión: un code solo deja la ruta limpia", async () => {
+    ssrMock.user = { id: "u" };
+    const result = await hit("/explorar?code=abc123");
+    expect(result.status).toBe(307);
+    expect(result.location).toBe(`${ORIGIN}/explorar`);
+  });
+
+  it("/callback con code se deja pasar (lo canjea la ruta), con o sin sesión", async () => {
+    expect((await hit("/callback?code=x")).status).toBe(200);
+    ssrMock.user = { id: "u" };
+    expect((await hit("/callback?code=x")).status).toBe(200);
+  });
+
+  it("no consulta la base de datos al reconducir", async () => {
+    await hit("/explorar?code=abc123");
+    ssrMock.user = { id: "u" };
+    await hit("/explorar?code=abc123&pagina=2");
+    expect(ssrMock.dbCalls).toBe(0);
+  });
+});
+
 describe("proxy — foto sin JavaScript de más de 5 MB (sesión 91)", () => {
   const ROOM = "3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b";
   async function post(headers: Record<string, string>) {
