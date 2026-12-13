@@ -672,6 +672,13 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   `prefetch={false}` (si no, cada vista consulta Supabase; lo vigila
   `shell.test.tsx`). Sin `scroll-behavior: smooth`. Enter en el buscador de
   barrios ya no envía el formulario. QA: `docs/QA_UX_SESION_101.md`.
+- **Sesión 102** (integrada con el PR #63, `7dcac77`): O1. El
+  proxy reenvía a `/callback` cualquier GET con `?code=` (o `?error_code=`)
+  fuera de `/callback`, copiando solo ese parámetro
+  (`lib/auth/stray-auth-code.ts`), y `sanitizeNext` quita `code`, `error`,
+  `error_code` y `error_description` de `next`. No canjees códigos en otro
+  sitio que no sea `/callback`, no copies otros parámetros al reenviar ni
+  registres el código. Sin validar en staging real.
 - **Sesión 103** (rama `claude/rediseno-estilo-app`, sin merge): rediseño de
   estilo app juvenil, tema claro (crema, tinta, violeta, coral para buscar y
   lima de marcador; contraste en `app/globals.css`). Mascota propia «Roomy»
