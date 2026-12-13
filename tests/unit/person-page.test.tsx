@@ -41,6 +41,7 @@ const person = (overrides: Partial<PersonProfileDTO> = {}): PersonProfileDTO => 
   strengths: ["Horarios parecidos"],
   differences: ["Distinta tolerancia al ruido"],
   bio: "Me gusta cocinar.\\nY leer.",
+  instagramHandle: null,
   fieldOfStudy: "Arquitectura",
   seekingStatus: "has_room_looking_for_roommate",
   moveInMonth: "2026-09",
@@ -114,6 +115,26 @@ describe("/explorar/[id]", () => {
     expect(html).toContain("Volver a tus matches");
     expect(html).toContain("¡Tenéis un match!");
     expect(html).not.toContain('data-testid="neighborhoods-attribution"');
+  });
+
+  it("Instagram (sesión 105): enlace a instagram.com, en otra pestaña y sin seguimiento", async () => {
+    mocks.getPersonPage.mockResolvedValue({
+      ok: true,
+      data: { profile: person({ instagramHandle: "ana.perez_" }), matchedAt: null },
+    });
+    const html = await render();
+    expect(html).toMatch(
+      /<a href="https:\/\/www\.instagram\.com\/ana\.perez_\/" target="_blank" rel="noopener noreferrer nofollow ugc"/
+    );
+    expect(html).toContain("@ana.perez_");
+  });
+
+  it("sin Instagram no hay enlace", async () => {
+    mocks.getPersonPage.mockResolvedValue({
+      ok: true,
+      data: { profile: person(), matchedAt: null },
+    });
+    expect(await render()).not.toContain("instagram.com");
   });
 
   it("not_found → 404; otro error → error genérico", async () => {

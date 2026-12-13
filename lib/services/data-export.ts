@@ -34,7 +34,7 @@ import {
 export const DATA_EXPORT_FORMAT_VERSION = 2;
 
 const PROFILE_COLUMNS =
-  "id, full_name, date_of_birth, bio, seeking_status, email_notifications_enabled, onboarding_completed_at, created_at, updated_at, deleted_at";
+  "id, full_name, date_of_birth, bio, instagram_handle, seeking_status, email_notifications_enabled, onboarding_completed_at, created_at, updated_at, deleted_at";
 const PREFERENCES_COLUMNS =
   "city_id, university_id, field_of_study, budget_min, budget_max, move_in_date, move_out_date, preferred_neighborhood_ids, roommates_wanted_min, roommates_wanted_max, updated_at";
 const COMPATIBILITY_COLUMNS = "questionnaire_version, answers, completed_at, updated_at";

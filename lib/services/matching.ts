@@ -559,6 +559,8 @@ export type SeekingStatus =
  */
 export type PersonProfileDTO = CandidateDTO & {
   bio: string | null;
+  /** Sesión 105: usuario de Instagram, si lo puso (minúsculas, sin @). */
+  instagramHandle: string | null;
   fieldOfStudy: string | null;
   seekingStatus: SeekingStatus;
   /** `AAAA-MM`, solo el mes. */
@@ -593,7 +595,7 @@ export async function getPersonProfile(
     .adminClient()
     .from("profiles")
     .select(
-      "bio, seeking_status, housing_preferences!inner(field_of_study, move_in_date)"
+      "bio, instagram_handle, seeking_status, housing_preferences!inner(field_of_study, move_in_date)"
     )
     .eq("id", id)
     .maybeSingle();
@@ -601,6 +603,7 @@ export async function getPersonProfile(
   if (!data) return fail("not_found");
   const row = data as unknown as {
     bio: string | null;
+    instagram_handle: string | null;
     seeking_status: string;
     housing_preferences:
       | { field_of_study: string | null; move_in_date: string | null }
@@ -617,6 +620,12 @@ export async function getPersonProfile(
   return ok({
     ...dto,
     bio: text(row.bio),
+    // Solo un usuario con el formato del CHECK: el enlace se construye en la
+    // página, siempre hacia instagram.com.
+    instagramHandle:
+      row.instagram_handle && /^[a-z0-9._]{1,30}$/.test(row.instagram_handle)
+        ? row.instagram_handle
+        : null,
     fieldOfStudy: text(housing?.field_of_study),
     seekingStatus: row.seeking_status as SeekingStatus,
     moveInMonth: housing?.move_in_date ? housing.move_in_date.slice(0, 7) : null,

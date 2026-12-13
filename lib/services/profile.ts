@@ -36,7 +36,7 @@ type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
 /** Proyección explícita del perfil propio. Sin `role`. */
 const OWN_PROFILE_COLUMNS =
-  "id, full_name, date_of_birth, bio, seeking_status, email_notifications_enabled, onboarding_completed_at, deleted_at" as const;
+  "id, full_name, date_of_birth, bio, instagram_handle, seeking_status, email_notifications_enabled, onboarding_completed_at, deleted_at" as const;
 
 export type OwnProfile = Pick<
   ProfileRow,
@@ -44,6 +44,7 @@ export type OwnProfile = Pick<
   | "full_name"
   | "date_of_birth"
   | "bio"
+  | "instagram_handle"
   | "seeking_status"
   | "email_notifications_enabled"
   | "onboarding_completed_at"
@@ -82,6 +83,12 @@ const PROFILE_DB_RULES: DbFieldRule[] = [
     match: "chk_profiles_bio_length",
     field: "bio",
     message: "La descripción admite como máximo 500 caracteres",
+  },
+  {
+    code: "23514",
+    match: "chk_profiles_instagram_handle",
+    field: "instagram_handle",
+    message: "El usuario de Instagram no es válido",
   },
 ];
 

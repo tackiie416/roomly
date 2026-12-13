@@ -17,6 +17,7 @@ const savedProfile = {
   date_of_birth: "2000-05-10",
   seeking_status: "has_room_looking_for_roommate",
   bio: null,
+  instagram_handle: null,
   email_notifications_enabled: false,
 } as const;
 const saved = ownProfileFormValues(savedProfile);
@@ -28,6 +29,7 @@ describe("ownProfileFormValues", () => {
       date_of_birth: "2000-05-10",
       seeking_status: "has_room_looking_for_roommate",
       bio: "",
+      instagram_handle: "",
       email_notifications_enabled: "",
     });
     expect(
@@ -75,6 +77,7 @@ describe("OwnProfileForm", () => {
         "date_of_birth",
         "seeking_status",
         "bio",
+        "instagram_handle",
         "email_notifications_enabled",
       ])
     );

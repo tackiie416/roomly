@@ -119,6 +119,7 @@ barrera. No relaja ninguna política.
 |---|---|---|
 | `profiles` | `chk_profiles_full_name` | `btrim(full_name)` entre 1 y 100 caracteres |
 | `profiles` | `chk_profiles_bio_length` | `bio` nula o ≤ 500 caracteres |
+| `profiles` | `chk_profiles_instagram_handle` | `instagram_handle` nulo, o `^[a-z0-9._]{1,30}$` (solo el usuario, en minúsculas; la app construye el enlace a instagram.com). Sesión 105, `20261213120000` |
 | `profiles` | `chk_profiles_avatar_url` | `avatar_url` nula, o `https://…` de ≤ 2048 caracteres (impide `javascript:`/`data:` en una columna que escribe el propio usuario) |
 | `housing_preferences` | `chk_housing_preferences_field_of_study` | nulo, o `btrim` entre 1 y 120 caracteres |
 | `housing_preferences` | `chk_housing_preferences_budget_max_nonneg` | `budget_max` ≥ 0. Junto con los ya existentes `chk_budget_positive` (`budget_min` ≥ 0) y `chk_budget_range` (`budget_min` ≤ `budget_max`) |

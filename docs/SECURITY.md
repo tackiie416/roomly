@@ -1951,6 +1951,24 @@ los de `DEPLOY_FORBIDDEN_SUPABASE_REFS`), claves anon y service_role del mismo
 proyecto y con su rol, ninguna `NEXT_PUBLIC_*` con un secreto, y
 `NEXT_PUBLIC_SITE_URL` https. Detalle: `docs/STAGING.md`.
 
+## Instagram en el perfil (sesión 105)
+
+- Decisión del propietario (2026-12-13): un usuario de Instagram opcional,
+  visible en «Ver perfil» para quien vería a esa persona en `/explorar` o ya
+  tiene match. No se abre la lectura de perfiles ajenos: lo lee
+  `getPersonProfile` (service_role, columnas explícitas) y sale en
+  `PersonProfileDTO` como `instagramHandle`.
+- Se guarda solo el usuario (`chk_profiles_instagram_handle`,
+  `^[a-z0-9._]{1,30}$`). El servidor lo vuelve a validar al leerlo, y la
+  página construye siempre `https://www.instagram.com/<usuario>/`: un valor
+  guardado no puede convertirse en un enlace a otro dominio ni en
+  `javascript:`. Lleva `target="_blank"` y `rel="noopener noreferrer nofollow
+  ugc"`.
+- GRANT por columna de INSERT y UPDATE para `authenticated`, como `bio`.
+  `role` y `deleted_at` siguen fuera: lo comprueban LK6 y `tests/db/35`.
+- Borrado de cuenta: `delete_account_data` (redefinida en `20261213120000`)
+  también lo vacía. Lo comprueba AD5. Entra en «Descargar mis datos».
+
 ## Privacidad de ubicación
 
 `room_addresses.address_exact` en tabla separada, RLS restringida al

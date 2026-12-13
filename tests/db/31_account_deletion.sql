@@ -22,10 +22,10 @@ insert into auth.users (id, email) values
   ('31000000-0000-0000-0000-00000000000a', 'ad-a@test'),
   ('31000000-0000-0000-0000-00000000000b', 'ad-b@test'),
   ('31000000-0000-0000-0000-00000000000c', 'ad-c@test');
-insert into public.profiles (id, full_name, date_of_birth, seeking_status, bio) values
-  ('31000000-0000-0000-0000-00000000000a', 'Borrar A', '2001-01-01', 'has_room_looking_for_roommate', 'Bio de A'),
-  ('31000000-0000-0000-0000-00000000000b', 'Borrar B', '2001-01-01', 'looking_for_room', null),
-  ('31000000-0000-0000-0000-00000000000c', 'Borrar C', '2001-01-01', 'looking_for_room', null);
+insert into public.profiles (id, full_name, date_of_birth, seeking_status, bio, instagram_handle) values
+  ('31000000-0000-0000-0000-00000000000a', 'Borrar A', '2001-01-01', 'has_room_looking_for_roommate', 'Bio de A', 'borrar.a'),
+  ('31000000-0000-0000-0000-00000000000b', 'Borrar B', '2001-01-01', 'looking_for_room', null, null),
+  ('31000000-0000-0000-0000-00000000000c', 'Borrar C', '2001-01-01', 'looking_for_room', null, null);
 insert into public.housing_preferences (profile_id, city_id)
   select p.id, c.id
   from public.cities c
@@ -230,10 +230,11 @@ select roomly_test.ok(
                   where profile_id = '31000000-0000-0000-0000-00000000000a'),
   'AD5: sin habitaciones, fotos, dirección ni preferencias');
 select roomly_test.ok(
-  (select (full_name, bio, date_of_birth, email_notifications_enabled)
-          is not distinct from ('Cuenta eliminada'::text, null::text, date '1900-01-01', false)
+  (select (full_name, bio, instagram_handle, date_of_birth, email_notifications_enabled)
+          is not distinct from ('Cuenta eliminada'::text, null::text, null::text,
+                                date '1900-01-01', false)
    from public.profiles where id = '31000000-0000-0000-0000-00000000000a'),
-  'AD5: el perfil, mientras exista, queda anonimizado');
+  'AD5: el perfil, mientras exista, queda anonimizado (también sin Instagram, sesión 105)');
 select roomly_test.ok(
   (select count(*) from public.reports where id::text like '31300000-%') = 3,
   'AD5: los tres reportes (hecho, recibido y sobre su habitación) se conservan');

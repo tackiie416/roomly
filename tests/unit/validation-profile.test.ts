@@ -303,3 +303,40 @@ describe("notificationSettingsSchema (/ajustes, Fase 2.6)", () => {
     ).toBe(false);
   });
 });
+
+describe("profileUpdateSchema — Instagram (sesión 105)", () => {
+  const parse = (instagram_handle: string | null) =>
+    profileUpdateSchema.safeParse({ instagram_handle });
+
+  it.each([
+    ["ana.perez_", "ana.perez_"],
+    ["@Ana.Perez", "ana.perez"],
+    ["  @ana  ", "ana"],
+    ["https://www.instagram.com/ana.perez/", "ana.perez"],
+    ["instagram.com/Ana_P?igsh=abc", "ana_p"],
+  ])("%s → %s", (input, expected) => {
+    const result = parse(input);
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.instagram_handle).toBe(expected);
+  });
+
+  it("vacío o null → null (quitarlo)", () => {
+    for (const input of ["", "   ", "@", null]) {
+      const result = parse(input);
+      expect(result.success).toBe(true);
+      if (result.success) expect(result.data.instagram_handle).toBeNull();
+    }
+  });
+
+  it.each([
+    "ana perez",
+    "ana-perez",
+    "a".repeat(31),
+    "https://evil.com/ana",
+    "javascript:alert(1)",
+    "<script>",
+    "ana/../x",
+  ])("rechaza %s", (input) => {
+    expect(parse(input).success).toBe(false);
+  });
+});

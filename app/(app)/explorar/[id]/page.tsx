@@ -122,6 +122,22 @@ export default async function PersonPage({
           </section>
         ) : null}
 
+        {person.instagramHandle ? (
+          <p>
+            {/* Sesión 105: el enlace siempre va a instagram.com con el usuario
+                validado (minúsculas, letras, números, puntos y guiones bajos). */}
+            <a
+              href={`https://www.instagram.com/${person.instagramHandle}/`}
+              target="_blank"
+              rel="noopener noreferrer nofollow ugc"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--border)] px-4 py-2 text-sm font-bold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <span aria-hidden="true">📸</span>@{person.instagramHandle}
+              <span className="sr-only"> en Instagram (se abre en otra pestaña)</span>
+            </a>
+          </p>
+        ) : null}
+
         <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-[var(--muted)]">Qué busca</dt>

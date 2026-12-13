@@ -133,6 +133,42 @@ export function OwnProfileForm({
       </div>
 
       <div>
+        <label htmlFor="instagram_handle" className={labelClass}>
+          Instagram <span className="font-normal text-[var(--muted)]">(opcional)</span>
+        </label>
+        <div className="mt-1 flex items-center rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] focus-within:ring-2 focus-within:ring-[var(--accent)]">
+          <span
+            aria-hidden="true"
+            className="pl-3 text-sm font-semibold text-[var(--muted)]"
+          >
+            @
+          </span>
+          <input
+            id="instagram_handle"
+            name="instagram_handle"
+            type="text"
+            inputMode="text"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={120}
+            placeholder="tu.usuario"
+            defaultValue={text("instagram_handle")}
+            aria-invalid={Boolean(errors.instagram_handle)}
+            aria-describedby={
+              errors.instagram_handle ? "instagram_handle-error" : "instagram_handle-hint"
+            }
+            className="w-full bg-transparent px-1.5 py-2 text-sm outline-none"
+          />
+        </div>
+        <p id="instagram_handle-hint" className={hintClass}>
+          Tu usuario o el enlace a tu perfil. Lo verán en «Ver perfil» las personas
+          compatibles contigo y tus matches. Déjalo vacío para quitarlo.
+        </p>
+        <FieldError id="instagram_handle-error" messages={errors.instagram_handle} />
+      </div>
+
+      <div>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"

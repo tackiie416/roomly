@@ -451,6 +451,7 @@ describe("getPersonPage («Ver perfil», Fase 5.2)", () => {
         "fieldOfStudy",
         "fullName",
         "id",
+        "instagramHandle",
         "moveInMonth",
         "neighborhoods",
         "neighborhoodsTotal",
