@@ -127,3 +127,92 @@ describe("proxy — foto sin JavaScript de más de 5 MB (sesión 91)", () => {
     expect((await post({ "content-length": String(4 * 1024 * 1024) })).status).toBe(200);
   });
 });
+
+describe("proxy — código de Auth fuera de /callback (O1, sesión 102)", () => {
+  const CODE = "00000000-0000-4000-8000-000000000001";
+
+  it.each([
+    [`/explorar?code=${CODE}`],
+    [`/?code=${CODE}`],
+    [`/login?code=${CODE}`],
+    [`/perfil?code=${CODE}`],
+    [`/explorar?pagina=2&code=${CODE}`],
+  ])("%s → /callback?code=… (sin sesión y con sesión)", async (path) => {
+    for (const user of [null, { id: "u" }]) {
+      ssrMock.user = user;
+      const result = await hit(path);
+      expect(result.status).toBe(307);
+      expect(result.location).toBe(`${ORIGIN}/callback?code=${CODE}`);
+    }
+  });
+
+  it("el código nunca acaba guardado en next ni en /login", async () => {
+    const result = await hit(`/perfil?code=${CODE}`);
+    expect(result.location).not.toContain("/login");
+    expect(result.location).not.toContain("next");
+  });
+
+  it("solo copia code: ni next ni otros parámetros (sin open redirect)", async () => {
+    for (const path of [
+      `/explorar?code=${CODE}&next=https%3A%2F%2Fevil.com`,
+      `/explorar?code=${CODE}&redirect_to=https%3A%2F%2Fevil.com`,
+      `//evil.com/?code=${CODE}`,
+    ]) {
+      const result = await hit(path);
+      expect(result.status).toBe(307);
+      expect(result.location).toBe(`${ORIGIN}/callback?code=${CODE}`);
+    }
+  });
+
+  it("error_code de Supabase → /callback?error_code=…, sin error_description", async () => {
+    const result = await hit(
+      "/?error=access_denied&error_code=otp_expired&error_description=%3Cscript%3E"
+    );
+    expect(result.status).toBe(307);
+    expect(result.location).toBe(`${ORIGIN}/callback?error_code=otp_expired`);
+  });
+
+  it("un error_code raro se reduce a un valor fijo", async () => {
+    const result = await hit("/?error_code=%3Cscript%3E");
+    expect(result.location).toBe(`${ORIGIN}/callback?error_code=unknown`);
+  });
+
+  it("un code vacío o desmesurado no se copia (/callback responde con su error)", async () => {
+    expect((await hit("/explorar?code=")).location).toBe(`${ORIGIN}/callback`);
+    expect((await hit(`/explorar?code=${"a".repeat(600)}`)).location).toBe(
+      `${ORIGIN}/callback`
+    );
+  });
+
+  it("sin bucles: /callback?code= sigue su camino normal", async () => {
+    for (const user of [null, { id: "u" }]) {
+      ssrMock.user = user;
+      const result = await hit(`/callback?code=${CODE}`);
+      expect(result.status).toBe(200);
+      expect(result.location).toBeNull();
+    }
+  });
+
+  it("?error= propio de /login no se reenvía", async () => {
+    const result = await hit("/login?error=auth_callback_failed&next=%2Fperfil");
+    expect(result.status).toBe(200);
+    expect(result.location).toBeNull();
+  });
+
+  it("solo GET y HEAD: un POST con ?code= no se toca", async () => {
+    const { proxy } = await import("@/proxy");
+    const response = await proxy(
+      new NextRequest(`${ORIGIN}/?code=${CODE}`, { method: "POST" })
+    );
+    expect(response.status).toBe(200);
+    const head = await proxy(
+      new NextRequest(`${ORIGIN}/?code=${CODE}`, { method: "HEAD" })
+    );
+    expect(head.headers.get("location")).toBe(`${ORIGIN}/callback?code=${CODE}`);
+  });
+
+  it("no consulta la base de datos", async () => {
+    await hit(`/explorar?code=${CODE}`);
+    expect(ssrMock.dbCalls).toBe(0);
+  });
+});

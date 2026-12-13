@@ -1,5 +1,6 @@
 import type { ProfileState } from "@/lib/services/profile";
 import { getSafeRedirectPath } from "@/lib/auth/safe-redirect";
+import { AUTH_URL_PARAMS } from "@/lib/auth/stray-auth-code";
 
 /**
  * Fuente única de verdad del enrutamiento tras autenticar (Fase 2.2).
@@ -76,7 +77,19 @@ function isExcluded(path: string): boolean {
 export function sanitizeNext(next: string | null | undefined): string | null {
   const safe = getSafeRedirectPath(next, "");
   if (safe === "" || isExcluded(safe)) return null;
-  return safe;
+  return withoutAuthParams(safe);
+}
+
+/**
+ * Quita de `next` los parámetros de Auth (`code`, `error`…) (O1, sesión 102):
+ * un destino tras el login nunca debe llevar un código de un solo uso ni un
+ * error de Supabase. Sin ellos, la ruta queda tal cual.
+ */
+function withoutAuthParams(path: string): string {
+  const url = new URL(path, "http://roomly.internal");
+  if (!AUTH_URL_PARAMS.some((param) => url.searchParams.has(param))) return path;
+  for (const param of AUTH_URL_PARAMS) url.searchParams.delete(param);
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 /**

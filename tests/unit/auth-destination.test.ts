@@ -152,6 +152,26 @@ describe("sanitizeNext", () => {
   });
 });
 
+describe("sanitizeNext — sin parámetros de Auth (O1, sesión 102)", () => {
+  it("quita code, error, error_code y error_description y conserva el resto", () => {
+    expect(sanitizeNext("/explorar?code=abc")).toBe("/explorar");
+    expect(sanitizeNext("/explorar?pagina=2&code=abc")).toBe("/explorar?pagina=2");
+    expect(
+      sanitizeNext(
+        "/perfil?error=access_denied&error_code=otp_expired&error_description=x"
+      )
+    ).toBe("/perfil");
+    expect(sanitizeNext("/ajustes?tab=cuenta")).toBe("/ajustes?tab=cuenta");
+  });
+
+  it("resolveDestination y loginPath nunca devuelven un code", () => {
+    expect(resolveDestination({ status: "complete" }, "/explorar?code=abc")).toBe(
+      "/explorar"
+    );
+    expect(loginPath({ next: "/explorar?code=abc" })).toBe("/login?next=%2Fexplorar");
+  });
+});
+
 describe("loginPath", () => {
   it("sin opciones → /login", () => {
     expect(loginPath()).toBe("/login");

@@ -78,3 +78,70 @@ test("next: tras el login, un perfil completo vuelve a la ruta pedida", async ({
   await page.goto(link);
   await expect(page).toHaveURL(`${APP}/preferencias`);
 });
+
+// O1 (sesión 102): un code que llega a otra ruta que no es /callback (Supabase
+// vuelve a la Site URL si no acepta redirect_to) se reenvía a /callback y el
+// login termina en una URL limpia.
+
+/** Sigue el enlace del email solo hasta el redirect de Auth y devuelve el code. */
+async function codeFromLink(page: import("@playwright/test").Page, link: string) {
+  const response = await page.request.get(link, { maxRedirects: 0 });
+  expect(response.status()).toBe(303);
+  const location = new URL(response.headers()["location"]);
+  expect(location.pathname).toBe("/callback");
+  const code = location.searchParams.get("code");
+  expect(code).toBeTruthy();
+  return code as string;
+}
+
+const hasAuthParams = (url: string) => {
+  const params = new URL(url).searchParams;
+  return ["code", "error_code", "error_description"].some((name) => params.has(name));
+};
+
+test("O1: /explorar?code= se canjea en /callback y termina sin code", async ({
+  page,
+  context,
+}) => {
+  const email = uniqueEmail("o1-explorar");
+  const link = await requestMagicLink(page, email);
+  const code = await codeFromLink(page, link);
+
+  await page.goto(`/explorar?code=${encodeURIComponent(code)}`);
+  await expect(page).toHaveURL(`${APP}/bienvenida/perfil`);
+  expect(hasAuthParams(page.url())).toBe(false);
+  expect((await context.cookies()).some((c) => /^sb-.*-auth-token$/.test(c.name))).toBe(
+    true
+  );
+});
+
+test("O1: /?code= (Site URL) también termina en una URL limpia", async ({ page }) => {
+  const email = uniqueEmail("o1-home");
+  const link = await requestMagicLink(page, email);
+  const code = await codeFromLink(page, link);
+
+  await page.goto(`/?code=${encodeURIComponent(code)}`);
+  await expect(page).toHaveURL(`${APP}/bienvenida/perfil`);
+});
+
+test("O1: sin sesión, un code inválido fuera de /callback → /login con error, sin code ni next", async ({
+  page,
+}) => {
+  await page.goto("/explorar?code=inventado");
+  await page.waitForURL((url) => url.pathname === "/login");
+  expect(new URL(page.url()).searchParams.get("error")).toBe("auth_callback_failed");
+  expect(hasAuthParams(page.url())).toBe(false);
+  expect(page.url()).not.toContain("inventado");
+});
+
+test("O1: con sesión, un code caducado en la URL no la rompe ni deja code", async ({
+  page,
+}) => {
+  const email = uniqueEmail("o1-sesion");
+  await loginWithMagicLink(page, email);
+  await expect(page).toHaveURL(`${APP}/bienvenida/perfil`);
+
+  await page.goto("/explorar?code=inventado");
+  await expect(page).toHaveURL(`${APP}/bienvenida/perfil`);
+  expect(hasAuthParams(page.url())).toBe(false);
+});
