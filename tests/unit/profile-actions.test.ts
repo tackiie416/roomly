@@ -155,6 +155,7 @@ describe("submitOwnProfile — estados", () => {
           date_of_birth: "1999-01-02",
           seeking_status: "flexible",
           bio: "Me gusta cocinar",
+          instagram_handle: "",
           email_notifications_enabled: "on",
         },
       });

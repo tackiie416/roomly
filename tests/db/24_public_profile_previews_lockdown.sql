@@ -222,9 +222,10 @@ select roomly_test.ok(
    from pg_attribute a
    where a.attrelid = 'public.profiles'::regclass and a.attnum > 0 and not a.attisdropped
      and has_column_privilege('authenticated', a.attrelid, a.attnum, 'UPDATE'))
+  -- Sesión 105: + instagram_handle (20261213120000), decisión del propietario.
   = array['avatar_url', 'bio', 'date_of_birth', 'email_notifications_enabled',
-          'full_name', 'onboarding_completed_at', 'seeking_status'],
-  'LK6: authenticated sigue pudiendo UPDATE exactamente las 7 columnas de siempre (sin role ni deleted_at)');
+          'full_name', 'instagram_handle', 'onboarding_completed_at', 'seeking_status'],
+  'LK6: authenticated puede UPDATE exactamente estas 8 columnas (sin role ni deleted_at)');
 select roomly_test.ok(
   not has_column_privilege('authenticated', 'public.profiles', 'role', 'INSERT')
   and not has_column_privilege('authenticated', 'public.profiles', 'role', 'UPDATE')

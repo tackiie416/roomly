@@ -688,6 +688,12 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   movimiento» las animaciones infinitas se paran. Inspirado en convenciones de
   apps para estudiantes: no copies marca, ilustraciones ni textos de nadie. El
   móvil de la portada es un ejemplo y lo dice.
+- **Sesión 105** (rama `claude/perfil-red-social`, apilada sobre las sesiones
+  103 y 104, sin merge ni aplicar en real): `profiles.instagram_handle`
+  (`20261213120000`), visible en «Ver perfil» por decisión del propietario.
+  Solo el usuario (CHECK); el enlace lo construye la página hacia
+  instagram.com. No guardes URLs ni otros dominios. Si añades otro campo
+  identificativo a `profiles`, vacíalo también en `delete_account_data`.
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni
   modifiques Netlify, Vercel ni Supabase sin autorización.

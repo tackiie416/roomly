@@ -36,6 +36,7 @@ function profile(overrides: Partial<OwnProfile> = {}): OwnProfile {
     full_name: "Ana García",
     date_of_birth: "2000-05-10",
     bio: "Hola",
+    instagram_handle: null,
     seeking_status: "looking_for_room",
     email_notifications_enabled: true,
     onboarding_completed_at: null,

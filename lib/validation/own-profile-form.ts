@@ -13,6 +13,7 @@ export const OWN_PROFILE_FIELDS = {
   date_of_birth: "text",
   seeking_status: "text",
   bio: "text",
+  instagram_handle: "text",
   email_notifications_enabled: "checkbox",
 } as const satisfies FormFields;
 
@@ -26,6 +27,7 @@ export function ownProfileFormValues(
     | "date_of_birth"
     | "seeking_status"
     | "bio"
+    | "instagram_handle"
     | "email_notifications_enabled"
   >
 ): OwnProfileFormValues {
@@ -34,6 +36,7 @@ export function ownProfileFormValues(
     date_of_birth: profile.date_of_birth,
     seeking_status: profile.seeking_status,
     bio: profile.bio ?? "",
+    instagram_handle: profile.instagram_handle ?? "",
     email_notifications_enabled: profile.email_notifications_enabled ? "on" : "",
   };
 }

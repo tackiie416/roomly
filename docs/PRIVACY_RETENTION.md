@@ -16,7 +16,7 @@ las llama y no hay ningún trabajo programado que las use.
 | Tabla u objeto | Qué contiene | Cómo se borra hoy |
 |---|---|---|
 | `auth.users` | email y metadatos de Auth | «Eliminar mi cuenta» (sesión 87, `auth.admin.deleteUser`) o desde Supabase |
-| `profiles` | nombre, fecha de nacimiento, bio, rol, `deleted_at` | Soft-delete (`deleted_at`); el borrado real cae en cascada desde `auth.users` |
+| `profiles` | nombre, fecha de nacimiento, bio, Instagram (opcional, visible en «Ver perfil», sesión 105), rol, `deleted_at` | Soft-delete (`deleted_at`); el borrado real cae en cascada desde `auth.users` |
 | `housing_preferences` | ciudad, universidad, presupuesto, fechas | Cascada desde `profiles` |
 | `compatibility_responses` | respuestas del test (incluidas tabaco y vapeo) | Cascada desde `profiles` |
 | `rooms`, `room_addresses` | anuncios y dirección exacta | `delete_own_room` (la habitación) o cascada |

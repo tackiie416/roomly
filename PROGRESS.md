@@ -6,6 +6,39 @@ próximos pasos.**
 
 ---
 
+## 2026-12-13 — Sesión 105: Instagram en el perfil
+
+Rama `claude/perfil-red-social`, apilada sobre `claude/cuestionario-juvenil`
+(PR #66) y `claude/rediseno-estilo-app` (PR #65). Decisión del propietario:
+visible en «Ver perfil» (no solo tras el match).
+
+**Hecho.**
+- Migración `20261213120000`:
+  - `profiles.instagram_handle` con `chk_profiles_instagram_handle`;
+  - GRANT de INSERT y UPDATE por columna para `authenticated`;
+  - `delete_account_data` redefinida para vaciarlo al eliminar la cuenta.
+- Validación (`instagramHandleSchema`): acepta «usuario», «@usuario» o el
+  enlace al perfil, y guarda el usuario en minúsculas. Vacío lo quita.
+- Campo en `/perfil`. `getPersonProfile` lo lee con columnas explícitas y lo
+  vuelve a validar; «Ver perfil» enlaza siempre a instagram.com.
+- Entra en «Descargar mis datos».
+- El mock de E1 conoce el GRANT y el CHECK. Docs: DATABASE, SECURITY,
+  PRIVACY_RETENTION y CLAUDE.md.
+
+**Tests (local).**
+- Unitarios 2111/2111: validación, la página «Ver perfil» y las claves del
+  DTO.
+- `test:db` en verde: `tests/db/35` IG1–IG13, LK6 con 8 columnas y AD5
+  también sin Instagram.
+- `test:infra` en verde.
+- E1 86/86, con `profile-instagram.spec.ts`.
+- Lint, typecheck y formato en verde.
+
+**Sin aplicar en Supabase real** (staging ni validación): aplicarla necesita
+la autorización del propietario.
+
+---
+
 ## 2026-12-13 — Sesión 104: cuestionario de estilo app
 
 Rama `claude/cuestionario-juvenil`, apilada sobre `claude/rediseno-estilo-app`

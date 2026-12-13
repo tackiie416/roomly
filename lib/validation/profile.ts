@@ -65,6 +65,31 @@ export const seekingStatusSchema = z.enum(SEEKING_STATUS_VALUES, {
 
 export const bioSchema = optionalTextSchema(500, "La descripción");
 
+/** Formato de usuario de Instagram (el mismo CHECK que la base de datos). */
+export const INSTAGRAM_HANDLE_PATTERN = /^[a-z0-9._]{1,30}$/;
+
+/**
+ * Instagram (sesión 105), opcional. Acepta «usuario», «@usuario» o el enlace
+ * a su perfil, y guarda solo el usuario en minúsculas. Vacío → `null`.
+ */
+export const instagramHandleSchema = z
+  .string({ error: "Instagram debe ser texto" })
+  .nullable()
+  .transform((value) => {
+    if (value === null) return null;
+    let handle = value.trim();
+    const link = handle.match(
+      /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/([^/?#]+)\/?(?:[?#].*)?$/i
+    );
+    if (link) handle = link[1];
+    handle = handle.replace(/^@/, "").toLowerCase();
+    return handle === "" ? null : handle;
+  })
+  .refine((value) => value === null || INSTAGRAM_HANDLE_PATTERN.test(value), {
+    error:
+      "Escribe tu usuario de Instagram: letras, números, puntos o guiones bajos (máximo 30)",
+  });
+
 export const profileCreateSchema = z.strictObject(
   {
     full_name: fullNameSchema,
@@ -91,6 +116,7 @@ export const profileUpdateSchema = z
       date_of_birth: dateOfBirthSchema.optional(),
       seeking_status: seekingStatusSchema.optional(),
       bio: bioSchema.optional(),
+      instagram_handle: instagramHandleSchema.optional(),
       email_notifications_enabled: emailNotificationsSchema.optional(),
     },
     { error: unknownKeyError }

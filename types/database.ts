@@ -101,6 +101,8 @@ export interface Database {
           date_of_birth: string;
           avatar_url: string | null;
           bio: string | null;
+          /** Sesión 105: usuario de Instagram (minúsculas, sin @). */
+          instagram_handle: string | null;
           seeking_status: SeekingStatus;
           role: UserRole;
           email_notifications_enabled: boolean;
@@ -115,6 +117,7 @@ export interface Database {
           date_of_birth: string;
           avatar_url?: string | null;
           bio?: string | null;
+          instagram_handle?: string | null;
           // Obligatorio: sin DEFAULT desde 20260930120000 (Fase 2.3), para que
           // todo valor guardado haya sido elegido explícitamente.
           seeking_status: SeekingStatus;
@@ -137,6 +140,7 @@ export interface Database {
             | "date_of_birth"
             | "avatar_url"
             | "bio"
+            | "instagram_handle"
             | "seeking_status"
             | "email_notifications_enabled"
             | "onboarding_completed_at"

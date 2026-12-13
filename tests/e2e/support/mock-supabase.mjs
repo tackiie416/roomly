@@ -122,13 +122,15 @@ const TINY_WEBP = Buffer.from(
   "base64"
 );
 
-// GRANT de columnas (20260926120000, 20260925120100, 20260929120000).
+// GRANT de columnas (20260926120000, 20260925120100, 20260929120000 y,
+// sesión 105, 20261213120000: instagram_handle).
 const PROFILE_INSERT = [
   "id",
   "full_name",
   "date_of_birth",
   "avatar_url",
   "bio",
+  "instagram_handle",
   "seeking_status",
   "email_notifications_enabled",
   "onboarding_completed_at",
@@ -2441,6 +2443,7 @@ function handleRest(req, res, url, body, uid, isService) {
         );
       const row = {
         bio: null,
+        instagram_handle: null,
         avatar_url: null,
         email_notifications_enabled: true,
         onboarding_completed_at: null,
@@ -2461,6 +2464,16 @@ function handleRest(req, res, url, body, uid, isService) {
           400,
           "23514",
           'new row violates check constraint "chk_profiles_bio_length"'
+        );
+      }
+      if (
+        typeof body.instagram_handle === "string" &&
+        !/^[a-z0-9._]{1,30}$/.test(body.instagram_handle)
+      ) {
+        throw new DbError(
+          400,
+          "23514",
+          'new row violates check constraint "chk_profiles_instagram_handle"'
         );
       }
       // profiles_update_own: dueño y cuenta activa (20260930130000).
@@ -2854,7 +2867,7 @@ function handleTest(req, res, url) {
       // Otra persona que ya terminó onboarding y test (datos de servidor).
       // Parámetros: email, name, birth, role, deleted, budget_min, budget_max,
       // neighborhoods (ids separados por comas), version (obligatoria: la del
-      // test guardado), ids y answer (valor para todas).
+      // test guardado), ids y answer (valor para todas), bio e instagram.
       const q = url.searchParams;
       const version = seedVersion(q);
       if (version === null) return send(res, 400, { error: "version no válida" });
@@ -2867,6 +2880,7 @@ function handleTest(req, res, url) {
         date_of_birth: q.get("birth") ?? "2001-03-15",
         avatar_url: null,
         bio: q.get("bio"),
+        instagram_handle: q.get("instagram"),
         seeking_status: "looking_for_room",
         role: q.get("role") ?? "user",
         email_notifications_enabled: true,
