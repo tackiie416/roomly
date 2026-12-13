@@ -139,13 +139,14 @@ describe("Shell autenticado (app)", () => {
     ]);
     const html = renderToStaticMarkup(<AppNav />);
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+    // Sesión 106: primero las cinco de la barra inferior, después las fichas.
     expect(hrefs).toEqual([
       "/explorar",
       "/matches",
       "/mensajes",
-      "/test",
       "/habitaciones",
       "/perfil",
+      "/test",
       "/preferencias",
       "/ajustes",
     ]);

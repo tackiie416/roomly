@@ -16,6 +16,7 @@ const render = (initialValues: Record<string, string>) =>
       questions={QUESTIONS}
       initialValues={initialValues}
       submitLabel="Guardar respuestas"
+      exitHref="/perfil"
     />
   );
 const count = (html: string) => html.match(/data-testid="unanswered"/g)?.length ?? 0;
@@ -32,7 +33,9 @@ describe("preguntas sin responder", () => {
     const html = render(initial);
     expect(count(html)).toBe(QUESTIONS.length - 3);
     expect(html).toContain(`Te quedan ${QUESTIONS.length - 3} preguntas sin responder`);
-    expect(html).toContain(`href="#q-${QUESTIONS[3].id}"`);
+    // Sesión 106: el enlace lleva a la pantalla de esa pregunta.
+    expect(html).toContain(`href="#q-${QUESTIONS[3].id}-screen"`);
+    expect(html).toContain(`id="q-${QUESTIONS[3].id}-screen"`);
     expect(html).toContain(`id="q-${QUESTIONS[3].id}"`);
   });
 
@@ -41,5 +44,29 @@ describe("preguntas sin responder", () => {
     expect(render(allButLast)).toContain("Te queda 1 pregunta sin responder");
     const all = Object.fromEntries(QUESTIONS.map((q) => [q.id, "1"]));
     expect(count(render(all))).toBe(0);
+  });
+});
+
+// Sesión 106: a pantalla completa, una pregunta por pantalla.
+describe("test a pantalla completa", () => {
+  const html = render({});
+
+  it("una pantalla por pregunta, más la presentación y la final, con scroll-snap", () => {
+    const screens = html.match(/<section[^>]*snap-start/g) ?? [];
+    expect(screens).toHaveLength(QUESTIONS.length + 2);
+    expect(html).toMatch(
+      /data-testid="test-screens"[^>]*snap-mandatory|snap-mandatory[^>]*data-testid="test-screens"/
+    );
+  });
+
+  it("sigue siendo un formulario con radios reales para todas las preguntas", () => {
+    for (const q of QUESTIONS) expect(html).toContain(`name="${q.id}"`);
+    expect(html.match(/<form/g)).toHaveLength(1);
+  });
+
+  it("guardar a medias y salir, con nombres distintos del botón final", () => {
+    expect(html).toContain("Guardar y seguir luego");
+    expect(html).toContain("Guardar respuestas");
+    expect(html).toMatch(/href="\/perfil"[^>]*>[\s\S]*Salir del test sin guardar/);
   });
 });

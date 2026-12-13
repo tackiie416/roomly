@@ -13,27 +13,35 @@ import { AppNavLinks } from "@/components/app-nav-links";
  * como `/explorar`, el test vigente completado, y `/mensajes` (Fase 6),
  * también.
  * «Cerrar sesión» es el `SignOutButton` de 2.2 (`signOut`).
+ *
+ * Sesión 106: estilo de app de móvil. Las cinco secciones principales van en
+ * una barra inferior fija con emoji (en el ordenador, en la barra de arriba);
+ * Test, Preferencias, Ajustes y «Cerrar sesión», en fichas arriba. Un solo
+ * `<nav>`, sin JavaScript para abrir nada: todo sigue siendo un enlace.
  */
 export const APP_NAV_LINKS = [
-  { href: "/explorar", label: "Explorar" },
-  { href: "/matches", label: "Matches" },
-  { href: "/mensajes", label: "Mensajes" },
-  { href: "/test", label: "Test" },
-  { href: "/habitaciones", label: "Habitaciones" },
-  { href: "/perfil", label: "Perfil" },
-  { href: "/preferencias", label: "Preferencias" },
-  { href: "/ajustes", label: "Ajustes" },
+  { href: "/explorar", label: "Explorar", emoji: "🔥", primary: true },
+  { href: "/matches", label: "Matches", emoji: "💜", primary: true },
+  { href: "/mensajes", label: "Mensajes", emoji: "💬", primary: true },
+  { href: "/test", label: "Test", emoji: "🧠", primary: false },
+  { href: "/habitaciones", label: "Habitaciones", emoji: "🏠", primary: true },
+  { href: "/perfil", label: "Perfil", emoji: "😎", primary: true },
+  { href: "/preferencias", label: "Preferencias", emoji: "🎯", primary: false },
+  { href: "/ajustes", label: "Ajustes", emoji: "⚙️", primary: false },
 ] as const;
+
+const PRIMARY = APP_NAV_LINKS.filter((link) => link.primary);
+const SECONDARY = APP_NAV_LINKS.filter((link) => !link.primary);
 
 export function AppNav() {
   return (
-    <nav
-      aria-label="Tu cuenta"
-      className="border-b border-[var(--border)] bg-[var(--card)] shadow-sm"
-    >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <AppNavLinks links={APP_NAV_LINKS} />
-        <SignOutButton />
+    <nav aria-label="Tu cuenta" className="px-3 pt-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-2 shadow-[var(--shadow-card)]">
+        <AppNavLinks links={PRIMARY} variant="dock" />
+        <div className="flex flex-wrap items-center gap-1.5">
+          <AppNavLinks links={SECONDARY} variant="chips" />
+          <SignOutButton />
+        </div>
       </div>
     </nav>
   );

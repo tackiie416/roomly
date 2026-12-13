@@ -6,6 +6,56 @@ próximos pasos.**
 
 ---
 
+## 2026-12-13 — Sesión 106: test a pantalla completa, barra inferior y «Based in Barcelona»
+
+Rama `claude/test-pantalla-completa`, apilada sobre `claude/perfil-red-social`
+(PR #67).
+
+Peticiones del propietario:
+- que el test muestre una pregunta por pantalla;
+- una app móvil «como un juego», con una barra inferior con emoji;
+- la marca «Based in Barcelona».
+
+Decisiones del mismo día:
+- idiomas: español e inglés;
+- universidades por países, empezando por España;
+- Stripe, construido y probado en simulación hasta que lleguen las claves.
+
+**Hecho.**
+- `/test`:
+  - una capa fija a pantalla completa con `scroll-snap` obligatorio: la
+    presentación, una pantalla por pregunta y la pantalla final;
+  - barra superior fija con salir («✕»), progreso y «Guardar y seguir luego»;
+  - con JavaScript, salta a la siguiente pregunta pendiente;
+  - sigue siendo un único formulario con radios reales: sin JavaScript
+    funciona igual, porque el `scroll-snap` es CSS.
+- Navegación de la cuenta:
+  - en el móvil, una barra inferior fija con cinco pestañas con emoji
+    (Explorar, Matches, Mensajes, Habitaciones y Perfil); la activa crece;
+  - Test, Preferencias, Ajustes y «Cerrar sesión», en fichas arriba;
+  - en el ordenador, todo en la barra superior;
+  - el layout deja espacio abajo en el móvil.
+- Portada: la ficha del titular dice «📍 Based in Barcelona».
+
+**Tests (local).**
+- Unitarios 2114/2114: pantallas, `scroll-snap`, nombres distintos de los dos
+  botones de guardar y el nuevo orden de la navegación.
+- E1 86/86:
+  - `student-flow` comprueba el orden nuevo de los enlaces;
+  - en `rooms-crud`, se sale del test con «✕» antes de usar la barra;
+  - axe, en escritorio y en móvil.
+- Lint, typecheck y formato en verde.
+
+**Pendiente**, cada parte en su rama:
+- multilingüe ES/EN;
+- universidades de España;
+- Stripe simulado;
+- foto de perfil;
+- centro de ayuda y tickets;
+- pantallas interiores.
+
+---
+
 ## 2026-12-13 — Sesión 105: Instagram en el perfil
 
 Rama `claude/perfil-red-social`, apilada sobre `claude/cuestionario-juvenil`
