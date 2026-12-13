@@ -44,15 +44,16 @@ test("estudiante nuevo: alta por magic link, onboarding, app y logout", async ({
   // cuenta y el logout.
   await page.goto("/perfil");
   const nav = appNav(page);
+  // Sesión 106: barra inferior (con emoji decorativo) y después las fichas.
   await expect(nav.getByRole("link")).toHaveText([
-    "Explorar",
-    "Matches",
-    "Mensajes",
-    "Test",
-    "Habitaciones",
-    "Perfil",
-    "Preferencias",
-    "Ajustes",
+    /Explorar$/,
+    /Matches$/,
+    /Mensajes$/,
+    /Habitaciones$/,
+    /Perfil$/,
+    /Test$/,
+    /Preferencias$/,
+    /Ajustes$/,
   ]);
   await expect(nav.getByRole("link", { name: "Perfil" })).toHaveAttribute(
     "aria-current",

@@ -62,6 +62,9 @@ test("anunciante: crea un borrador, sube una foto, publica, edita, pausa, alquil
   const { id: userId } = await userState(email);
   const logStart = (await requestLog()).length;
 
+  // Sesión 106: tras el onboarding se está en /test, a pantalla completa
+  // (tapa la navegación); se sale con «✕» y después se usa la barra.
+  await page.getByRole("link", { name: "Salir del test sin guardar" }).click();
   await appNav(page).getByRole("link", { name: "Habitaciones" }).click();
   await expect(page).toHaveURL(`${APP}/habitaciones`);
   await expect(page.getByText("Todavía no tienes habitaciones")).toBeVisible();

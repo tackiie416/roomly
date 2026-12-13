@@ -134,7 +134,7 @@ export default function HomePage() {
       <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:grid-cols-[1.2fr_1fr]">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full bg-[var(--surface)] px-3 py-1 text-sm font-bold text-[var(--accent)]">
-            🏠 Pisos compartidos en Barcelona
+            📍 Based in Barcelona
           </p>
           <h1 className="display mt-5 text-5xl sm:text-7xl">
             Encuentra habitación y compañeros con los que{" "}

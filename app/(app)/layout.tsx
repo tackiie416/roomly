@@ -12,7 +12,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <AppNav />
-      {children}
+      {/* Sesión 106: en el móvil, espacio para la barra inferior fija. */}
+      <div className="pb-28 md:pb-0">{children}</div>
     </>
   );
 }

@@ -694,6 +694,11 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   Solo el usuario (CHECK); el enlace lo construye la página hacia
   instagram.com. No guardes URLs ni otros dominios. Si añades otro campo
   identificativo a `profiles`, vacíalo también en `delete_account_data`.
+- **Sesión 106** (rama `claude/test-pantalla-completa`, apilada, sin merge):
+  `/test` a pantalla completa (capa fija con `scroll-snap`, una pregunta por
+  pantalla; sigue siendo un único formulario que funciona sin JavaScript) y
+  barra inferior con emoji en el móvil (`AppNavLinks` `dock`/`chips`). En
+  `/test` la capa tapa la navegación: se sale con «✕».
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni
   modifiques Netlify, Vercel ni Supabase sin autorización.
