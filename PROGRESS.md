@@ -6,6 +6,40 @@ próximos pasos.**
 
 ---
 
+## 2026-12-13 — Sesión 104: cuestionario de estilo app
+
+Rama `claude/cuestionario-juvenil`, apilada sobre `claude/rediseno-estilo-app`
+(PR #65, que da los estilos). Petición del propietario: que el test no sea
+«un formulario seco».
+
+**Hecho.**
+- `/test`: cabecera oscura con la mascota estudiando y etiquetas (minutos,
+  número de preguntas, «sin respuestas buenas ni malas»). Se conserva el texto
+  explicativo.
+- `QuestionnaireForm`:
+  - una tarjeta por pregunta, agrupadas por tema con emoji (`CATEGORY_THEME`,
+    solo presentación);
+  - opciones grandes en píldora y escalas 1–5 como círculos;
+  - marca lima en las respondidas y barra de progreso fija con `role=progressbar`;
+  - con JavaScript, el progreso y «Sin responder» se actualizan al momento,
+    avanza a la siguiente pendiente y avisa «¡Todo respondido!».
+- Sin cambios de datos: mismos ids, escalas, versión, Server Action y guardado
+  a medias. Sigue siendo un único formulario con radios reales (D7: funciona
+  sin JavaScript, lo prueba E1).
+
+**Tests (local).** Unitarios 2095/2095 y E1 84/84, con uno nuevo: progreso en
+vivo, nada guardado hasta pulsar y aviso final. Lint, typecheck y formato en
+verde.
+
+**Pendiente**, en este orden, cada parte en su rama:
+- red social en el perfil;
+- foto de perfil;
+- centro de ayuda y tickets;
+- precios con Stripe (1 mes gratis y después 5 €/mes);
+- pantallas interiores.
+
+---
+
 ## 2026-12-13 — Sesión 103: rediseño de estilo app (portada, marca y componentes)
 
 Petición del propietario: perfil más personal (red social y foto), chat tras
