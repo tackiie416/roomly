@@ -115,6 +115,7 @@ test("test de convivencia y candidatos compatibles", async ({ page }) => {
   await answerQuestions(page, IDS.slice(3), 1);
   await page.getByRole("button", { name: "Guardar respuestas" }).click();
   await expect(page).toHaveURL(`${APP}/explorar?test=completado`);
+  await expect(page.getByTestId("celebrate")).toHaveAttribute("data-kind", "test");
   await expect(page.getByTestId("test-completed")).toContainText("tu test está completo");
   state = await userState(email);
   const completedAt = state.compatibility?.completed_at;

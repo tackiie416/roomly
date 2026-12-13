@@ -6,6 +6,58 @@ próximos pasos.**
 
 ---
 
+## 2026-12-13 — Sesión 107: vida e interacción (movimiento, sonidos y confeti)
+
+Petición del propietario: «la interfaz sigue viéndose cutre». Quiere
+dinamismo al pasar el ratón, una web «ultra profesional y futurista», sonidos
+al responder el test y al hacer match, y el móvil más de juego. Rama
+`claude/dinamismo-sonido`, desde `master` (`6d27945`).
+
+**Hecho.**
+- `components/fx/interactions.tsx` (montado en el layout raíz), todo como
+  mejora progresiva:
+  - `[data-reveal]` aparece al hacer scroll; solo se oculta con `html.js`;
+  - `[data-tilt]` se inclina hacia el cursor, con un brillo que lo sigue;
+  - `[data-parallax]` se mueve con el ratón;
+  - `[data-sfx="click"]` suena al pulsar.
+- `app/globals.css`, con las animaciones paradas si se pide reducir el
+  movimiento:
+  - emojis que saltan (`.emoji` dentro de `.group`) y destello en botones
+    (`.shine`);
+  - fondo «aurora» y barra que se llena;
+  - «escribiendo…» y confeti;
+  - rebote de la opción elegida en el test y saludo de la pestaña activa.
+- Sonidos (`lib/fx/sound.ts`):
+  - sintetizados con Web Audio, sin archivos ni sonidos de terceros;
+  - pop al responder, arpegio al completar el test, fanfarria de match y
+    clic;
+  - botón 🔊/🔇 en la cabecera; la preferencia se guarda en `localStorage`,
+    con try/catch.
+- `Celebrate`: confeti de emojis y sonido al hacer match (`?aviso=match` en
+  `/explorar`, «Ver perfil» y `/matches`) y al terminar el test
+  (`/explorar?test=completado`). Es decorativo (`aria-hidden`).
+- Portada:
+  - aurora y pegatinas con paralaje alrededor del móvil, que además se
+    inclina;
+  - sección nueva «Hecho para convivir», con siete tarjetas de funciones que
+    ya existen y demos animadas de ejemplo;
+  - pasos y tarjetas finales que aparecen al hacer scroll, botones con
+    destello y sonido.
+- Barra inferior: el emoji salta y suena un clic.
+
+**Tests (local).**
+- Unitarios 2138/2138:
+  - `fx-sound.test.tsx`: notas, silencio, sin Web Audio y piezas
+    decorativas;
+  - `shell.test.tsx`: aparecer solo con `html.js` y funciones reales.
+- E1 90/90: el match y el test terminado muestran `celebrate`; axe en verde.
+- Lint, typecheck y formato en verde.
+
+**Pendiente.** Perfil y pantallas interiores como un juego (tarjeta de
+jugador, nivel y logros), en otra rama. Lo anterior de la cola sigue igual.
+
+---
+
 ## 2026-12-13 — Sesión 106: test a pantalla completa, barra inferior y «Based in Barcelona»
 
 Rama `claude/test-pantalla-completa`, apilada sobre `claude/perfil-red-social`

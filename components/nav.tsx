@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { SoundToggle } from "@/components/fx/sound-toggle";
 
 /**
  * Cabecera global (layout raíz). Estática a propósito (Fase 2.7): no lee la
@@ -24,6 +25,7 @@ export function Nav() {
           <Logo />
         </Link>
         <nav aria-label="Principal" className="flex items-center gap-1 text-sm sm:gap-2">
+          <SoundToggle />
           <Link
             href="/barcelona/habitaciones"
             prefetch={false}
@@ -35,7 +37,8 @@ export function Nav() {
           <Link
             href="/login"
             prefetch={false}
-            className={`${pill} bg-[var(--brand-dark)] px-5 text-white hover:bg-[var(--accent)]`}
+            data-sfx="click"
+            className={`${pill} shine bg-[var(--brand-dark)] px-5 text-white hover:bg-[var(--accent)]`}
           >
             Entrar
           </Link>

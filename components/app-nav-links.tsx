@@ -39,6 +39,7 @@ export function AppNavLinks({
               <Link
                 href={link.href}
                 aria-current={current ? "page" : undefined}
+                data-sfx="click"
                 className={`group flex flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1 text-[10.5px] font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] md:flex-row md:gap-1.5 md:rounded-full md:px-3.5 md:py-2 md:text-sm ${
                   current
                     ? "text-[var(--accent)] md:bg-[var(--accent)] md:text-white"
@@ -47,7 +48,7 @@ export function AppNavLinks({
               >
                 <span
                   aria-hidden="true"
-                  className={`flex h-9 w-12 items-center justify-center rounded-full text-2xl leading-none transition-transform group-active:scale-90 md:h-auto md:w-auto md:text-base ${
+                  className={`emoji flex h-9 w-12 items-center justify-center rounded-full text-2xl leading-none transition-transform group-active:scale-90 md:h-auto md:w-auto md:text-base ${
                     current
                       ? "scale-110 bg-[var(--surface)] md:scale-100 md:bg-transparent"
                       : "group-hover:-translate-y-0.5"
@@ -75,13 +76,16 @@ export function AppNavLinks({
             <Link
               href={link.href}
               aria-current={current ? "page" : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 ${
+              data-sfx="click"
+              className={`group inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 ${
                 current
                   ? "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm"
                   : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--accent)]"
               }`}
             >
-              <span aria-hidden="true">{link.emoji}</span>
+              <span aria-hidden="true" className="emoji">
+                {link.emoji}
+              </span>
               {link.label}
             </Link>
           </li>
