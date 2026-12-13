@@ -1,45 +1,50 @@
 @import "tailwindcss";
 
 /*
-  Sistema visual (sesión 101, UX-6): tema claro y luminoso, con las
-  convenciones de los buscadores de viajes y alojamiento (buscador
-  protagonista, azul de confianza, naranja que invita a buscar, tarjetas
-  blancas con sombra, microinteracciones). Identidad propia de Roomly: no
-  reproduce colores, logos ni textos de ninguna marca.
+  Sistema visual (sesión 103): estilo de app juvenil — titulares enormes y
+  apretados con una palabra resaltada y punto final, mascota propia (una casa
+  con cara, «Roomy»), logotipo en minúsculas con punto, navegación en píldora,
+  cintas de etiquetas en movimiento, pasos numerados y tarjetas muy
+  redondeadas. Inspirado en las convenciones de las apps para estudiantes;
+  identidad, mascota, dibujos y textos propios de Roomly: no reproduce marca,
+  logotipo, ilustraciones ni textos de nadie.
 
-  Sin modo oscuro: el propietario lo descartó («no negro plasma»). La página
-  declara `color-scheme: light`, así que los controles nativos (lista de un
-  <select>, calendario) también son claros aunque el sistema esté en oscuro.
+  Sigue siendo un tema claro único (el propietario descartó el «negro
+  plasma»): fondo crema, tinta casi negra, violeta de marca, coral para buscar
+  y lima como subrayado de marcador. `color-scheme: light`.
 
-  Contraste comprobado (WCAG AA, mínimo 4,5:1): texto 14,9:1 sobre el fondo;
-  secundario 7,0:1; blanco sobre azul 6,2:1 (8,1:1 al pasar el ratón); blanco
-  sobre naranja 5,2:1 (7,3:1); enlaces azules 5,8:1; errores 6,0:1. Lo vigila
-  también axe en E1 (accessibility.spec.ts).
+  Contraste comprobado (WCAG AA, mínimo 4,5:1): texto 16,9:1 sobre el fondo;
+  secundario 7,2:1 (6,7:1 sobre la superficie); blanco sobre violeta 7,1:1
+  (9,3:1 al pasar el ratón); violeta como texto 6,7:1; blanco sobre coral
+  5,4:1; tinta sobre lima 14,6:1; violeta sobre lima 5,7:1; errores 6,5:1. Lo
+  vigila también axe en E1 (accessibility.spec.ts).
 */
 :root {
-  --background: #f4f7fc;
-  --foreground: #14213d;
+  --background: #fbf8f3;
+  --foreground: #17142a;
   /* Superficie suave (fondos de apoyo, «hover» de botones secundarios). */
-  --surface: #eaf0fa;
+  --surface: #f2edfb;
   /* Tarjetas y campos de formulario. */
   --card: #ffffff;
-  --border: #d6deea;
-  --muted: #4b5568;
-  /* Azul de marca: botones principales, enlaces y foco. */
-  --accent: #1a56db;
-  --accent-hover: #1446b8;
+  --border: #e4ddf0;
+  --muted: #55506b;
+  /* Violeta de marca: botones principales, enlaces y foco. */
+  --accent: #6b2bd9;
+  --accent-hover: #5520b5;
   --accent-foreground: #ffffff;
-  /* Cabecera y bandas de color. */
-  --brand-dark: #0f3a8f;
-  /* Naranja de las acciones de búsqueda («Buscar»). */
-  --cta: #c2410c;
-  --cta-hover: #9a3412;
+  /* Tinta: bandas oscuras, píldoras activas y el cuerpo de la mascota. */
+  --brand-dark: #17142a;
+  /* Coral de las acciones de búsqueda («Buscar»). */
+  --cta: #c23812;
+  --cta-hover: #9f2d0d;
   --cta-foreground: #ffffff;
+  /* Lima de marcador: solo de fondo, con tinta o violeta encima. */
+  --highlight: #d4f560;
   --danger: #b91c1c;
-  --radius: 10px;
-  --radius-lg: 18px;
-  --shadow-card: 0 1px 2px rgb(20 33 61 / 0.06), 0 4px 16px rgb(20 33 61 / 0.06);
-  --shadow-raised: 0 8px 28px rgb(20 33 61 / 0.16);
+  --radius: 14px;
+  --radius-lg: 28px;
+  --shadow-card: 0 1px 2px rgb(23 20 42 / 0.05), 0 8px 24px rgb(23 20 42 / 0.06);
+  --shadow-raised: 0 18px 48px rgb(23 20 42 / 0.16);
   color-scheme: light;
 }
 
@@ -78,6 +83,8 @@ input[type="radio"] {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    /* Las animaciones infinitas (cintas, mascota) se quedan quietas. */
+    animation-iteration-count: 1 !important;
   }
 }
 
@@ -90,4 +97,73 @@ body {
      flex y grid (cuenta para el ancho mínimo, a diferencia de break-word).
      Lo comprueba tests/e2e/local/accessibility.spec.ts. */
   overflow-wrap: anywhere;
+}
+
+/* Titulares de estilo app (sesión 103): muy gruesos y apretados. */
+.display {
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+/* Palabra resaltada con un trazo de marcador lima detrás. */
+.marker {
+  background-image: linear-gradient(
+    transparent 58%,
+    var(--highlight) 58%,
+    var(--highlight) 92%,
+    transparent 92%
+  );
+  padding-inline: 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Cinta de etiquetas en movimiento: la lista va duplicada (la copia, oculta
+   a lectores de pantalla) y se desplaza media anchura en bucle. */
+@keyframes roomly-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  overflow: hidden;
+}
+
+.marquee-track {
+  animation: roomly-marquee 38s linear infinite;
+  display: flex;
+  width: max-content;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* La mascota flota un poco. */
+@keyframes roomly-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+.float {
+  animation: roomly-float 5s ease-in-out infinite;
+}
+
+/* Halo de los números de los pasos. */
+.glow {
+  box-shadow:
+    0 0 0 6px var(--background),
+    0 0 0 8px var(--border),
+    0 0 28px 6px rgb(107 43 217 / 0.35);
 }

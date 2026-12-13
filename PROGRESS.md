@@ -6,6 +6,47 @@ próximos pasos.**
 
 ---
 
+## 2026-12-13 — Sesión 103: rediseño de estilo app (portada, marca y componentes)
+
+Petición del propietario: perfil más personal (red social y foto), chat tras
+el match, cuestionario juvenil y un diseño «muy parecido» a una app de estudio
+para jóvenes que dio como referencia (sin su paleta). Decisiones del
+propietario (2026-12-13): red social visible en «Ver perfil»; foto visible
+para quien te ve en `/explorar`; añadir el dominio de referencia a la red del
+entorno (aprobado; se vio con capturas); orden: **rediseño primero**, cada
+parte en su rama y PR, sin merge. El chat tras el match ya existe (Fase 6,
+`/mensajes`).
+
+**Hecho** (rama `claude/rediseno-estilo-app`, desde `master` `ffed44a`):
+- Se toman las **convenciones** de la referencia, no su identidad:
+  - titulares enormes y apretados con una palabra resaltada y punto final;
+  - mascota y logotipo en minúsculas con punto;
+  - cabecera en píldora, cinta de etiquetas en movimiento y pasos numerados
+    con halo;
+  - tarjetas muy redondeadas y botones en píldora.
+- Mascota, logotipo, dibujos y textos propios: «Roomy», una casa con cara, y
+  «roomly.» con las «oo» como ojos.
+- Tema claro (el propietario descartó el «negro plasma»): crema, tinta,
+  violeta, coral y lima. Contraste AA calculado y anotado en `globals.css`.
+- Portada:
+  - buscador GET sin cambios de contrato;
+  - móvil de ejemplo marcado como «Ejemplo ilustrativo»;
+  - cinta con las categorías reales del test;
+  - cinco pasos que solo describen lo que existe;
+  - dos tarjetas finales con la mascota.
+- Las pantallas interiores heredan los tokens. Su rediseño propio queda para
+  después.
+
+**Tests (local).** Unitarios 2095/2095 (4 nuevos de marca en `shell.test.tsx`)
+y E1 82/82. En `preferences-ux.spec.ts` cambia el color de fondo esperado.
+Lint, typecheck y formato en verde.
+
+**Pendiente**, cada parte en su rama:
+- cuestionario juvenil;
+- red social en el perfil (visible en «Ver perfil»);
+- foto de perfil (migración, Storage y service_role: autorización aparte para
+  aplicarla en real);
+- rediseño de las pantallas interiores.
 ## 2026-12-13 — Sesión 102: O1, el login terminaba en `/explorar?code=…`
 
 Tarea del propietario: corregir O1 de forma robusta, con tests y un PR sin
