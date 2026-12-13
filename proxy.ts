@@ -5,6 +5,7 @@ import { getPublicEnv } from "@/lib/env";
 import { isProtectedPath } from "@/lib/auth/protected-routes";
 import { loginPath } from "@/lib/auth/destination";
 import { oversizedPhotoUploadRedirect } from "@/lib/uploads/oversized-upload";
+import { strayAuthCodeRedirect } from "@/lib/auth/stray-auth-code";
 
 /**
  * Dos responsabilidades, ambas obligatorias en cada request:
@@ -37,6 +38,19 @@ export async function proxy(request: NextRequest) {
   });
   if (oversized) {
     return NextResponse.redirect(new URL(oversized, request.url), 303);
+  }
+
+  // Un `code` (o `error_code`) de Auth fuera de /callback (O1, sesión 102,
+  // lib/auth/stray-auth-code.ts): se reenvía a /callback, que lo canjea y
+  // termina en una ruta limpia. Antes de la protección de rutas, para que el
+  // código no acabe guardado en `next`.
+  const strayAuthCode = strayAuthCodeRedirect({
+    method: request.method,
+    pathname: request.nextUrl.pathname,
+    searchParams: request.nextUrl.searchParams,
+  });
+  if (strayAuthCode) {
+    return NextResponse.redirect(new URL(strayAuthCode, request.url));
   }
 
   let supabaseResponse = NextResponse.next({ request });
