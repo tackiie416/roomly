@@ -15,14 +15,15 @@ import { playSfx } from "@/lib/fx/sound";
  * - `[data-parallax]`: se desplaza un poco con el ratón (`--px`, `--py`),
  *   con la profundidad del atributo.
  * - `[data-sfx="click"]`: un clic suave al pulsar.
- * Con «reducir movimiento», solo se revela el contenido (sin inclinaciones
- * ni paralaje).
+ * Con «reducir movimiento», el contenido está visible desde el principio (no
+ * se oculta para revelarlo) y no hay inclinaciones ni paralaje.
  */
 export function Interactions() {
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.add("js");
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    // Con «reducir movimiento» no se oculta nada para revelarlo después.
+    if (!reduced) root.classList.add("js");
 
     const observer =
       "IntersectionObserver" in window

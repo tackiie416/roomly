@@ -24,6 +24,13 @@ import {
 // (orden de lectura, textos claros, uso solo con teclado), y eso sigue
 // necesitando una revisión manual antes de la beta.
 
+// Sesión 107: las secciones de la portada entran con una animación de
+// opacidad. Medir el contraste a mitad de la animación da falsos positivos
+// según la velocidad de la máquina, así que axe audita con «reducir
+// movimiento»: el contenido está visible desde el principio y en su estado
+// final, que es el mismo que ve cualquiera cuando la animación termina.
+test.use({ reducedMotion: "reduce" });
+
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 async function expectNoViolations(page: Page, label: string) {
