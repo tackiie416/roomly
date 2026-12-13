@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
 
 /**
  * Cabecera global (layout raíz). Estática a propósito (Fase 2.7): no lee la
@@ -7,31 +8,26 @@ import Link from "next/link";
  * lleva a quien ya ha entrado a su destino. La navegación de la cuenta vive
  * en el shell autenticado (`components/app-nav.tsx`).
  *
- * Sesión 101 (UX-6): banda azul de marca con el logotipo propio de Roomly.
+ * Sesión 103: barra en forma de píldora flotante, con el logotipo de los ojos.
  */
+const pill =
+  "rounded-full px-4 py-2 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2";
+
 export function Nav() {
   return (
-    <header className="bg-[var(--brand-dark)] text-white shadow-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <header className="px-3 pt-3 sm:px-6 sm:pt-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-[var(--border)] bg-[var(--card)] py-2 pr-2 pl-5 shadow-[var(--shadow-card)]">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-[var(--radius)] text-xl font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="rounded-full text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[var(--brand-dark)]"
-          >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
-              <path d="M12 3.2 2.8 10.6a1 1 0 0 0 1.25 1.56L5 11.4V20a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1v-8.6l.95.76a1 1 0 0 0 1.25-1.56Z" />
-            </svg>
-          </span>
-          Roomly
+          <Logo />
         </Link>
         <nav aria-label="Principal" className="flex items-center gap-1 text-sm sm:gap-2">
           <Link
             href="/barcelona/habitaciones"
             prefetch={false}
-            className="rounded-[var(--radius)] px-3 py-2 font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className={`${pill} text-[var(--foreground)] hover:bg-[var(--surface)]`}
           >
             <span className="sm:hidden">Buscar</span>
             <span className="hidden sm:inline">Buscar habitaciones</span>
@@ -39,7 +35,7 @@ export function Nav() {
           <Link
             href="/login"
             prefetch={false}
-            className="rounded-[var(--radius)] bg-white px-4 py-2 font-semibold text-[var(--brand-dark)] shadow-sm transition-colors hover:bg-[var(--surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-dark)]"
+            className={`${pill} bg-[var(--brand-dark)] px-5 text-white hover:bg-[var(--accent)]`}
           >
             Entrar
           </Link>

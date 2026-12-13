@@ -112,7 +112,7 @@ test("tema claro siempre: con el sistema en oscuro, la página y sus controles s
     background: getComputedStyle(document.body).backgroundColor,
   }));
   expect(scheme).toBe("light");
-  expect(background).toBe("rgb(244, 247, 252)");
+  expect(background).toBe("rgb(251, 248, 243)");
 });
 
 // Sesión 100: con el perfil completo, volver a entrar llevaba a la portada

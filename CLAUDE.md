@@ -672,6 +672,15 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   `prefetch={false}` (si no, cada vista consulta Supabase; lo vigila
   `shell.test.tsx`). Sin `scroll-behavior: smooth`. Enter en el buscador de
   barrios ya no envía el formulario. QA: `docs/QA_UX_SESION_101.md`.
+- **Sesión 103** (rama `claude/rediseno-estilo-app`, sin merge): rediseño de
+  estilo app juvenil, tema claro (crema, tinta, violeta, coral para buscar y
+  lima de marcador; contraste en `app/globals.css`). Mascota propia «Roomy»
+  (`components/brand/mascot.tsx`, siempre `aria-hidden`) y logotipo con las
+  «oo» como ojos (`components/brand/logo.tsx`, nombre en `sr-only`). Clases
+  `.display`, `.marker`, `.marquee`, `.float`, `.glow`; con «reducir
+  movimiento» las animaciones infinitas se paran. Inspirado en convenciones de
+  apps para estudiantes: no copies marca, ilustraciones ni textos de nadie. El
+  móvil de la portada es un ejemplo y lo dice.
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni
   modifiques Netlify, Vercel ni Supabase sin autorización.

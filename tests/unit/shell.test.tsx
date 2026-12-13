@@ -234,3 +234,34 @@ describe("app/error.tsx — mensaje", () => {
     expect(html).toContain(GENERIC_ERROR_MESSAGE);
   });
 });
+
+// Sesión 103: identidad visual (logotipo de los ojos y mascota «Roomy»).
+describe("Marca: logotipo y mascota", () => {
+  it("el logotipo da el nombre real a los lectores de pantalla y el dibujo es decorativo", () => {
+    const html = renderToStaticMarkup(<Nav />);
+    expect(html).toContain('<span class="sr-only">Roomly</span>');
+    expect(html).toMatch(/<span aria-hidden="true"[^>]*>r<svg/);
+  });
+
+  it("todas las mascotas de la portada son decorativas", () => {
+    const html = renderToStaticMarkup(<HomePage />);
+    const mascots = [...html.matchAll(/<svg[^>]*data-mascot="[a-z]+"[^>]*>/g)];
+    expect(mascots.length).toBeGreaterThan(0);
+    for (const [tag] of mascots) expect(tag).toContain('aria-hidden="true"');
+  });
+
+  it("la copia de la cinta de etiquetas está oculta a lectores de pantalla", () => {
+    const html = renderToStaticMarkup(<HomePage />);
+    const lists = [...html.matchAll(/<ul[^>]*>(?=<li[^>]*>🧽 Orden y)/g)].map(
+      (m) => m[0]
+    );
+    expect(lists).toHaveLength(2);
+    expect(lists.filter((tag) => tag.includes('aria-hidden="true"'))).toHaveLength(1);
+  });
+
+  it("con «reducir movimiento», las animaciones infinitas se quedan quietas", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(reduced).toMatch(/animation-iteration-count:\s*1 !important/);
+  });
+});
