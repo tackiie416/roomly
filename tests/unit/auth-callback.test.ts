@@ -14,9 +14,18 @@ async function callback(query: string, cookie?: string) {
   const { GET } = await import("@/app/(auth)/callback/route");
   const headers = cookie ? { cookie: `${NEXT_COOKIE_NAME}=${cookie}` } : undefined;
   const response = await GET(new NextRequest(`${ORIGIN}/callback${query}`, { headers }));
+  // Destino sin query: página 200 con `Refresh` (sesión 110, Netlify); con
+  // query: 307 con `Location`. `location` es el destino en los dos casos.
+  const refresh = response.headers.get("refresh");
+  const refreshTarget = refresh?.match(/^0;url=(.+)$/)?.[1];
   return {
     status: response.status,
-    location: response.headers.get("location"),
+    location:
+      response.headers.get("location") ??
+      (refreshTarget ? new URL(refreshTarget, ORIGIN).href : null),
+    redirectHeader: response.headers.get("location"),
+    refresh,
+    body: response.status === 200 ? await response.text() : "",
     setCookie: response.headers.get("set-cookie") ?? "",
   };
 }
@@ -51,7 +60,8 @@ describe("callback — canje correcto", () => {
   ] as const)("%s → %s", async (fixture, expected) => {
     const fake = stubSupabase(fixture);
     const result = await callback("?code=abc");
-    expect(result.status).toBe(307);
+    expect(result.status).toBe(200);
+    expect(result.redirectHeader).toBeNull();
     expect(result.location).toBe(expected);
     expect(fake.authCalls).toEqual([
       { method: "exchangeCodeForSession", argument: "abc" },
@@ -123,14 +133,16 @@ describe("callback — errores", () => {
   });
 
   it("?error= de Supabase → auth_callback_failed, sin canjear", async () => {
+    const fake = stubSupabase("complete", undefined, null);
     const result = await callback(
       `?error=access_denied&error_description=${encodeURIComponent(RAW_SUPABASE)}`
     );
     expect(result.location).toBe(`${ORIGIN}/login?error=auth_callback_failed`);
-    expect(serverMock.createClient).not.toHaveBeenCalled();
+    expect(fake.authCalls.map((c) => c.method)).not.toContain("exchangeCodeForSession");
   });
 
   it("?error_code=otp_expired → link_expired", async () => {
+    stubSupabase("complete", undefined, null);
     const result = await callback(
       `?error=access_denied&error_code=otp_expired&error_description=${encodeURIComponent(RAW_SUPABASE)}`
     );
@@ -180,7 +192,7 @@ describe("callback — canje fallido con una sesión ya iniciada (sesión 110)",
       TEST_USER
     );
     const result = await callback("?code=usado");
-    expect(result.status).toBe(307);
+    expect(result.status).toBe(200);
     expect(result.location).toBe(expected);
     expect(result.location).not.toMatch(/error|code=/);
   });
@@ -199,11 +211,43 @@ describe("callback — canje fallido con una sesión ya iniciada (sesión 110)",
     );
   });
 
-  it("un ?error= de Supabase no se salta aunque haya sesión (no se canjea nada)", async () => {
-    stubSupabase("complete", undefined, TEST_USER);
-    expect((await callback("?error=access_denied")).location).toBe(
-      `${ORIGIN}/login?error=auth_callback_failed`
+  it("un ?error=/otp_expired de Supabase con sesión ya iniciada → destino, sin canjear", async () => {
+    const fake = stubSupabase("complete", undefined, TEST_USER);
+    const result = await callback(
+      `?error=access_denied&error_code=otp_expired&error_description=${encodeURIComponent(RAW_SUPABASE)}`
     );
-    expect(serverMock.createClient).not.toHaveBeenCalled();
+    expect(result.location).toBe(`${ORIGIN}/explorar`);
+    expect(fake.authCalls.map((c) => c.method)).not.toContain("exchangeCodeForSession");
+  });
+});
+
+describe("callback — destino sin query sin 3xx (sesión 110, Netlify)", () => {
+  it("con query (/login?error=…) sigue siendo un 307 con Location", async () => {
+    stubSupabase("complete", { code: "bad_code_verifier" }, null);
+    const result = await callback("?code=x");
+    expect(result.status).toBe(307);
+    expect(result.redirectHeader).toBe(`${ORIGIN}/login?error=auth_callback_failed`);
+    expect(result.refresh).toBeNull();
+  });
+
+  it("sin query: 200 con Refresh, meta refresh y enlace, sin caché ni Referer", async () => {
+    stubSupabase("complete");
+    const { GET } = await import("@/app/(auth)/callback/route");
+    const response = await GET(new NextRequest(`${ORIGIN}/callback?code=abc`));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("refresh")).toBe("0;url=/explorar");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+    const html = await response.text();
+    expect(html).toContain('<meta http-equiv="refresh" content="0;url=/explorar">');
+    expect(html).toContain('<a href="/explorar">');
+    expect(html).not.toContain("abc");
+  });
+
+  it("un next con query de la cookie sigue con 307 (Netlify no la toca)", async () => {
+    stubSupabase("complete");
+    const result = await callback("?code=abc", encodeURIComponent("/ajustes?tab=cuenta"));
+    expect(result.status).toBe(307);
+    expect(result.redirectHeader).toBe(`${ORIGIN}/ajustes?tab=cuenta`);
   });
 });

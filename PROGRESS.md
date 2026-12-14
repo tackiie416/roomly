@@ -6,6 +6,36 @@ próximos pasos.**
 
 ---
 
+## 2026-12-14 — Sesión 110 (2): Netlify copia la query en las redirecciones
+
+**Hecho comprobado (staging, ejecutado por el propietario):** tras desplegar
+`f5c0dc8` (PR #72), el login en incógnito iniciaba sesión y terminaba en
+`/explorar?error=link_expired#error=access_denied&error_code=otp_expired…`.
+Prueba sin efectos: `curl` a `https://roomly-staging.netlify.app/registro?prueba=1`
+→ `307 …/login?prueba=1`. En local, el mismo build de Next.js responde
+`307 /login` (prueba con un spec temporal, borrado). **Netlify añade la query
+de la petición a una redirección cuyo destino no tiene query.** Con destino
+con query (`/login?error=…`) no añade nada (la URL observada solo tenía ese
+parámetro).
+
+**Causa del O1 original (ahora explicada):** `/callback?code=X` → 307
+`/explorar` llegaba como `/explorar?code=X`; el proxy (PR #63) lo devolvía a
+`/callback`, el código ya usado fallaba y de ahí salían
+`auth_callback_failed` y, al reabrir el enlace, `otp_expired`. La hipótesis
+del «doble canje» de la entrada anterior queda sustituida por esta.
+
+**Corrección (rama `claude/callback-sin-query-netlify`, sin merge):** cuando
+el destino de `/callback` no tiene query, responde 200 con `Refresh: 0`, meta
+refresh y un enlace (funciona sin JavaScript), `Cache-Control: no-store` y
+`Referrer-Policy: no-referrer`; con query sigue el 307. Un `?error=` de
+Supabase con sesión ya válida también va al destino. Tests:
+`auth-callback.test.ts` 27/27, `test` 2151/2151, lint y typecheck en verde, E1
+90/90 en local. **Sin probar en staging.** Otras redirecciones a rutas sin
+query (por ejemplo, `/login` con sesión) siguen recibiendo la query de
+Netlify; solo es estético, y no se tocan aquí.
+
+---
+
 ## 2026-12-14 — Sesión 110: migración de Instagram en staging y canje repetido en `/callback`
 
 **Staging (ejecutado por el propietario desde su Windows, Git Bash; Claude no
