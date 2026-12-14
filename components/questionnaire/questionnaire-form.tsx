@@ -13,6 +13,7 @@ import {
   SubmitButton,
 } from "@/components/onboarding/form-controls";
 import { Mascot } from "@/components/brand/mascot";
+import { playSfx } from "@/lib/fx/sound";
 
 /**
  * Formulario del test de compatibilidad (`/test`, Fase 3.5).
@@ -147,6 +148,9 @@ function QuestionList({
     const wasNew = !picked[name];
     const next = { ...picked, [name]: value };
     setPicked(next);
+    // Sesión 107: un «pop» al responder y un arpegio al completar la última.
+    const nowDone = questions.every((q) => next[q.id]);
+    playSfx(nowDone && !done ? "success" : "pop");
     if (!wasNew) return;
     // Salta a la siguiente pregunta sin responder (después de esta, o la
     // primera); si no queda ninguna, a la pantalla final.
@@ -231,13 +235,13 @@ function QuestionList({
             <fieldset
               id={`q-${question.id}`}
               aria-describedby={describedBy || undefined}
-              className="mx-auto flex w-full max-w-xl flex-col gap-5"
+              className="group mx-auto flex w-full max-w-xl flex-col gap-5"
             >
               <legend className="sr-only">
                 {index + 1}. {question.text}
               </legend>
               <div aria-hidden="true" className="flex items-center gap-2">
-                <span className="text-4xl">{theme.emoji}</span>
+                <span className="emoji text-4xl">{theme.emoji}</span>
                 <span className="text-xs font-extrabold tracking-widest text-[var(--accent)] uppercase">
                   {theme.title} · {index + 1}/{questions.length}
                 </span>
@@ -276,7 +280,7 @@ function QuestionList({
                         onChange={(event) => onPick(event, index)}
                         className="peer absolute inset-0 z-10 h-full w-full cursor-pointer appearance-none rounded-[var(--radius)] opacity-0"
                       />
-                      <span className="block rounded-[var(--radius)] border-2 border-[var(--border)] bg-[var(--card)] px-5 py-4 text-base font-bold shadow-[var(--shadow-card)] transition-all peer-checked:scale-[1.02] peer-checked:border-[var(--accent)] peer-checked:bg-[var(--accent)] peer-checked:text-white peer-hover:border-[var(--accent)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent)] peer-focus-visible:ring-offset-2">
+                      <span className="pick block rounded-[var(--radius)] border-2 border-[var(--border)] bg-[var(--card)] px-5 py-4 text-base font-bold shadow-[var(--shadow-card)] transition-all peer-checked:scale-[1.02] peer-checked:border-[var(--accent)] peer-checked:bg-[var(--accent)] peer-checked:text-white peer-hover:border-[var(--accent)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent)] peer-focus-visible:ring-offset-2">
                         {question.labels[value]}
                       </span>
                     </label>
@@ -295,7 +299,7 @@ function QuestionList({
                           onChange={(event) => onPick(event, index)}
                           className="peer absolute inset-0 z-10 h-full w-full cursor-pointer appearance-none rounded-full opacity-0"
                         />
-                        <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[var(--border)] bg-[var(--card)] text-lg font-extrabold shadow-[var(--shadow-card)] transition-all peer-checked:scale-125 peer-checked:border-[var(--accent)] peer-checked:bg-[var(--accent)] peer-checked:text-white peer-hover:border-[var(--accent)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent)] peer-focus-visible:ring-offset-2 sm:h-16 sm:w-16">
+                        <span className="pick flex h-14 w-14 items-center justify-center rounded-full border-2 border-[var(--border)] bg-[var(--card)] text-lg font-extrabold shadow-[var(--shadow-card)] transition-all peer-checked:scale-125 peer-checked:border-[var(--accent)] peer-checked:bg-[var(--accent)] peer-checked:text-white peer-hover:border-[var(--accent)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent)] peer-focus-visible:ring-offset-2 sm:h-16 sm:w-16">
                           {value}
                         </span>
                       </label>

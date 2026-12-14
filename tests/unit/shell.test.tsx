@@ -266,3 +266,28 @@ describe("Marca: logotipo y mascota", () => {
     expect(reduced).toMatch(/animation-iteration-count:\s*1 !important/);
   });
 });
+
+// Sesión 107: la portada gana vida sin esconder contenido sin JavaScript.
+describe("Portada con movimiento", () => {
+  const html = renderToStaticMarkup(<HomePage />);
+
+  it("las secciones que aparecen al hacer scroll solo se ocultan con html.js", () => {
+    expect(html).toContain("data-reveal");
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toMatch(/html\.js \[data-reveal\]:not\(\.is-visible\)/);
+    expect(css).not.toMatch(/^\[data-reveal\]:not\(\.is-visible\)/m);
+  });
+
+  it("las funciones de la portada son las que existen, y las demos son decorativas", () => {
+    for (const title of [
+      "Test de convivencia",
+      "Compatibilidad explicada",
+      "Match y chat",
+      "Habitaciones",
+      "Tranquilidad",
+      "Tus datos, tuyos",
+    ])
+      expect(html).toContain(title);
+    expect(html).toMatch(/<div aria-hidden="true" class="aurora">/);
+  });
+});

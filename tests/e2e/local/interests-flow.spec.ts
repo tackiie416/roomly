@@ -120,6 +120,8 @@ test("«Me interesa», match mutuo, /matches y retirar un interés", async ({ pa
     .getByRole("button", { name: /^Hacer match/ })
     .click();
   await expect(page).toHaveURL(`${APP}/explorar?aviso=match`);
+  // Sesión 107: el match se celebra (confeti y sonido, decorativos).
+  await expect(page.getByTestId("celebrate")).toHaveAttribute("data-kind", "match");
   await expect(page.getByTestId("interest-notice")).toContainText("¡Tenéis un match!");
   await expect(card(page, "Berta Interés")).toContainText("Tenéis un match");
   db = await interestsState();

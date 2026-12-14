@@ -7,6 +7,7 @@ import { EXPLORE_PATH, MATCHES_PATH, MESSAGES_PATH } from "@/lib/auth/destinatio
 import { getPersonPage } from "@/lib/services/interests";
 import type { SeekingStatus } from "@/lib/services/matching";
 import { interestNotice } from "@/lib/interests/notices";
+import { Celebrate } from "@/components/fx/celebrate";
 import { InterestActions } from "@/components/interests/interest-actions";
 import { SafetyActions } from "@/components/safety/safety-actions";
 import { NeighborhoodsAttribution } from "@/components/rooms/neighborhoods-attribution";
@@ -80,6 +81,7 @@ export default async function PersonPage({
         </Link>
       </p>
 
+      {query.aviso === "match" ? <Celebrate kind="match" /> : null}
       {notice ? (
         <p
           role="status"

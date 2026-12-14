@@ -167,3 +167,204 @@ body {
     0 0 0 8px var(--border),
     0 0 28px 6px rgb(107 43 217 / 0.35);
 }
+
+/* ------------------------------------------------------------------
+   Sesión 107: vida e interacción. Todo es decorativo y mejora progresiva
+   (components/fx/interactions.tsx). Con «reducir movimiento», la regla de
+   arriba deja las animaciones en un instante y el JS no inclina ni mueve.
+   ------------------------------------------------------------------ */
+
+/* Aparecer al hacer scroll: solo se oculta si hay JavaScript (html.js). */
+html.js [data-reveal]:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(28px) scale(0.98);
+}
+[data-reveal] {
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+/* Tarjeta que se inclina hacia el cursor, con un brillo que lo sigue. */
+[data-tilt] {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+[data-tilt]::after {
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(107 43 217 / 0.12),
+    transparent 45%
+  );
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 0.3s ease;
+}
+[data-tilt]:hover {
+  box-shadow: var(--shadow-raised);
+}
+[data-tilt]:hover::after {
+  opacity: 1;
+}
+
+/* Emoji que salta y gira al pasar por encima de su tarjeta o enlace. */
+@keyframes roomly-wiggle {
+  0% {
+    transform: scale(1) rotate(0);
+  }
+  30% {
+    transform: scale(1.35) rotate(-14deg);
+  }
+  60% {
+    transform: scale(1.2) rotate(10deg);
+  }
+  100% {
+    transform: scale(1.15) rotate(0);
+  }
+}
+.emoji {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+.group:hover .emoji,
+.group:focus-visible .emoji,
+.emoji:hover {
+  animation: roomly-wiggle 0.6s ease forwards;
+}
+
+/* Destello que cruza un botón al pasar el ratón. */
+.shine {
+  overflow: hidden;
+  position: relative;
+}
+.shine::after {
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.45) 50%,
+    transparent 70%
+  );
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-120%);
+}
+.shine:hover::after {
+  transform: translateX(120%);
+  transition: transform 0.7s ease;
+}
+
+/* Paralaje con el ratón (variables que pone el JS). */
+[data-parallax] {
+  translate: var(--px, 0) var(--py, 0);
+  transition: translate 0.3s ease-out;
+}
+
+/* Fondo vivo: manchas de color difuminadas que se mueven despacio. */
+@keyframes roomly-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(6%, -8%) scale(1.12);
+  }
+  66% {
+    transform: translate(-6%, 6%) scale(0.95);
+  }
+}
+.aurora {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+.aurora > span {
+  animation: roomly-drift 18s ease-in-out infinite;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.45;
+  position: absolute;
+}
+
+/* Barra que se llena (compatibilidad de ejemplo). */
+@keyframes roomly-fill {
+  from {
+    width: 0;
+  }
+}
+.fill-bar {
+  animation: roomly-fill 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Tres puntos «escribiendo…». */
+@keyframes roomly-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+.typing > span {
+  animation: roomly-typing 1.2s infinite;
+}
+.typing > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* Confeti de emojis (components/fx/celebrate.tsx). */
+@keyframes roomly-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, -10vh) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fall-x, 0), 105vh) rotate(var(--spin, 360deg));
+  }
+}
+.confetti-piece {
+  animation: roomly-confetti 2.6s cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+  position: absolute;
+  top: 0;
+}
+
+/* Rebote al marcar una opción del test. */
+@keyframes roomly-bounce-in {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1.04);
+  }
+}
+input:checked + .pick {
+  animation: roomly-bounce-in 0.35s ease;
+}
+
+/* La pestaña activa de la navegación saluda al llegar. */
+[aria-current="page"] .emoji {
+  animation: roomly-wiggle 0.7s ease 0.15s both;
+}

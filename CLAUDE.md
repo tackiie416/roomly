@@ -699,6 +699,12 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   pantalla; sigue siendo un único formulario que funciona sin JavaScript) y
   barra inferior con emoji en el móvil (`AppNavLinks` `dock`/`chips`). En
   `/test` la capa tapa la navegación: se sale con «✕».
+- **Sesión 107** (rama `claude/dinamismo-sonido`, sin merge): capa de
+  interacción (`components/fx/*`, `lib/fx/sound.ts`): `data-reveal`,
+  `data-tilt`, `data-parallax` y `data-sfx`, sonidos de Web Audio
+  silenciables y `Celebrate` en el match y en el test. Todo decorativo y como
+  mejora progresiva: nunca ocultes contenido sin `html.js`, ni hagas sonar
+  nada sin un gesto del usuario o sin respetar el silencio.
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni
   modifiques Netlify, Vercel ni Supabase sin autorización.

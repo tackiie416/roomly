@@ -5,6 +5,7 @@ import { EXPLORE_PATH, MATCHES_PATH, TEST_PATH } from "@/lib/auth/destination";
 import { getCandidates, type CandidateDTO } from "@/lib/services/matching";
 import { getInterestStates, type InterestState } from "@/lib/services/interests";
 import { interestNotice } from "@/lib/interests/notices";
+import { Celebrate } from "@/components/fx/celebrate";
 import { InterestActions } from "@/components/interests/interest-actions";
 import { personPath } from "@/lib/interests/paths";
 import { NeighborhoodsAttribution } from "@/components/rooms/neighborhoods-attribution";
@@ -185,6 +186,8 @@ export default async function ExplorePage({
         </p>
       ) : null}
 
+      {testCompleted ? <Celebrate kind="test" /> : null}
+      {params.aviso === "match" ? <Celebrate kind="match" /> : null}
       {notice ? (
         <p
           role="status"

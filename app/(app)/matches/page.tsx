@@ -9,6 +9,7 @@ import {
   type MatchSummary,
 } from "@/lib/services/interests";
 import { interestNotice } from "@/lib/interests/notices";
+import { Celebrate } from "@/components/fx/celebrate";
 import { InterestActions } from "@/components/interests/interest-actions";
 import { personPath } from "@/lib/interests/paths";
 import { Card } from "@/components/ui/card";
@@ -129,7 +130,8 @@ export default async function MatchesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireCompletedQuestionnaire(MATCHES_PATH);
-  const notice = interestNotice((await searchParams).aviso);
+  const aviso = (await searchParams).aviso;
+  const notice = interestNotice(aviso);
   const result = await getInterestOverview(await createClient());
   if (!result.ok) throw new MatchesUnavailableError();
   const { matches, received, sent } = result.data;
@@ -147,6 +149,7 @@ export default async function MatchesPage({
         </p>
       </div>
 
+      {aviso === "match" ? <Celebrate kind="match" /> : null}
       {notice ? (
         <p
           role="status"
