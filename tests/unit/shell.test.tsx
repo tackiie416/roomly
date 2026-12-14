@@ -291,3 +291,35 @@ describe("Portada con movimiento", () => {
     expect(html).toMatch(/<div aria-hidden="true" class="aurora">/);
   });
 });
+
+// Sesión 109: formularios y cabeceras animados, sin romper nada sin JavaScript.
+describe("Formularios vivos y cabeceras", () => {
+  it("PageTitle conserva el texto exacto del <h1> y la mascota es decorativa", async () => {
+    const { PageTitle } = await import("@/components/ui/page-title");
+    const html = renderToStaticMarkup(
+      <PageTitle title="Tu perfil" mascot="camera">
+        Texto
+      </PageTitle>
+    );
+    expect(html).toMatch(/<h1[^>]*>Tu perfil<\/h1>/);
+    expect(html).toMatch(/<svg aria-hidden="true"[^>]*data-mascot="camera"/);
+  });
+
+  it("las animaciones que pueden coincidir con un clic solo existen con html.js", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    for (const rule of [
+      /html\.js \.card-in \{/,
+      /html\.js \.shake \{/,
+      /html\.js \.pop-in \{/,
+      /html\.js input\[type="checkbox"\]:checked/,
+    ])
+      expect(css).toMatch(rule);
+    expect(css).not.toMatch(/^\.card-in \{/m);
+    expect(css).not.toMatch(/^\.shake \{/m);
+  });
+
+  it("la flecha de los desplegables no entra en el nombre accesible", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toMatch(/summary::before \{[^}]*content: "▸" \/ "";/);
+  });
+});

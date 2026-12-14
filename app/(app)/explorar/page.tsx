@@ -10,6 +10,7 @@ import { InterestActions } from "@/components/interests/interest-actions";
 import { personPath } from "@/lib/interests/paths";
 import { NeighborhoodsAttribution } from "@/components/rooms/neighborhoods-attribution";
 import { Card } from "@/components/ui/card";
+import { PageTitle } from "@/components/ui/page-title";
 
 /**
  * Candidatos compatibles (`/explorar`, Fase 3.5, D13). Guard en la propia
@@ -164,15 +165,14 @@ export default async function ExplorePage({
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:p-8">
       <div>
-        <h1 className="text-xl font-medium">Compañeros compatibles</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
+        <PageTitle title="Compañeros compatibles" mascot="search">
           Personas de tu ciudad con fechas, presupuesto y número de compañeros compatibles
           con los tuyos, ordenadas por compatibilidad. Puedes{" "}
           <Link href={TEST_PATH} className="underline">
             revisar tu test
           </Link>{" "}
           cuando quieras.
-        </p>
+        </PageTitle>
       </div>
 
       {testCompleted ? (

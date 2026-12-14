@@ -6,6 +6,43 @@ próximos pasos.**
 
 ---
 
+## 2026-12-14 — Sesión 109: formularios, campos y cabeceras animados
+
+PR #69 y #70 fusionados con la autorización del propietario (`1718ac8` y
+`65a5688`; CI de `master` en verde). Petición: «los formularios, las
+cabeceras y los campos tienen que ser mucho más animados». Rama
+`claude/formularios-animados`, desde `master` (`65a5688`).
+
+**Hecho**, para todos los formularios a la vez y sin tocar su lógica (CSS
+global en `app/globals.css` y piezas compartidas):
+- Campos: borde violeta al pasar el ratón; al escribir, se elevan con un halo
+  violeta, el cursor es violeta y la etiqueta (o la leyenda) se ilumina.
+- Casillas y opciones: más grandes, con rebote al marcarlas; la opción
+  elegida, en violeta y negrita.
+- `FieldError` y `FormError` entran con una sacudida (el error general, en
+  una caja). Hay clase `.pop-in` para los avisos.
+- `SubmitButton`: destello, clic sonoro y tres puntos que saltan al guardar.
+- `Card` entra deslizándose. Los desplegables giran la flecha, que no entra
+  en el nombre accesible (`content: "▸" / ""`).
+- `components/ui/page-title.tsx`: mascota en una pose propia, titular grande
+  con el mismo texto de antes y una barra de color que se dibuja. Está en
+  perfil, preferencias, ajustes, onboarding (con «Paso 1/2 de 2»), login,
+  explorar, matches, mensajes, tus habitaciones y nueva habitación.
+
+**Problema encontrado y corregido.** Sin JavaScript, la entrada de las
+tarjetas y el rebote de una casilla ya marcada al cargar hacían que Playwright
+nunca diera por quietos el botón o la casilla: 6 E1 sin JavaScript fallaban
+por tiempo. Las animaciones que pueden coincidir con un clic (`.card-in`,
+`.shake`, `.pop-in` y el rebote de las casillas) solo existen con `html.js`.
+Sin JavaScript, la página se ve igual pero quieta. La entrada de las tarjetas
+dura ahora 0,4 s.
+
+**Tests (local).** Unitarios en verde, con 3 nuevos en `shell.test.tsx`:
+`PageTitle`, las reglas solo con JavaScript y la flecha accesible. E1 90/90,
+con axe. Lint, typecheck y formato en verde.
+
+---
+
 ## 2026-12-14 — Sesión 108: búsqueda de habitaciones inmersiva y la mascota en lugar de emojis
 
 Petición del propietario: que la búsqueda de habitaciones tenga la estética

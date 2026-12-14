@@ -15,6 +15,7 @@ import { personPath } from "@/lib/interests/paths";
 import { Card } from "@/components/ui/card";
 import { UndoMatch } from "@/components/chat/undo-match";
 import { conversationPath } from "@/lib/chat/paths";
+import { PageTitle } from "@/components/ui/page-title";
 
 /**
  * Matches e intereses (`/matches`, Fase 5.1). Mismo guard que `/explorar`:
@@ -139,14 +140,13 @@ export default async function MatchesPage({
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-6 sm:p-8">
       <div>
-        <h1 className="text-xl font-medium">Matches</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
+        <PageTitle title="Matches" mascot="heart">
           Cuando dos personas se envían «Me interesa», hacen match. Busca compañeros en{" "}
           <Link href={EXPLORE_PATH} className="underline">
             Explorar
           </Link>
           .
-        </p>
+        </PageTitle>
       </div>
 
       {aviso === "match" ? <Celebrate kind="match" /> : null}

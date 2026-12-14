@@ -705,6 +705,11 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   silenciables y `Celebrate` en el match y en el test. Todo decorativo y como
   mejora progresiva: nunca ocultes contenido sin `html.js`, ni hagas sonar
   nada sin un gesto del usuario o sin respetar el silencio.
+- **Sesión 109** (rama `claude/formularios-animados`, sin merge):
+  formularios vivos con CSS global y `PageTitle` (mascota y titular con el
+  mismo texto). Cualquier animación que se reproduzca al cargar o que pueda
+  coincidir con un clic va bajo `html.js`: sin JavaScript, Playwright (y los
+  usuarios) necesitan elementos quietos.
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni
   modifiques Netlify, Vercel ni Supabase sin autorización.

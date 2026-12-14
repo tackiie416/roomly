@@ -5,6 +5,7 @@ import { ownProfileFormValues } from "@/lib/validation/own-profile-form";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { OwnProfileForm } from "@/components/profile/own-profile-form";
 import { Card } from "@/components/ui/card";
+import { PageTitle } from "@/components/ui/page-title";
 
 /**
  * Perfil propio (`/perfil`, Fase 2.4). Siempre el de la sesión: la ruta no
@@ -20,10 +21,9 @@ export default async function OwnProfilePage() {
     <main className="mx-auto flex min-h-[calc(100vh-65px)] max-w-md flex-col justify-center p-8">
       <Card className="flex flex-col gap-6">
         <div>
-          <h1 className="text-xl font-medium">Tu perfil</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+          <PageTitle title="Tu perfil" mascot="camera">
             Estos datos son tuyos y solo tú puedes cambiarlos.
-          </p>
+          </PageTitle>
         </div>
         {state.status === "incomplete" ? (
           <p className="rounded-[var(--radius)] border border-[var(--border)] p-3 text-sm">

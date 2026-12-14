@@ -8,6 +8,7 @@ import { chatNotice } from "@/lib/chat/notices";
 import { conversationPath } from "@/lib/chat/paths";
 import { chatTime } from "@/lib/chat/format";
 import { Card } from "@/components/ui/card";
+import { PageTitle } from "@/components/ui/page-title";
 
 /**
  * Mensajes (`/mensajes`, Fase 6): las conversaciones abiertas, una por match,
@@ -42,11 +43,10 @@ export default async function MessagesPage({
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:p-8">
       <div>
-        <h1 className="text-xl font-medium">Mensajes</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
+        <PageTitle title="Mensajes" mascot="chat">
           Solo puedes escribir a tus matches. Si alguien deshace el match, el chat se
           cierra para las dos personas.
-        </p>
+        </PageTitle>
       </div>
 
       {notice ? (

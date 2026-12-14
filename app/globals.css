@@ -368,3 +368,171 @@ input:checked + .pick {
 [aria-current="page"] .emoji {
   animation: roomly-wiggle 0.7s ease 0.15s both;
 }
+
+/* ------------------------------------------------------------------
+   Sesión 109: formularios vivos. Se aplica a todos los formularios sin
+   tocar su lógica. Fuera de capas a propósito, para ganar a las utilidades
+   repartidas por los formularios. Con «reducir movimiento», sin
+   desplazamientos (la regla general deja las transiciones en un instante).
+   ------------------------------------------------------------------ */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+    [type="submit"]
+  ):not([type="button"]):not([type="hidden"]),
+select,
+textarea {
+  caret-color: var(--accent);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.25s ease,
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+    [type="submit"]
+  ):not([type="button"]):not([type="hidden"]):hover,
+select:hover,
+textarea:hover {
+  border-color: var(--accent);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+    [type="submit"]
+  ):not([type="button"]):not([type="hidden"]):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 4px rgb(107 43 217 / 0.16),
+    0 10px 24px rgb(23 20 42 / 0.08);
+  transform: translateY(-2px);
+}
+
+/* La etiqueta del campo que se está usando se ilumina. */
+label,
+legend {
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+form div:focus-within > label,
+form fieldset:focus-within > legend {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+/* Casillas y opciones: más grandes, con rebote al marcarlas. */
+@keyframes roomly-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+  height: 1.15rem;
+  width: 1.15rem;
+}
+html.js input[type="checkbox"]:checked,
+html.js input[type="radio"]:checked {
+  animation: roomly-pop 0.35s ease;
+}
+label:has(> input[type="checkbox"]:checked),
+label:has(> input[type="radio"]:checked) {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Errores con una sacudida; avisos de éxito con un «pop». Como el rebote de
+   las casillas y la entrada de las tarjetas, solo con JavaScript (html.js):
+   son animaciones que pueden coincidir con un clic y, sin JavaScript, la
+   página se queda quieta. */
+@keyframes roomly-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+html.js .shake {
+  animation: roomly-shake 0.45s ease;
+}
+@keyframes roomly-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(6px);
+  }
+}
+html.js .pop-in {
+  animation: roomly-pop-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Tarjetas que entran deslizándose al cargar la página. Solo con
+   JavaScript (html.js), como las apariciones al hacer scroll: sin él, la
+   tarjeta aparece quieta (y los formularios sin JavaScript no esperan a
+   que termine ninguna animación). */
+@keyframes roomly-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+}
+html.js .card-in {
+  animation: roomly-card-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Desplegables: la flecha gira. */
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  /* Texto alternativo vacío: la flecha no entra en el nombre accesible. */
+  content: "▸" / "";
+  display: inline-block;
+  margin-right: 0.4em;
+  transition: transform 0.2s ease;
+}
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+/* Barra de color que se dibuja bajo los titulares de página. */
+@keyframes roomly-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+.title-bar {
+  animation: roomly-draw 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+  background: linear-gradient(90deg, var(--accent), #ff6b4a, var(--highlight));
+  border-radius: 9999px;
+  height: 6px;
+  transform-origin: left;
+  width: 72px;
+}
+
+/* «Guardando…» con tres puntos que saltan. */
+.dots > span {
+  animation: roomly-typing 1s infinite;
+  display: inline-block;
+}
+.dots > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.dots > span:nth-child(3) {
+  animation-delay: 0.3s;
+}

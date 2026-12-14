@@ -14,6 +14,7 @@ import { preferencesFormValues } from "@/lib/validation/preferences-form";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { PreferencesForm } from "@/components/onboarding/preferences-form";
 import { Card } from "@/components/ui/card";
+import { PageTitle } from "@/components/ui/page-title";
 
 /**
  * Preferencias de vivienda propias (`/preferencias`, Fase 2.5). Siempre las
@@ -66,12 +67,11 @@ export default async function OwnPreferencesPage() {
     <main className="mx-auto flex min-h-[calc(100vh-65px)] max-w-md flex-col justify-center p-8">
       <Card className="flex flex-col gap-6">
         <div>
-          <h1 className="text-xl font-medium">Tus preferencias de vivienda</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+          <PageTitle title="Tus preferencias de vivienda" mascot="search">
             {completed
               ? "La ciudad es obligatoria. El resto nos ayuda a afinar tus matches."
               : "Todo es opcional hasta que termines de configurar tu cuenta."}
-          </p>
+          </PageTitle>
         </div>
         {!completed ? (
           <p className="rounded-[var(--radius)] border border-[var(--border)] p-3 text-sm">

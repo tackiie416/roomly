@@ -12,6 +12,7 @@ import {
   type PreferencesInitialValues,
 } from "@/components/onboarding/preferences-form";
 import { Card } from "@/components/ui/card";
+import { PageTitle } from "@/components/ui/page-title";
 
 /**
  * Paso 2 del onboarding (`/bienvenida/preferencias`). Solo con perfil y
@@ -68,11 +69,13 @@ export default async function OnboardingPreferencesPage() {
     <main className="mx-auto flex min-h-[calc(100vh-65px)] max-w-md flex-col justify-center p-8">
       <Card className="flex flex-col gap-6">
         <div>
-          <p className="text-xs text-[var(--muted)]">Paso 2 de 2</p>
-          <h1 className="mt-1 text-xl font-medium">Tus preferencias de vivienda</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+          <PageTitle
+            title="Tus preferencias de vivienda"
+            mascot="key"
+            eyebrow="Paso 2 de 2"
+          >
             Solo la ciudad es obligatoria. El resto nos ayuda a afinar tus matches.
-          </p>
+          </PageTitle>
         </div>
         <PreferencesForm
           cities={cities.data}
