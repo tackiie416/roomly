@@ -190,7 +190,8 @@ describe("búsqueda pública", () => {
     const html = await renderSearch();
     expect(publicMock.created).toBeGreaterThan(0);
     expect(serverMock.created).toBe(0);
-    expect(html).toContain("Habitaciones en Barcelona");
+    // Sesión 108: la ciudad va resaltada en su propio <span>.
+    expect(html.replace(/<[^>]+>/g, "")).toContain("Habitaciones en Barcelona");
     expect(html).toContain("Habitación 1");
   });
 

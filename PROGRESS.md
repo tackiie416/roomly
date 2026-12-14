@@ -6,6 +6,37 @@ próximos pasos.**
 
 ---
 
+## 2026-12-14 — Sesión 108: búsqueda de habitaciones inmersiva y la mascota en lugar de emojis
+
+Petición del propietario: que la búsqueda de habitaciones tenga la estética
+de la portada, con inmersión y dinamismo, y que los «emojis» sean la mascota
+haciendo algo. Rama `claude/busqueda-inmersiva`, apilada sobre
+`claude/dinamismo-sonido` (PR #69).
+
+**Hecho.**
+- Mascota: cinco poses nuevas en `components/brand/mascot.tsx`: `search`
+  (lupa), `sleep` (ojos cerrados y «zZ»), `camera`, `shield` y `box`.
+- `/[city]/habitaciones`:
+  - cabecera con aurora, titular grande con la ciudad resaltada y la mascota
+    buscando, más dos mini mascotas con paralaje;
+  - filtros en una tarjeta de cristal que aparece al hacer scroll; campos con
+    borde violeta al pasar o enfocar; «Buscar» en píldora con destello y
+    sonido;
+  - sin resultados, la mascota dormida (mismo texto y `data-testid`);
+  - paginación en píldoras.
+- `PublicRoomCard`: entra en cascada (`revealDelay`) y se inclina con un
+  brillo; el precio va sobre la foto y la foto hace zoom; sin foto, la
+  mascota buscando.
+- Portada: los emojis de las siete tarjetas de funciones y las pegatinas del
+  móvil pasan a ser la mascota en su pose. Las etiquetas de texto (temas del
+  test) conservan su emoji.
+
+**Tests (local).** Unitarios 2138/2138: `public-rooms-pages.test.tsx`
+compara el titular sin etiquetas, porque la ciudad va en un `<span>`. E1
+90/90 y lint, typecheck y formato en verde.
+
+---
+
 ## 2026-12-13 — Sesión 107: vida e interacción (movimiento, sonidos y confeti)
 
 Petición del propietario: «la interfaz sigue viéndose cutre». Quiere

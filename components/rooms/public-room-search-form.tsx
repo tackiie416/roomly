@@ -26,10 +26,10 @@ import { NeighborhoodsAttribution } from "./neighborhoods-attribution";
 
 // Las mismas clases que components/onboarding/form-controls.tsx (que es un
 // módulo de cliente: sus constantes no se pueden importar desde aquí).
-const labelClass = "text-sm font-medium";
+const labelClass = "text-sm font-bold";
 const hintClass = "text-xs text-[var(--muted)]";
 const fieldClass =
-  "mt-1 w-full rounded-[var(--radius)] border border-[var(--border)] bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]";
+  "mt-1 w-full rounded-[var(--radius)] border-2 border-[var(--border)] bg-transparent px-3 py-2.5 text-sm outline-none transition-colors hover:border-[var(--accent)] focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]";
 
 export function PublicRoomSearchForm({
   citySlug,
@@ -199,7 +199,9 @@ export function PublicRoomSearchForm({
 
       {neighborhoods.length > 0 ? (
         <details open={selectedHoods.size > 0}>
-          <summary className={`cursor-pointer ${labelClass}`}>
+          <summary
+            className={`cursor-pointer rounded-full px-1 transition-colors hover:text-[var(--accent)] ${labelClass}`}
+          >
             Barrios{" "}
             <span className={hintClass}>
               {selectedHoods.size > 0
@@ -228,7 +230,9 @@ export function PublicRoomSearchForm({
       ) : null}
 
       <details open={selectedFeatures.size > 0}>
-        <summary className={`cursor-pointer ${labelClass}`}>
+        <summary
+          className={`cursor-pointer rounded-full px-1 transition-colors hover:text-[var(--accent)] ${labelClass}`}
+        >
           Características <span className={hintClass}>(con todas las que marques)</span>
         </summary>
         <fieldset className="mt-2">
@@ -250,7 +254,11 @@ export function PublicRoomSearchForm({
       </details>
 
       <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" className={buttonClasses("cta", "px-6")}>
+        <button
+          type="submit"
+          data-sfx="click"
+          className={buttonClasses("cta", "shine h-12 rounded-full px-8 text-base")}
+        >
           Buscar
         </button>
         <Link href={roomSearchPath(citySlug)} className="text-sm underline">

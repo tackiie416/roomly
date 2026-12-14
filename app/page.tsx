@@ -128,13 +128,16 @@ function PhoneExample() {
   );
 }
 
-/** Pegatinas que flotan alrededor del móvil y se mueven con el ratón. */
-const STICKERS = [
-  { emoji: "🏠", className: "top-6 -left-2 text-4xl", depth: 24 },
-  { emoji: "💜", className: "top-40 -right-2 text-3xl", depth: -18 },
-  { emoji: "🔑", className: "bottom-24 -left-4 text-3xl", depth: 16 },
-  { emoji: "🎉", className: "bottom-6 right-2 text-4xl", depth: -26 },
-  { emoji: "✨", className: "top-0 right-10 text-2xl", depth: 12 },
+/** Mini mascotas que flotan alrededor del móvil y se mueven con el ratón. */
+const STICKERS: {
+  variant: MascotVariant;
+  className: string;
+  depth: number;
+}[] = [
+  { variant: "key", className: "top-4 -left-4 h-16 w-16", depth: 24 },
+  { variant: "chat", className: "top-36 -right-4 h-16 w-16", depth: -18 },
+  { variant: "search", className: "bottom-20 -left-6 h-16 w-16", depth: 16 },
+  { variant: "wave", className: "bottom-2 right-0 h-16 w-16", depth: -26 },
 ];
 
 function Stickers() {
@@ -142,15 +145,15 @@ function Stickers() {
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
       {STICKERS.map((sticker, index) => (
         <span
-          key={sticker.emoji}
+          key={sticker.variant}
           data-parallax={sticker.depth}
           className={`absolute ${sticker.className}`}
         >
           <span
-            className="float inline-block drop-shadow-lg"
+            className="float block drop-shadow-lg"
             style={{ animationDelay: `${index * -1.1}s` }}
           >
-            {sticker.emoji}
+            <Mascot variant={sticker.variant} className="h-full w-full" />
           </span>
         </span>
       ))}
@@ -182,9 +185,7 @@ function Features() {
 
       <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-6">
         <article data-reveal data-tilt className={`${cardBase} md:col-span-4`}>
-          <span className="emoji text-4xl" aria-hidden="true">
-            🧠
-          </span>
+          <Mascot variant="study" className="emoji h-16 w-16 drop-shadow-md" />
           <h3 className="display mt-3 text-3xl">Test de convivencia</h3>
           <p className="mt-2 max-w-md text-[var(--muted)]">
             Una pregunta por pantalla sobre orden, ruido, horarios, visitas y mascotas.
@@ -207,9 +208,7 @@ function Features() {
           style={{ "--reveal-delay": "0.08s" } as React.CSSProperties}
           className={`${cardShape} bg-[var(--brand-dark)] text-white md:col-span-2`}
         >
-          <span className="emoji text-4xl" aria-hidden="true">
-            🎯
-          </span>
+          <Mascot variant="heart" className="emoji h-16 w-16 drop-shadow-md" />
           <h3 className="display mt-3 text-2xl">Compatibilidad explicada</h3>
           <p aria-hidden="true" className="display mt-4 text-6xl text-[var(--highlight)]">
             92%
@@ -220,9 +219,7 @@ function Features() {
         </article>
 
         <article data-reveal data-tilt className={`${cardBase} md:col-span-2`}>
-          <span className="emoji text-4xl" aria-hidden="true">
-            💬
-          </span>
+          <Mascot variant="chat" className="emoji h-16 w-16 drop-shadow-md" />
           <h3 className="display mt-3 text-2xl">Match y chat</h3>
           <div aria-hidden="true" className="mt-4 flex flex-col gap-2 text-sm">
             <span className="self-start rounded-2xl rounded-bl-sm bg-[var(--surface)] px-3 py-2">
@@ -248,9 +245,7 @@ function Features() {
           style={{ "--reveal-delay": "0.08s" } as React.CSSProperties}
           className={`${cardBase} md:col-span-2`}
         >
-          <span className="emoji text-4xl" aria-hidden="true">
-            📸
-          </span>
+          <Mascot variant="camera" className="emoji h-16 w-16 drop-shadow-md" />
           <h3 className="display mt-3 text-2xl">Tu perfil, tu rollo</h3>
           <p className="mt-2 text-sm text-[var(--muted)]">
             Cuéntate en «Sobre ti» y deja tu Instagram si quieres.
@@ -269,9 +264,7 @@ function Features() {
           style={{ "--reveal-delay": "0.16s" } as React.CSSProperties}
           className={`${cardBase} md:col-span-2`}
         >
-          <span className="emoji text-4xl" aria-hidden="true">
-            🏠
-          </span>
+          <Mascot variant="key" className="emoji h-16 w-16 drop-shadow-md" />
           <h3 className="display mt-3 text-2xl">Habitaciones</h3>
           <p className="mt-2 text-sm text-[var(--muted)]">
             Busca por precio, fecha, barrio y lo que necesites. Y publica la tuya.
@@ -284,9 +277,7 @@ function Features() {
         </article>
 
         <article data-reveal data-tilt className={`${cardBase} md:col-span-3`}>
-          <span className="emoji text-4xl" aria-hidden="true">
-            🛡️
-          </span>
+          <Mascot variant="shield" className="emoji h-16 w-16 drop-shadow-md" />
           <h3 className="display mt-3 text-2xl">Tranquilidad</h3>
           <p className="mt-2 text-sm text-[var(--muted)]">
             Nadie te escribe sin match. Bloquea o reporta cuando quieras, y nunca
@@ -300,9 +291,7 @@ function Features() {
           style={{ "--reveal-delay": "0.08s" } as React.CSSProperties}
           className={`${cardBase} md:col-span-3`}
         >
-          <span className="emoji text-4xl" aria-hidden="true">
-            📦
-          </span>
+          <Mascot variant="box" className="emoji h-16 w-16 drop-shadow-md" />
           <h3 className="display mt-3 text-2xl">Tus datos, tuyos</h3>
           <p className="mt-2 text-sm text-[var(--muted)]">
             Descarga todo lo que guardamos de ti o elimina tu cuenta desde Ajustes.

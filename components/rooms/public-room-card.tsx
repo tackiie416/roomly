@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { PublicRoomCard as PublicRoomCardData } from "@/lib/services/room-search";
 import { publicRoomPath } from "@/lib/validation/room-search";
+import { Mascot } from "@/components/brand/mascot";
 
 /**
  * Tarjeta de la búsqueda pública (Fase 4.4). Muestra solo el DTO de lista
@@ -11,6 +12,9 @@ import { publicRoomPath } from "@/lib/validation/room-search";
  * La foto va con `<img>` y no con `next/image`: la URL firmada caduca y la
  * optimización la guardaría en su caché más tiempo del que vale (como en
  * `/habitaciones/[id]/fotos`).
+ *
+ * Sesión 108: entra en cascada (`revealDelay`), se inclina hacia el cursor,
+ * lleva el precio sobre la foto y, sin foto, la mascota buscando.
  */
 
 /** `AAAA-MM-DD` → fecha en español, sin depender de la zona horaria del servidor. */
@@ -38,33 +42,49 @@ export function bedroomsText(count: number): string {
 export function PublicRoomCard({
   room,
   citySlug,
+  revealDelay = 0,
 }: {
   room: PublicRoomCardData;
   citySlug: string;
+  /** Retardo de la entrada al hacer scroll (segundos), para la cascada. */
+  revealDelay?: number;
 }) {
   const location = [room.neighborhood, room.city].filter(Boolean).join(", ");
   return (
-    <li>
+    <li
+      data-reveal
+      style={{ "--reveal-delay": `${revealDelay}s` } as React.CSSProperties}
+    >
       <article
-        className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-raised)]"
+        data-tilt
+        className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-card)] hover:-translate-y-1"
         data-testid="public-room-card"
       >
-        {room.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element -- URL firmada que caduca: ver el comentario del componente.
-          <img
-            src={room.cover.url}
-            alt=""
-            className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            loading="lazy"
-            referrerPolicy="no-referrer"
-          />
-        ) : (
-          <div className="flex aspect-[4/3] w-full items-center justify-center bg-[var(--surface)] text-xs text-[var(--muted)]">
-            Sin foto
-          </div>
-        )}
+        <div className="relative overflow-hidden">
+          {room.cover ? (
+            // eslint-disable-next-line @next/next/no-img-element -- URL firmada que caduca: ver el comentario del componente.
+            <img
+              src={room.cover.url}
+              alt=""
+              className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-110"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+            />
+          ) : (
+            <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-[var(--surface)] to-[var(--card)] text-xs font-semibold text-[var(--muted)]">
+              <Mascot variant="search" className="emoji h-20 w-20" />
+              Sin foto
+            </div>
+          )}
+          <span
+            aria-hidden="true"
+            className="absolute top-3 left-3 rounded-full bg-[var(--brand-dark)]/90 px-3 py-1 text-sm font-extrabold text-white shadow-[var(--shadow-card)] backdrop-blur transition-transform group-hover:scale-110"
+          >
+            {formatEuros(room.priceMonth)}
+          </span>
+        </div>
         <div className="flex flex-1 flex-col gap-2 p-4">
-          <h2 className="font-semibold">
+          <h2 className="display text-xl">
             <Link
               href={publicRoomPath(citySlug, room.id)}
               className="text-[var(--foreground)] hover:text-[var(--accent)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
