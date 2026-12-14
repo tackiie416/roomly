@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon, type IconName } from "@/components/ui/icon";
 import Link from "next/link";
 import { useActionState, useState, type ChangeEvent, type ReactNode } from "react";
 import {
@@ -40,17 +41,17 @@ const initialState: QuestionnaireFormState = {};
 
 /** Tema de cada categoría: solo presentación (los ids y la puntuación no cambian). */
 export const CATEGORY_THEME: Readonly<
-  Record<QuestionCategory, { emoji: string; title: string }>
+  Record<QuestionCategory, { icon: IconName; title: string }>
 > = {
-  cleanliness: { emoji: "🧽", title: "Orden y limpieza" },
-  schedules: { emoji: "🌙", title: "Horarios" },
-  noise: { emoji: "🔊", title: "Ruido" },
-  parties: { emoji: "🎉", title: "Fiestas" },
-  guests: { emoji: "🛋️", title: "Visitas" },
-  smoking: { emoji: "🚬", title: "Fumar en casa" },
-  pets: { emoji: "🐾", title: "Mascotas" },
-  study: { emoji: "📚", title: "Estudio en casa" },
-  personality: { emoji: "💬", title: "Forma de convivir" },
+  cleanliness: { icon: "broom", title: "Orden y limpieza" },
+  schedules: { icon: "moon", title: "Horarios" },
+  noise: { icon: "volume", title: "Ruido" },
+  parties: { icon: "party", title: "Fiestas" },
+  guests: { icon: "sofa", title: "Visitas" },
+  smoking: { icon: "smoke", title: "Fumar en casa" },
+  pets: { icon: "paw", title: "Mascotas" },
+  study: { icon: "book", title: "Estudio en casa" },
+  personality: { icon: "chat", title: "Forma de convivir" },
 };
 
 /** Cada pantalla del test: ocupa el alto visible y encaja al desplazarse. */
@@ -170,7 +171,7 @@ function QuestionList({
             href={exitHref}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg font-bold text-[var(--muted)] hover:bg-[var(--surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
-            <span aria-hidden="true">✕</span>
+            <Icon name="close" className="h-[18px] w-[18px]" />
             <span className="sr-only">Salir del test sin guardar</span>
           </Link>
           <div
@@ -192,9 +193,10 @@ function QuestionList({
           >
             {answeredCount}/{questions.length}
           </span>
-          <span aria-hidden="true" className="text-lg">
-            {done ? "🏁" : percent >= 50 ? "🔥" : "🚀"}
-          </span>
+          <Icon
+            name={done ? "flag" : percent >= 50 ? "sparkles" : "rocket"}
+            className="h-[18px] w-[18px] shrink-0 text-[var(--accent)]"
+          />
           <button
             type="submit"
             className="shrink-0 rounded-full bg-[var(--brand-dark)] px-3 py-2 text-xs font-bold text-white hover:bg-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
@@ -241,13 +243,15 @@ function QuestionList({
                 {index + 1}. {question.text}
               </legend>
               <div aria-hidden="true" className="flex items-center gap-2">
-                <span className="emoji text-4xl">{theme.emoji}</span>
+                <span className="emoji flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--surface)] text-[var(--accent)]">
+                  <Icon name={theme.icon} className="h-6 w-6" />
+                </span>
                 <span className="text-xs font-extrabold tracking-widest text-[var(--accent)] uppercase">
                   {theme.title} · {index + 1}/{questions.length}
                 </span>
                 {answered ? (
-                  <span className="ml-auto rounded-full bg-[var(--highlight)] px-2.5 py-0.5 text-xs font-extrabold text-[var(--brand-dark)]">
-                    ✓
+                  <span className="ml-auto rounded-full bg-[var(--highlight)] p-1 text-[var(--brand-dark)]">
+                    <Icon name="check" className="h-3.5 w-3.5" strokeWidth={2.6} />
                   </span>
                 ) : null}
               </div>

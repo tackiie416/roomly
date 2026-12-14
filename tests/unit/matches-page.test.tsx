@@ -86,7 +86,7 @@ describe("/matches", () => {
     expect(html).toContain("Match Uno");
     expect(html).toContain("77%");
     expect(html).toContain("Match desde el 21 de noviembre");
-    expect(html).toContain("✓ Tenéis un match");
+    expect(html).toMatch(/data-icon="check"[^]*?Tenéis un match/);
     // Fase 6: chat del match y deshacer.
     expect(html).toContain('href="/mensajes/c0000000-0000-4000-8000-000000000001"');
     expect(html).toContain("Abrir chat");

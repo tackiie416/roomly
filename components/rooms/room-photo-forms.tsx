@@ -74,7 +74,7 @@ export function RoomPhotoUploadForm({ roomId }: { roomId: string }) {
       </div>
       <FormError message={state.formError} />
       {state.success && !tooLarge ? (
-        <p role="status" className="text-sm text-green-700">
+        <p role="status" className="pop-in text-sm font-medium text-[var(--success)]">
           {state.success}
         </p>
       ) : null}

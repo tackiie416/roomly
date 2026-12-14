@@ -43,14 +43,27 @@
   --danger: #b91c1c;
   --radius: 14px;
   --radius-lg: 28px;
-  --shadow-card: 0 1px 2px rgb(23 20 42 / 0.05), 0 8px 24px rgb(23 20 42 / 0.06);
-  --shadow-raised: 0 18px 48px rgb(23 20 42 / 0.16);
+  /* Éxito (validación en tiempo real, sesión 111): 5,0:1 sobre blanco. */
+  --success: #15803d;
+  /* Sombras en capas (sesión 111): un borde de luz, una sombra corta y otra
+     larga muy suave, como en los productos «premium». */
+  --shadow-card:
+    0 0 0 1px rgb(23 20 42 / 0.02), 0 1px 2px rgb(23 20 42 / 0.05),
+    0 12px 32px -12px rgb(23 20 42 / 0.12);
+  --shadow-raised:
+    0 0 0 1px rgb(23 20 42 / 0.03), 0 2px 4px rgb(23 20 42 / 0.05),
+    0 28px 64px -20px rgb(23 20 42 / 0.28);
+  --ring: 0 0 0 4px rgb(107 43 217 / 0.18);
+  /* Curva única de las transiciones: rápida al empezar y suave al final. */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 /* Algunos navegadores pintan las opciones con los colores del <select>. */
@@ -91,6 +104,9 @@ input[type="radio"] {
 body {
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01", "ss03";
+  text-rendering: optimizeLegibility;
   /* Sesión 91: un texto de usuario sin espacios (un enlace pegado en la
      descripción, la bio o el título) desbordaba la página en móvil. Con
      `anywhere` el navegador lo parte solo cuando no cabe, también dentro de
@@ -104,6 +120,7 @@ body {
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 0.98;
+  text-wrap: balance;
 }
 
 /* Palabra resaltada con un trazo de marcador lima detrás. */
@@ -401,9 +418,9 @@ select:focus-visible,
 textarea:focus-visible {
   border-color: var(--accent);
   box-shadow:
-    0 0 0 4px rgb(107 43 217 / 0.16),
+    var(--ring),
     0 10px 24px rgb(23 20 42 / 0.08);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 /* La etiqueta del campo que se está usando se ilumina. */
@@ -535,4 +552,189 @@ details[open] > summary::before {
 }
 .dots > span:nth-child(3) {
   animation-delay: 0.3s;
+}
+
+/* ------------------------------------------------------------------------
+   Sesión 111: acabado «premium» y onboarding guiado.
+   - Foco de teclado igual en todo el sitio: anillo violeta con separación,
+     también en enlaces y botones que no traen su propio anillo.
+   - Fondo con un degradado muy sutil arriba (decorativo, fijo).
+   - Validación en tiempo real: el estado lo pone components/onboarding/
+     live-validation.ts en el contenedor del campo (`data-state`), solo
+     después de que la persona haya tocado el campo.
+   - Pasos del onboarding: entrada suave y barra de progreso que avanza
+     desde el paso anterior. Todo bajo html.js: sin JavaScript la página se
+     queda quieta.
+   ------------------------------------------------------------------------ */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+body::before {
+  background:
+    radial-gradient(60rem 28rem at 12% -8%, rgb(107 43 217 / 0.07), transparent 70%),
+    radial-gradient(50rem 24rem at 92% -6%, rgb(255 107 74 / 0.06), transparent 70%);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+  z-index: -1;
+}
+
+::selection {
+  background: var(--highlight);
+  color: var(--brand-dark);
+}
+
+/* Un fieldset mide por defecto lo que su contenido más ancho (min-content):
+   dos fechas lado a lado desbordaban el móvil. */
+fieldset {
+  min-inline-size: 0;
+}
+
+/* Contenedor de un campo con validación en tiempo real. */
+[data-field] {
+  position: relative;
+}
+[data-field][data-state="invalid"] :is(input, select, textarea) {
+  border-color: var(--danger);
+}
+[data-field][data-state="invalid"] :is(input, select, textarea):focus-visible {
+  box-shadow: 0 0 0 4px rgb(185 28 28 / 0.14);
+}
+[data-field][data-state="valid"] :is(input, select, textarea) {
+  border-color: var(--success);
+}
+.field-ok {
+  color: var(--success);
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0.85rem;
+  top: 2.45rem;
+  transform: scale(0.6);
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.25s var(--ease);
+}
+[data-field][data-state="valid"] > .field-ok {
+  opacity: 1;
+  transform: scale(1);
+}
+.field-live:empty {
+  display: none;
+}
+
+/* Tarjetas de opción (radios grandes): toda la tarjeta es la etiqueta. */
+.choice {
+  align-items: center;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: flex;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  transition:
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    transform 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+.choice:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
+}
+.choice:has(input:focus-visible) {
+  box-shadow: var(--ring);
+  border-color: var(--accent);
+}
+.choice:has(input:checked) {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+.choice-icon {
+  align-items: center;
+  background: var(--surface);
+  border-radius: 12px;
+  color: var(--accent);
+  display: flex;
+  flex-shrink: 0;
+  height: 2.5rem;
+  justify-content: center;
+  transition:
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+  width: 2.5rem;
+}
+.choice:has(input:checked) .choice-icon {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* Bloques del formulario largo (preferencias). */
+.form-section {
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 6px);
+  padding: 1.1rem;
+  transition:
+    border-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.form-section:focus-within {
+  border-color: rgb(107 43 217 / 0.45);
+  box-shadow: 0 12px 32px -18px rgb(107 43 217 / 0.45);
+}
+
+/* Campo con unidad («€») dentro. */
+.with-unit {
+  position: relative;
+}
+.with-unit > input {
+  padding-right: 2.25rem;
+}
+.with-unit > .unit {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  pointer-events: none;
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Pasos del onboarding. */
+@keyframes roomly-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+html.js .step-in {
+  animation: roomly-step-in 0.5s var(--ease) both;
+}
+@keyframes roomly-progress {
+  from {
+    width: var(--from);
+  }
+}
+.step-progress {
+  background: linear-gradient(90deg, var(--accent), #ff6b4a);
+  border-radius: 9999px;
+  height: 100%;
+  transition: width 0.6s var(--ease);
+}
+html.js .step-progress {
+  animation: roomly-progress 0.9s var(--ease) 0.15s both;
+}
+
+/* La flecha del botón principal avanza al pasar el ratón. */
+.arrow-nudge {
+  transition: transform 0.2s var(--ease);
+}
+:is(a, button):hover > .arrow-nudge {
+  transform: translateX(3px);
 }

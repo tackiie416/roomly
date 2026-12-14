@@ -1,5 +1,6 @@
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { AppNavLinks } from "@/components/app-nav-links";
+import type { IconName } from "@/components/ui/icon";
 
 /**
  * Navegación del shell autenticado (Fase 2.7), en `app/(app)/layout.tsx`.
@@ -15,20 +16,25 @@ import { AppNavLinks } from "@/components/app-nav-links";
  * «Cerrar sesión» es el `SignOutButton` de 2.2 (`signOut`).
  *
  * Sesión 106: estilo de app de móvil. Las cinco secciones principales van en
- * una barra inferior fija con emoji (en el ordenador, en la barra de arriba);
+ * una barra inferior fija con icono (emoji hasta la sesión 111) (en el ordenador, en la barra de arriba);
  * Test, Preferencias, Ajustes y «Cerrar sesión», en fichas arriba. Un solo
  * `<nav>`, sin JavaScript para abrir nada: todo sigue siendo un enlace.
  */
 export const APP_NAV_LINKS = [
-  { href: "/explorar", label: "Explorar", emoji: "🔥", primary: true },
-  { href: "/matches", label: "Matches", emoji: "💜", primary: true },
-  { href: "/mensajes", label: "Mensajes", emoji: "💬", primary: true },
-  { href: "/test", label: "Test", emoji: "🧠", primary: false },
-  { href: "/habitaciones", label: "Habitaciones", emoji: "🏠", primary: true },
-  { href: "/perfil", label: "Perfil", emoji: "😎", primary: true },
-  { href: "/preferencias", label: "Preferencias", emoji: "🎯", primary: false },
-  { href: "/ajustes", label: "Ajustes", emoji: "⚙️", primary: false },
-] as const;
+  { href: "/explorar", label: "Explorar", icon: "compass", primary: true },
+  { href: "/matches", label: "Matches", icon: "heart", primary: true },
+  { href: "/mensajes", label: "Mensajes", icon: "chat", primary: true },
+  { href: "/test", label: "Test", icon: "spark", primary: false },
+  { href: "/habitaciones", label: "Habitaciones", icon: "home", primary: true },
+  { href: "/perfil", label: "Perfil", icon: "user", primary: true },
+  { href: "/preferencias", label: "Preferencias", icon: "target", primary: false },
+  { href: "/ajustes", label: "Ajustes", icon: "settings", primary: false },
+] as const satisfies ReadonlyArray<{
+  href: string;
+  label: string;
+  icon: IconName;
+  primary: boolean;
+}>;
 
 const PRIMARY = APP_NAV_LINKS.filter((link) => link.primary);
 const SECONDARY = APP_NAV_LINKS.filter((link) => !link.primary);

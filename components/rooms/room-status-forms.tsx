@@ -80,7 +80,7 @@ export function RoomStatusForms({
       </div>
       <FormError message={state.formError} />
       {state.success ? (
-        <p role="status" className="text-sm text-green-700">
+        <p role="status" className="pop-in text-sm font-medium text-[var(--success)]">
           {state.success}
         </p>
       ) : null}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button";
 import { Mascot, type MascotVariant } from "@/components/brand/mascot";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { ROOM_SEARCH_PARAMS as P, roomSearchPath } from "@/lib/validation/room-search";
 
 /**
@@ -24,16 +25,16 @@ const field =
   "w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-base outline-none transition-shadow focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]";
 
 /** Lo que mide el test (las categorías reales del cuestionario). */
-const TOPICS = [
-  "🧽 Orden y limpieza",
-  "🔊 Ruido",
-  "🌙 Horarios",
-  "🎉 Fiestas",
-  "🛋️ Visitas",
-  "🐾 Mascotas",
-  "📚 Estudio en casa",
-  "🚬 Fumar en casa",
-  "💬 Forma de convivir",
+const TOPICS: { icon: IconName; label: string }[] = [
+  { icon: "broom", label: "Orden y limpieza" },
+  { icon: "volume", label: "Ruido" },
+  { icon: "moon", label: "Horarios" },
+  { icon: "party", label: "Fiestas" },
+  { icon: "sofa", label: "Visitas" },
+  { icon: "paw", label: "Mascotas" },
+  { icon: "book", label: "Estudio en casa" },
+  { icon: "smoke", label: "Fumar en casa" },
+  { icon: "chat", label: "Forma de convivir" },
 ];
 
 const STEPS: { title: string; text: string; mascot: MascotVariant }[] = [
@@ -69,10 +70,12 @@ function Topics({ hidden = false }: { hidden?: boolean }) {
     <ul aria-hidden={hidden || undefined} className="flex shrink-0 gap-3 pr-3">
       {TOPICS.map((topic) => (
         <li
-          key={topic}
-          className="rounded-full border border-[var(--border)] bg-[var(--card)] px-4 py-2 text-sm font-semibold whitespace-nowrap shadow-[var(--shadow-card)] transition-transform hover:-translate-y-1 hover:-rotate-2 hover:border-[var(--accent)]"
+          key={topic.label}
+          data-topic={topic.label}
+          className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] px-4 py-2 text-sm font-semibold whitespace-nowrap shadow-[var(--shadow-card)] transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-[var(--accent)]"
         >
-          {topic}
+          <Icon name={topic.icon} className="h-4 w-4 text-[var(--accent)]" />
+          {topic.label}
         </li>
       ))}
     </ul>
@@ -108,16 +111,28 @@ function PhoneExample() {
             Por qué encajáis
           </p>
           <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold">
-            <li className="rounded-full bg-[var(--surface)] px-2.5 py-1">🧽 Orden</li>
-            <li className="rounded-full bg-[var(--surface)] px-2.5 py-1">🌙 Horarios</li>
-            <li className="rounded-full bg-[var(--surface)] px-2.5 py-1">🔊 Ruido</li>
+            <li className="inline-flex items-center gap-1 rounded-full bg-[var(--surface)] px-2.5 py-1">
+              <Icon name="broom" className="h-3.5 w-3.5" />
+              Orden
+            </li>
+            <li className="inline-flex items-center gap-1 rounded-full bg-[var(--surface)] px-2.5 py-1">
+              <Icon name="moon" className="h-3.5 w-3.5" />
+              Horarios
+            </li>
+            <li className="inline-flex items-center gap-1 rounded-full bg-[var(--surface)] px-2.5 py-1">
+              <Icon name="volume" className="h-3.5 w-3.5" />
+              Ruido
+            </li>
           </ul>
           <div className="mt-4 rounded-full bg-[var(--brand-dark)] py-2 text-center text-sm font-bold text-white">
-            Me interesa 💜
+            Me interesa
           </div>
         </div>
         <div className="mt-3 rounded-[22px] bg-[var(--card)] p-3 text-xs shadow-[var(--shadow-card)]">
-          <p className="font-bold">¡Es un match! 🎉</p>
+          <p className="flex items-center gap-1.5 font-bold">
+            <Icon name="sparkles" className="h-4 w-4 text-[var(--accent)]" />
+            ¡Es un match!
+          </p>
           <p className="text-[var(--muted)]">Ya podéis hablar por el chat.</p>
         </div>
       </div>
@@ -198,7 +213,7 @@ function Features() {
                 style={{ width: "72%" }}
               />
             </div>
-            <span className="text-sm font-extrabold">21/29 🔥</span>
+            <span className="text-sm font-extrabold">21/29</span>
           </div>
         </article>
 
@@ -223,7 +238,7 @@ function Features() {
           <h3 className="display mt-3 text-2xl">Match y chat</h3>
           <div aria-hidden="true" className="mt-4 flex flex-col gap-2 text-sm">
             <span className="self-start rounded-2xl rounded-bl-sm bg-[var(--surface)] px-3 py-2">
-              ¿Quedamos para ver el piso? 🏠
+              ¿Quedamos para ver el piso?
             </span>
             <span className="self-end rounded-2xl rounded-br-sm bg-[var(--accent)] px-3 py-2 text-white">
               ¡Claro! ¿El sábado?
@@ -254,7 +269,8 @@ function Features() {
             aria-hidden="true"
             className="mt-4 inline-flex rounded-full border-2 border-[var(--border)] px-3 py-1.5 text-sm font-bold transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
           >
-            📸 @tu.usuario
+            <Icon name="camera" className="mr-1.5 h-4 w-4" />
+            @tu.usuario
           </span>
         </article>
 
@@ -270,9 +286,18 @@ function Features() {
             Busca por precio, fecha, barrio y lo que necesites. Y publica la tuya.
           </p>
           <div aria-hidden="true" className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
-            <span className="rounded-full bg-[var(--surface)] px-3 py-1">💶 450 €</span>
-            <span className="rounded-full bg-[var(--surface)] px-3 py-1">📍 Gràcia</span>
-            <span className="rounded-full bg-[var(--surface)] px-3 py-1">🐾 Sí</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--surface)] px-3 py-1">
+              <Icon name="euro" className="h-4 w-4" />
+              450 €
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--surface)] px-3 py-1">
+              <Icon name="pin" className="h-4 w-4" />
+              Gràcia
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--surface)] px-3 py-1">
+              <Icon name="paw" className="h-4 w-4" />
+              Sí
+            </span>
           </div>
         </article>
 
@@ -320,7 +345,8 @@ export default function HomePage() {
         <section className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-[var(--surface)] px-3 py-1 text-sm font-bold text-[var(--accent)]">
-              📍 Based in Barcelona
+              <Icon name="pin" className="h-4 w-4" />
+              Based in Barcelona
             </p>
             <h1 className="display mt-5 text-5xl sm:text-7xl">
               Encuentra habitación y compañeros con los que{" "}

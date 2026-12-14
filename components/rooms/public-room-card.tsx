@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { NeighborhoodCover } from "@/components/rooms/neighborhood-cover";
 import type { PublicRoomCard as PublicRoomCardData } from "@/lib/services/room-search";
 import { publicRoomPath } from "@/lib/validation/room-search";
-import { Mascot } from "@/components/brand/mascot";
 
 /**
  * Tarjeta de la búsqueda pública (Fase 4.4). Muestra solo el DTO de lista
@@ -71,9 +71,14 @@ export function PublicRoomCard({
               referrerPolicy="no-referrer"
             />
           ) : (
-            <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-[var(--surface)] to-[var(--card)] text-xs font-semibold text-[var(--muted)]">
-              <Mascot variant="search" className="emoji h-20 w-20" />
-              Sin foto
+            <div className="relative aspect-[4/3] w-full">
+              <NeighborhoodCover
+                name={room.neighborhood ?? room.city ?? ""}
+                className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105"
+              />
+              <span className="absolute right-3 bottom-3 rounded-full bg-[var(--card)]/90 px-2.5 py-1 text-xs font-semibold text-[var(--muted)] backdrop-blur">
+                Sin foto
+              </span>
             </div>
           )}
           <span

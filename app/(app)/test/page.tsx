@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 import { OWN_PROFILE_PATH, requireQuestionnaire } from "@/lib/auth/session";
 import { EXPLORE_PATH, TEST_PATH } from "@/lib/auth/destination";
@@ -38,10 +39,17 @@ export default async function TestPage() {
         </p>
         <h1 className="display mt-2 text-4xl sm:text-5xl">Test de convivencia</h1>
         <ul className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
-          <li className="rounded-full bg-white/10 px-3 py-1">⏱️ Unos minutos</li>
-          <li className="rounded-full bg-white/10 px-3 py-1">❓ {total} preguntas</li>
-          <li className="rounded-full bg-white/10 px-3 py-1">
-            ✌️ Sin respuestas buenas ni malas
+          <li className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
+            <Icon name="calendar" className="h-3.5 w-3.5" />
+            Unos minutos
+          </li>
+          <li className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
+            <Icon name="help" className="h-3.5 w-3.5" />
+            {total} preguntas
+          </li>
+          <li className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
+            <Icon name="sparkles" className="h-3.5 w-3.5" />
+            Sin respuestas buenas ni malas
           </li>
         </ul>
       </header>

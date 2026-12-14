@@ -6,13 +6,11 @@ import {
   listNeighborhoods,
   listUniversities,
 } from "@/lib/services/reference-data";
-import { SignOutButton } from "@/components/auth/sign-out-button";
 import {
   PreferencesForm,
   type PreferencesInitialValues,
 } from "@/components/onboarding/preferences-form";
-import { Card } from "@/components/ui/card";
-import { PageTitle } from "@/components/ui/page-title";
+import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
 
 /**
  * Paso 2 del onboarding (`/bienvenida/preferencias`). Solo con perfil y
@@ -66,27 +64,18 @@ export default async function OnboardingPreferencesPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-65px)] max-w-md flex-col justify-center p-8">
-      <Card className="flex flex-col gap-6">
-        <div>
-          <PageTitle
-            title="Tus preferencias de vivienda"
-            mascot="key"
-            eyebrow="Paso 2 de 2"
-          >
-            Solo la ciudad es obligatoria. El resto nos ayuda a afinar tus matches.
-          </PageTitle>
-        </div>
-        <PreferencesForm
-          cities={cities.data}
-          universities={universities.data}
-          neighborhoods={neighborhoods.data}
-          initialValues={initialValues}
-        />
-      </Card>
-      <div className="mt-4 self-center">
-        <SignOutButton />
-      </div>
-    </main>
+    <OnboardingShell
+      step={1}
+      title="Tu casa ideal"
+      mascot="key"
+      description="Solo la ciudad es obligatoria. El resto nos ayuda a afinar tus matches."
+    >
+      <PreferencesForm
+        cities={cities.data}
+        universities={universities.data}
+        neighborhoods={neighborhoods.data}
+        initialValues={initialValues}
+      />
+    </OnboardingShell>
   );
 }

@@ -208,7 +208,7 @@ describe("/explorar: «Me interesa» (Fase 5.1)", () => {
     );
     expect(html).toContain("Te ha mostrado interés");
     expect(html).toContain("Hacer match");
-    expect(html).toContain("✓ Tenéis un match");
+    expect(html).toMatch(/data-icon="check"[^]*?Tenéis un match/);
     // Sin la página 1 en el formulario.
     expect(html).not.toContain('name="pagina"');
   });
