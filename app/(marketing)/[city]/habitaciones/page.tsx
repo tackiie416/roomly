@@ -14,6 +14,7 @@ import {
 import { NeighborhoodsAttribution } from "@/components/rooms/neighborhoods-attribution";
 import { PublicRoomCard } from "@/components/rooms/public-room-card";
 import { PublicRoomSearchForm } from "@/components/rooms/public-room-search-form";
+import { Mascot } from "@/components/brand/mascot";
 
 /**
  * Búsqueda pública de habitaciones de una ciudad (`/[city]/habitaciones`,
@@ -34,6 +35,11 @@ import { PublicRoomSearchForm } from "@/components/rooms/public-room-search-form
  * `noindex, follow`, para no indexar combinaciones infinitas como páginas
  * distintas. Solo se indexan ciudades activas (las demás son 404) y con
  * alguna habitación publicada: sin páginas vacías.
+ *
+ * Sesión 108: la misma estética que la portada (fondo vivo, titular grande,
+ * la mascota buscando y mini mascotas que siguen al ratón, tarjetas que se
+ * inclinan y entran en cascada, y la mascota dormida si no hay resultados).
+ * Todo decorativo (`aria-hidden`) y sin JavaScript funciona igual.
  */
 
 export const dynamic = "force-dynamic";
@@ -92,106 +98,154 @@ export default async function PublicRoomSearchPage(props: PageProps) {
   const { city, neighborhoods, outcome } = result.data;
 
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          Habitaciones en {city.name}
-        </h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Anuncios publicados. De cada habitación mostramos el barrio y la ciudad, nunca
-          la dirección exacta.
-        </p>
+    <main className="flex flex-col gap-6 pb-10">
+      <div className="relative isolate overflow-hidden">
+        <div aria-hidden="true" className="aurora">
+          <span className="top-[-30%] left-[-10%] h-[380px] w-[380px] bg-[var(--accent)]" />
+          <span
+            className="top-[-10%] right-[-8%] h-[320px] w-[320px] bg-[#ff6b4a]"
+            style={{ animationDelay: "-7s" }}
+          />
+          <span
+            className="bottom-[-40%] left-[40%] h-[300px] w-[300px] bg-[var(--highlight)]"
+            style={{ animationDelay: "-13s" }}
+          />
+        </div>
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-6 px-4 pt-10 pb-4 sm:px-6 md:grid-cols-[1fr_auto]">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-[var(--card)]/80 px-3 py-1 text-sm font-bold text-[var(--accent)] shadow-[var(--shadow-card)]">
+              Based in Barcelona
+            </p>
+            <h1 className="display mt-4 text-5xl sm:text-6xl">
+              Habitaciones en <span className="marker">{city.name}</span>
+              <span className="text-[var(--accent)]">.</span>
+            </h1>
+            <p className="mt-3 max-w-xl text-[var(--muted)]">
+              Anuncios publicados. De cada habitación mostramos el barrio y la ciudad,
+              nunca la dirección exacta.
+            </p>
+          </div>
+          <div aria-hidden="true" className="relative hidden h-44 w-56 md:block">
+            <span data-parallax="18" className="absolute top-0 left-0">
+              <Mascot variant="key" className="float h-14 w-14" />
+            </span>
+            <span data-parallax="-22" className="absolute right-0 bottom-2">
+              <Mascot variant="heart" className="float h-14 w-14" />
+            </span>
+            <span className="absolute inset-0 flex items-center justify-center">
+              <Mascot variant="search" className="float h-40 w-40 drop-shadow-xl" />
+            </span>
+          </div>
+        </div>
       </div>
 
-      <section className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-5 shadow-[var(--shadow-card)] sm:p-6">
-        <PublicRoomSearchForm
-          citySlug={city.slug}
-          neighborhoods={neighborhoods}
-          filters={outcome.kind === "results" ? outcome.filters : null}
-        />
-      </section>
-
-      {outcome.kind === "invalid" ? (
-        <div
-          role="alert"
-          className="rounded-[var(--radius)] border border-[var(--border)] p-4 text-sm"
-          data-testid="search-invalid"
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 sm:px-6">
+        <section
+          data-reveal
+          className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)]/90 p-5 shadow-[var(--shadow-raised)] backdrop-blur sm:p-6"
         >
-          <p className="font-medium">Algún filtro de la búsqueda no es válido.</p>
-          <ul className="mt-1 list-disc pl-5">
-            {Object.values(outcome.fieldErrors)
-              .flat()
-              .map((message) => (
-                <li key={message}>{message}</li>
-              ))}
-          </ul>
-          <p className="mt-2">
-            Revisa los filtros o{" "}
-            <Link href={roomSearchPath(city.slug)} className="underline">
-              empieza una búsqueda nueva
-            </Link>
-            .
-          </p>
-        </div>
-      ) : (
-        <section aria-labelledby="results-title" className="flex flex-col gap-4">
-          <h2 id="results-title" className="sr-only">
-            Resultados
-          </h2>
-          {outcome.coversUnavailable ? (
-            <p role="status" className="text-sm text-[var(--muted)]">
-              No hemos podido cargar las fotos. Recarga la página en un momento.
-            </p>
-          ) : null}
-
-          {outcome.rooms.length === 0 ? (
-            <p className="text-sm text-[var(--muted)]" data-testid="search-empty">
-              {outcome.filters.cursor
-                ? "No hay más habitaciones con estos filtros."
-                : hasRoomSearchFilters(outcome.filters)
-                  ? "No hay habitaciones publicadas con estos filtros."
-                  : `Todavía no hay habitaciones publicadas en ${city.name}.`}
-            </p>
-          ) : (
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {outcome.rooms.map((room) => (
-                <PublicRoomCard key={room.id} room={room} citySlug={city.slug} />
-              ))}
-            </ul>
-          )}
-
-          {outcome.rooms.length > 0 ? (
-            <p className="text-xs text-[var(--muted)]">
-              Los enlaces de las fotos caducan a los 10 minutos. Si dejan de verse,
-              recarga la página.
-            </p>
-          ) : null}
-
-          <nav aria-label="Páginas" className="flex flex-wrap gap-4 text-sm">
-            {outcome.filters.cursor ? (
-              <Link
-                href={roomSearchHref(city.slug, { ...outcome.filters, cursor: null })}
-                className="underline"
-              >
-                Volver a la primera página
-              </Link>
-            ) : null}
-            {outcome.nextCursor ? (
-              <Link
-                href={roomSearchHref(city.slug, outcome.filters, outcome.nextCursor)}
-                className="underline"
-                rel="next"
-              >
-                Página siguiente
-              </Link>
-            ) : null}
-          </nav>
-
-          {outcome.rooms.some((room) => room.neighborhood) ? (
-            <NeighborhoodsAttribution />
-          ) : null}
+          <PublicRoomSearchForm
+            citySlug={city.slug}
+            neighborhoods={neighborhoods}
+            filters={outcome.kind === "results" ? outcome.filters : null}
+          />
         </section>
-      )}
+
+        {outcome.kind === "invalid" ? (
+          <div
+            role="alert"
+            className="rounded-[var(--radius)] border border-[var(--border)] p-4 text-sm"
+            data-testid="search-invalid"
+          >
+            <p className="font-medium">Algún filtro de la búsqueda no es válido.</p>
+            <ul className="mt-1 list-disc pl-5">
+              {Object.values(outcome.fieldErrors)
+                .flat()
+                .map((message) => (
+                  <li key={message}>{message}</li>
+                ))}
+            </ul>
+            <p className="mt-2">
+              Revisa los filtros o{" "}
+              <Link href={roomSearchPath(city.slug)} className="underline">
+                empieza una búsqueda nueva
+              </Link>
+              .
+            </p>
+          </div>
+        ) : (
+          <section aria-labelledby="results-title" className="flex flex-col gap-4">
+            <h2 id="results-title" className="sr-only">
+              Resultados
+            </h2>
+            {outcome.coversUnavailable ? (
+              <p role="status" className="text-sm text-[var(--muted)]">
+                No hemos podido cargar las fotos. Recarga la página en un momento.
+              </p>
+            ) : null}
+
+            {outcome.rooms.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-10 text-center">
+                <Mascot variant="sleep" className="float h-28 w-28" />
+                <p
+                  className="font-semibold text-[var(--muted)]"
+                  data-testid="search-empty"
+                >
+                  {outcome.filters.cursor
+                    ? "No hay más habitaciones con estos filtros."
+                    : hasRoomSearchFilters(outcome.filters)
+                      ? "No hay habitaciones publicadas con estos filtros."
+                      : `Todavía no hay habitaciones publicadas en ${city.name}.`}
+                </p>
+              </div>
+            ) : (
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {outcome.rooms.map((room, index) => (
+                  <PublicRoomCard
+                    key={room.id}
+                    room={room}
+                    citySlug={city.slug}
+                    revealDelay={Math.min(index, 8) * 0.06}
+                  />
+                ))}
+              </ul>
+            )}
+
+            {outcome.rooms.length > 0 ? (
+              <p className="text-xs text-[var(--muted)]">
+                Los enlaces de las fotos caducan a los 10 minutos. Si dejan de verse,
+                recarga la página.
+              </p>
+            ) : null}
+
+            <nav aria-label="Páginas" className="flex flex-wrap gap-4 text-sm">
+              {outcome.filters.cursor ? (
+                <Link
+                  href={roomSearchHref(city.slug, { ...outcome.filters, cursor: null })}
+                  data-sfx="click"
+                  className="rounded-full border-2 border-[var(--border)] bg-[var(--card)] px-4 py-2 font-bold transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  Volver a la primera página
+                </Link>
+              ) : null}
+              {outcome.nextCursor ? (
+                <Link
+                  href={roomSearchHref(city.slug, outcome.filters, outcome.nextCursor)}
+                  data-sfx="click"
+                  className="shine rounded-full bg-[var(--brand-dark)] px-5 py-2 font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[var(--accent)]"
+                  rel="next"
+                >
+                  Página siguiente
+                </Link>
+              ) : null}
+            </nav>
+
+            {outcome.rooms.some((room) => room.neighborhood) ? (
+              <NeighborhoodsAttribution />
+            ) : null}
+          </section>
+        )}
+      </div>
     </main>
   );
 }

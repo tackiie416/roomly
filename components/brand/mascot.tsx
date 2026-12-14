@@ -5,9 +5,22 @@
  * que hace falta.
  *
  * Variantes: `wave` saluda, `key` lleva la llave del piso, `heart` es un
- * match, `chat` habla y `study` estudia (el test).
+ * match, `chat` habla y `study` estudia (el test). Sesión 108: `search`
+ * busca con lupa, `sleep` duerme (sin resultados), `camera` hace fotos
+ * (perfil), `shield` protege (seguridad) y `box` lleva una caja (tus datos).
  */
-export type MascotVariant = "plain" | "wave" | "key" | "heart" | "chat" | "study";
+export type MascotVariant =
+  | "plain"
+  | "wave"
+  | "key"
+  | "heart"
+  | "chat"
+  | "study"
+  | "search"
+  | "sleep"
+  | "camera"
+  | "shield"
+  | "box";
 
 const INK = "var(--brand-dark)";
 const BODY = "var(--accent)";
@@ -48,13 +61,22 @@ export function Mascot({
       />
       <rect x="80" y="26" width="10" height="20" rx="3" fill={INK} />
 
-      {/* Ojos (ventanas) */}
-      <circle cx="47" cy="72" r="10" fill="#fff" />
-      <circle cx="73" cy="72" r="10" fill="#fff" />
-      <circle cx="49" cy="74" r="5" fill={INK} />
-      <circle cx="75" cy="74" r="5" fill={INK} />
-      <circle cx="51" cy="71.5" r="1.8" fill="#fff" />
-      <circle cx="77" cy="71.5" r="1.8" fill="#fff" />
+      {/* Ojos (ventanas); dormida, cerrados */}
+      {variant === "sleep" ? (
+        <g stroke={INK} strokeWidth="4" strokeLinecap="round" fill="none">
+          <path d="M39 74 Q47 80 55 74" />
+          <path d="M65 74 Q73 80 81 74" />
+        </g>
+      ) : (
+        <>
+          <circle cx="47" cy="72" r="10" fill="#fff" />
+          <circle cx="73" cy="72" r="10" fill="#fff" />
+          <circle cx="49" cy="74" r="5" fill={INK} />
+          <circle cx="75" cy="74" r="5" fill={INK} />
+          <circle cx="51" cy="71.5" r="1.8" fill="#fff" />
+          <circle cx="77" cy="71.5" r="1.8" fill="#fff" />
+        </>
+      )}
 
       {/* Mejillas y sonrisa */}
       <ellipse cx="36" cy="87" rx="5" ry="3" fill={CORAL} opacity="0.75" />
@@ -118,6 +140,84 @@ export function Mascot({
           <path d="M60 96 V112" stroke={INK} strokeWidth="2" />
           <path d="M96 40 l14 -14" stroke={CORAL} strokeWidth="5" strokeLinecap="round" />
           <path d="M108 24 l4 -4 l2 2 l-4 4Z" fill={INK} />
+        </g>
+      )}
+
+      {variant === "search" && (
+        <g>
+          <path d="M106 96 L117 110" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+          <circle
+            cx="98"
+            cy="86"
+            r="13"
+            fill="#fff"
+            fillOpacity="0.7"
+            stroke={INK}
+            strokeWidth="5"
+          />
+          <path
+            d="M91 81 a8 8 0 0 1 8 -4"
+            stroke={LIME}
+            strokeWidth="3"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </g>
+      )}
+
+      {variant === "sleep" && (
+        <g fill={INK} fontWeight="800" fontFamily="system-ui, sans-serif">
+          <text x="92" y="22" fontSize="14">
+            z
+          </text>
+          <text x="102" y="12" fontSize="18">
+            Z
+          </text>
+        </g>
+      )}
+
+      {variant === "camera" && (
+        <g>
+          <rect x="84" y="80" width="32" height="22" rx="5" fill={INK} />
+          <rect x="90" y="76" width="10" height="6" rx="2" fill={INK} />
+          <circle cx="100" cy="91" r="7" fill={LIME} stroke="#fff" strokeWidth="2" />
+          <circle cx="110" cy="84" r="1.8" fill={CORAL} />
+        </g>
+      )}
+
+      {variant === "shield" && (
+        <g>
+          <path
+            d="M100 70 l15 5 v11 c0 10 -6 16 -15 20 c-9 -4 -15 -10 -15 -20 v-11z"
+            fill={LIME}
+            stroke={INK}
+            strokeWidth="3"
+          />
+          <path
+            d="M93 88 l5 5 l9 -10"
+            stroke={INK}
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+        </g>
+      )}
+
+      {variant === "box" && (
+        <g>
+          <rect
+            x="82"
+            y="84"
+            width="32"
+            height="24"
+            rx="3"
+            fill="#f2b36b"
+            stroke={INK}
+            strokeWidth="3"
+          />
+          <path d="M98 84 V108" stroke={INK} strokeWidth="3" />
+          <path d="M82 92 H114" stroke={INK} strokeWidth="2" opacity="0.4" />
         </g>
       )}
     </svg>
