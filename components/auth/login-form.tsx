@@ -11,6 +11,7 @@ import {
   isSignupClosedError,
   otpErrorCode,
 } from "@/lib/auth/login-errors";
+import { PageTitle } from "@/components/ui/page-title";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -69,10 +70,9 @@ export function LoginForm({
     <main className="mx-auto flex min-h-[calc(100vh-65px)] max-w-sm flex-col justify-center p-8">
       <Card className="flex flex-col gap-6">
         <div>
-          <h1 className="text-xl font-medium">Entrar en Roomly</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+          <PageTitle title="Entrar en Roomly" mascot="wave">
             Te enviamos un enlace de acceso — sin contraseña.
-          </p>
+          </PageTitle>
         </div>
 
         {status === "sent" ? (

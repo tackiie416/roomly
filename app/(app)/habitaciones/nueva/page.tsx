@@ -7,6 +7,7 @@ import { listLocationOptions } from "@/lib/services/reference-data";
 import { EMPTY_ROOM_FORM_VALUES } from "@/lib/validation/room-form";
 import { RoomForm } from "@/components/rooms/room-form";
 import { Card } from "@/components/ui/card";
+import { PageTitle } from "@/components/ui/page-title";
 
 /**
  * Alta de una habitación (`/habitaciones/nueva`, sesión 68). El guard va en
@@ -26,11 +27,10 @@ export default async function NewRoomPage() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-8">
       <div>
-        <h1 className="text-xl font-medium">Nueva habitación</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
+        <PageTitle title="Nueva habitación" mascot="box">
           Se guarda como borrador: nadie la ve hasta que la publiques. Después podrás
           añadir fotos.
-        </p>
+        </PageTitle>
       </div>
       <Card>
         <RoomForm

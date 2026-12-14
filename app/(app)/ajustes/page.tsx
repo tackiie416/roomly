@@ -4,6 +4,7 @@ import { BLOCKED_PATH } from "@/lib/auth/destination";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { NotificationsForm } from "@/components/settings/notifications-form";
 import { Card } from "@/components/ui/card";
+import { PageTitle } from "@/components/ui/page-title";
 
 /**
  * Ajustes (`/ajustes`, Fase 2.6): avisos por email y cerrar sesión. Siempre
@@ -20,14 +21,13 @@ export default async function SettingsPage() {
     <main className="mx-auto flex min-h-[calc(100vh-65px)] max-w-md flex-col justify-center gap-4 p-8">
       <Card className="flex flex-col gap-6">
         <div>
-          <h1 className="text-xl font-medium">Ajustes</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+          <PageTitle title="Ajustes" mascot="shield">
             Tus datos personales se editan en{" "}
             <Link href="/perfil" className="underline">
               tu perfil
             </Link>
             .
-          </p>
+          </PageTitle>
         </div>
         <section aria-labelledby="notifications-heading" className="flex flex-col gap-3">
           <h2 id="notifications-heading" className="text-sm font-medium">

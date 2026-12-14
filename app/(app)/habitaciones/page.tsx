@@ -19,6 +19,7 @@ import { listOwnRooms, type OwnRoomListItem } from "@/lib/services/rooms";
 import { ROOM_PUBLICATION_MESSAGES, ROOM_STATUS_LABELS } from "@/lib/validation/rooms";
 import { NeighborhoodsAttribution } from "@/components/rooms/neighborhoods-attribution";
 import { Card } from "@/components/ui/card";
+import { PageTitle } from "@/components/ui/page-title";
 
 const LOAD_ERROR =
   "No hemos podido cargar tus habitaciones. Vuelve a intentarlo en un momento.";
@@ -68,11 +69,12 @@ export default async function OwnRoomsPage() {
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-xl font-medium">Tus habitaciones</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <PageTitle title="Tus habitaciones" mascot="key" />
         <Link
           href={NEW_ROOM_PATH}
-          className="rounded-[var(--radius)] bg-[var(--accent)] px-3 py-2 text-sm text-[var(--accent-foreground)] hover:bg-[var(--accent-hover)]"
+          data-sfx="click"
+          className="shine rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-foreground)] transition-transform hover:-translate-y-0.5 hover:bg-[var(--accent-hover)]"
         >
           Nueva habitación
         </Link>
