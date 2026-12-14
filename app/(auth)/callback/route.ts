@@ -19,6 +19,15 @@ import { callbackErrorCode } from "@/lib/auth/login-errors";
  *    a sanear y la borra. `next` ya no se acepta por query string.
  * 3. Decide el destino con `resolveDestination` según el estado del perfil.
  *
+ * Canje fallido con una sesión ya válida (sesión 110, staging): el mismo
+ * enlace puede llegar dos veces a `/callback` (lo vio el propietario en
+ * staging: la sesión se iniciaba y aun así acababa en
+ * `/explorar?error=auth_callback_failed`). El segundo canje falla porque el
+ * código es de un solo uso, pero el navegador ya tiene la sesión del primero.
+ * En ese caso no hay nada que arreglar: se va al destino normal, sin aviso de
+ * error. Solo cuenta la sesión que ya traen las cookies de esta petición; un
+ * canje fallido sin sesión sigue terminando en `/login?error=…`.
+ *
  * Los errores (sin `code`, `code` inválido, enlace caducado, `error` o
  * `error_code` de Supabase) se reducen a un código propio; nunca se reenvía
  * `error_description` ni ningún mensaje de Supabase.
@@ -45,7 +54,11 @@ export async function GET(request: NextRequest) {
 
   const supabase = await createClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
-  if (error) return failWith(error.code ?? null);
+  if (error) {
+    const existing = await getProfileState(supabase);
+    if (existing.ok) return redirectTo(resolveDestination(existing.data, next));
+    return failWith(error.code ?? null);
+  }
 
   const state = await getProfileState(supabase);
   if (!state.ok) return failWith(null);

@@ -6,6 +6,42 @@ próximos pasos.**
 
 ---
 
+## 2026-12-14 — Sesión 110: migración de Instagram en staging y canje repetido en `/callback`
+
+**Staging (ejecutado por el propietario desde su Windows, Git Bash; Claude no
+se conectó a Supabase ni a Netlify).** Valores, URL y refs omitidos.
+
+| Paso | Quién | Commit | Resultado | Evidencia |
+| --- | --- | --- | --- | --- |
+| guarda | P | `044fe15` | ok | `guard: destino verificado como roomly-staging` (4 refs de validación prohibidos) |
+| ensayo de `20261213120000` | P | `044fe15` | ok | `begin` + migración + `rollback`, sin `ERROR` |
+| aplicación de `20261213120000` | P (autorizado) | `044fe15` | ok | `psql --single-transaction -f …`, sin `ERROR` |
+| comprobación | P | `044fe15` | ok | columna `profiles.instagram_handle` presente (`1`) |
+| `run.sh verify` | P | `044fe15` | ok (esperado) | «P0–P6 superadas en staging»; `--verify` falla a propósito por los datos de demostración de la sesión 96 |
+| despliegue | P | `044fe15` | ok | según el propietario, el deploy publicado es master con el PR #71 |
+| smoke | P | `044fe15` | **7/7** | `npm run test:smoke` contra `https://roomly-staging.netlify.app` |
+| login (O1) | P | `044fe15` | parcial | en una ventana de incógnito, el enlace inicia sesión y la URL ya no lleva `?code=`, pero termina en `/explorar?error=auth_callback_failed` |
+
+**Diagnóstico (inferido, no verificado en staging):** la sesión se inicia,
+así que un canje funcionó; el aviso sale de un segundo canje del mismo
+código, que falla por ser de un solo uso: `/callback` → `/login?error=…` →
+`/login` ve la sesión y redirige a `/explorar`. Que el `?error=` siga en la
+URL final apunta a que la plataforma conserva la query en esa redirección
+(no comprobado). Por qué llega dos veces el código: NO_VERIFICABLE desde aquí
+(sin acceso a los logs de Netlify).
+
+**Corrección (rama `claude/callback-sesion-existente`, sin merge):** si
+`exchangeCodeForSession` falla pero las cookies de la petición ya traen una
+sesión válida, `/callback` va al destino normal (`resolveDestination`, con el
+`next` de la cookie) sin aviso. Sin sesión, sigue igual
+(`/login?error=…`). Un `?error=` de Supabase no se canjea ni cambia. Tests:
+`tests/unit/auth-callback.test.ts` (+7), `test` 2148/2148 antes de los
+nuevos, lint y typecheck en verde, E1 `callback-pkce` y `student-flow` 9/9.
+**O1 sigue sin cerrar en staging** hasta repetir el login con este cambio
+desplegado.
+
+---
+
 ## 2026-12-14 — Sesión 109: formularios, campos y cabeceras animados
 
 PR #69 y #70 fusionados con la autorización del propietario (`1718ac8` y

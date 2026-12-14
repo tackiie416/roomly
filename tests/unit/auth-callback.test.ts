@@ -23,10 +23,11 @@ async function callback(query: string, cookie?: string) {
 
 function stubSupabase(
   fixture: ProfileFixture,
-  exchangeError?: { code?: string; message?: string }
+  exchangeError?: { code?: string; message?: string },
+  userId: string | null = exchangeError ? null : TEST_USER
 ) {
   const fake = createFakeSupabase({
-    userId: TEST_USER,
+    userId,
     respond: respondAs(fixture),
     exchangeError,
   });
@@ -163,5 +164,46 @@ describe("callback — errores", () => {
     expect((await callback("?code=abc")).location).toBe(
       `${ORIGIN}/login?error=auth_callback_failed`
     );
+  });
+});
+
+describe("callback — canje fallido con una sesión ya iniciada (sesión 110)", () => {
+  it.each([
+    ["complete", `${ORIGIN}/explorar`],
+    ["no_profile", `${ORIGIN}/bienvenida/perfil`],
+    ["incomplete", `${ORIGIN}/bienvenida/preferencias`],
+    ["deleted", `${ORIGIN}/cuenta-desactivada`],
+  ] as const)("%s → %s, sin ?error", async (fixture, expected) => {
+    stubSupabase(
+      fixture,
+      { code: "bad_code_verifier", message: RAW_SUPABASE },
+      TEST_USER
+    );
+    const result = await callback("?code=usado");
+    expect(result.status).toBe(307);
+    expect(result.location).toBe(expected);
+    expect(result.location).not.toMatch(/error|code=/);
+  });
+
+  it("respeta el next de la cookie y la elimina", async () => {
+    stubSupabase("complete", { code: "otp_expired" }, TEST_USER);
+    const result = await callback("?code=usado", encodeURIComponent("/ajustes"));
+    expect(result.location).toBe(`${ORIGIN}/ajustes`);
+    expect(cookieCleared(result.setCookie)).toBe(true);
+  });
+
+  it("sin sesión, el canje fallido sigue llevando a /login con el aviso", async () => {
+    stubSupabase("complete", { code: "bad_code_verifier" }, null);
+    expect((await callback("?code=usado")).location).toBe(
+      `${ORIGIN}/login?error=auth_callback_failed`
+    );
+  });
+
+  it("un ?error= de Supabase no se salta aunque haya sesión (no se canjea nada)", async () => {
+    stubSupabase("complete", undefined, TEST_USER);
+    expect((await callback("?error=access_denied")).location).toBe(
+      `${ORIGIN}/login?error=auth_callback_failed`
+    );
+    expect(serverMock.createClient).not.toHaveBeenCalled();
   });
 });
