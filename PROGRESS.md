@@ -6,6 +6,34 @@ próximos pasos.**
 
 ---
 
+## 2026-12-15 — Sesión 112: portada, buscar piso y perfil separados
+
+Petición del propietario: separar el buscador y el perfil, quitar la letra
+pequeña, mover «Based in Barcelona», fundir la cabecera con el hero y quitar
+la sección «Un test para cada manía de convivencia». Solo la portada y la
+cabecera; sin cambios de lógica, datos ni migraciones. Rama
+`claude/landing-iteracion`, un commit por tarea, sin merge.
+La referencia krillion.io sigue sin poder consultarse desde la sesión.
+
+- Sección del test fuera: `TOPICS`, `Topics` y la cinta `.marquee` del CSS.
+  El test de convivencia sigue igual en `/test`.
+- Cabecera de cristal (`components/nav.tsx`, `z-30`, blanco al 75 % con
+  desenfoque) y hero que sube por detrás (`.hero-bleed`) con un degradado de
+  la misma familia que se desvanece (`.aurora-soft`).
+- Hero solo con el titular y dos llamadas (`#buscar`, `#perfil`). Cada
+  bloque tiene su sección: el buscador (mismo formulario GET, mismos campos y
+  atajos, ahora dentro de la tarjeta) y el perfil, en una banda propia con el
+  móvil de ejemplo («Ejemplo» como etiqueta dentro de la pantalla).
+- Sin letra pequeña al final de las tarjetas de funciones: lo importante pasa
+  a ser la descripción principal.
+- «Based in Barcelona», una sola vez, en una franja al final de la portada.
+
+Comprobado en local: `format:check`, lint, typecheck, `test` 2157/2157 y E1
+90/90; capturas en escritorio y móvil, foco de teclado visible, sin scroll
+horizontal ni errores de consola. **Sin desplegar ni validar en staging.**
+
+---
+
 ## 2026-12-14 — Sesión 111: rediseño premium, onboarding guiado y sin emojis
 
 Petición del propietario: más acabado profesional (referencia de nivel:

@@ -251,15 +251,30 @@ describe("Marca: logotipo y mascota", () => {
     for (const [tag] of mascots) expect(tag).toContain('aria-hidden="true"');
   });
 
-  it("la copia de la cinta de etiquetas está oculta a lectores de pantalla", () => {
+  it("«Based in Barcelona» va al final de la portada, no en el hero (sesión 112)", () => {
     const html = renderToStaticMarkup(<HomePage />);
-    const lists = [
-      ...html.matchAll(/<ul[^>]*>(?=<li[^>]*data-topic="Orden y limpieza")/g),
-    ].map((m) => m[0]);
-    expect(lists).toHaveLength(2);
-    expect(lists.filter((tag) => tag.includes('aria-hidden="true"'))).toHaveLength(1);
+    const at = html.indexOf("Based in Barcelona");
+    expect(at).toBeGreaterThan(html.indexOf("¿Empezamos"));
+    expect(html.match(/Based in Barcelona/g)).toHaveLength(1);
   });
 
+  it("buscar piso y el perfil son secciones distintas (sesión 112)", () => {
+    const html = renderToStaticMarkup(<HomePage />);
+    const search = html.indexOf('<section id="buscar"');
+    const profile = html.indexOf('<section id="perfil"');
+    expect(search).toBeGreaterThan(0);
+    expect(profile).toBeGreaterThan(search);
+    // El buscador está en #buscar, no en el perfil.
+    expect(html.indexOf('action="/barcelona/habitaciones"')).toBeGreaterThan(search);
+    expect(html.indexOf('action="/barcelona/habitaciones"')).toBeLessThan(profile);
+  });
+
+  it("la portada ya no tiene la cinta de categorías del test (sesión 112)", () => {
+    const html = renderToStaticMarkup(<HomePage />);
+    expect(html).not.toContain("Un test para cada manía de convivencia");
+    expect(html).not.toContain("data-topic=");
+    expect(html).not.toContain("marquee");
+  });
   it("con «reducir movimiento», las animaciones infinitas se quedan quietas", () => {
     const css = readFileSync("app/globals.css", "utf8");
     const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
@@ -288,7 +303,7 @@ describe("Portada con movimiento", () => {
       "Tus datos, tuyos",
     ])
       expect(html).toContain(title);
-    expect(html).toMatch(/<div aria-hidden="true" class="aurora">/);
+    expect(html).toMatch(/<div aria-hidden="true" class="aurora aurora-soft">/);
   });
 });
 
