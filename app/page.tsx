@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button";
 import { Mascot, type MascotVariant } from "@/components/brand/mascot";
-import { Icon, type IconName } from "@/components/ui/icon";
+import { Icon } from "@/components/ui/icon";
 import { ROOM_SEARCH_PARAMS as P, roomSearchPath } from "@/lib/validation/room-search";
 
 /**
  * Portada pública. Sesión 103: estilo de app juvenil (titulares enormes con
- * una palabra resaltada, mascota propia, cintas en movimiento, un móvil de
+ * una palabra resaltada, mascota propia, un móvil de
  * ejemplo y pasos numerados), con identidad y textos propios de Roomly.
  *
  * Sin JavaScript (D7): el buscador es un formulario GET hacia la búsqueda
@@ -23,19 +23,6 @@ const fieldLabel =
   "mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--muted)]";
 const field =
   "w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-base outline-none transition-shadow focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]";
-
-/** Lo que mide el test (las categorías reales del cuestionario). */
-const TOPICS: { icon: IconName; label: string }[] = [
-  { icon: "broom", label: "Orden y limpieza" },
-  { icon: "volume", label: "Ruido" },
-  { icon: "moon", label: "Horarios" },
-  { icon: "party", label: "Fiestas" },
-  { icon: "sofa", label: "Visitas" },
-  { icon: "paw", label: "Mascotas" },
-  { icon: "book", label: "Estudio en casa" },
-  { icon: "smoke", label: "Fumar en casa" },
-  { icon: "chat", label: "Forma de convivir" },
-];
 
 const STEPS: { title: string; text: string; mascot: MascotVariant }[] = [
   {
@@ -64,23 +51,6 @@ const STEPS: { title: string; text: string; mascot: MascotVariant }[] = [
     mascot: "key",
   },
 ];
-
-function Topics({ hidden = false }: { hidden?: boolean }) {
-  return (
-    <ul aria-hidden={hidden || undefined} className="flex shrink-0 gap-3 pr-3">
-      {TOPICS.map((topic) => (
-        <li
-          key={topic.label}
-          data-topic={topic.label}
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] px-4 py-2 text-sm font-semibold whitespace-nowrap shadow-[var(--shadow-card)] transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-[var(--accent)]"
-        >
-          <Icon name={topic.icon} className="h-4 w-4 text-[var(--accent)]" />
-          {topic.label}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 /** Móvil de ejemplo: una tarjeta de compatibilidad como la de /explorar. */
 function PhoneExample() {
@@ -421,21 +391,6 @@ export default function HomePage() {
           </div>
         </section>
       </div>
-
-      <section aria-labelledby="topics-title" className="py-6">
-        <h2
-          id="topics-title"
-          className="mb-5 text-center text-sm font-semibold text-[var(--muted)]"
-        >
-          Un test para cada manía de convivencia
-        </h2>
-        <div className="marquee">
-          <div className="marquee-track py-2">
-            <Topics />
-            <Topics hidden />
-          </div>
-        </div>
-      </section>
 
       <Features />
 

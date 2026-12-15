@@ -136,32 +136,6 @@ body {
   box-decoration-break: clone;
 }
 
-/* Cinta de etiquetas en movimiento: la lista va duplicada (la copia, oculta
-   a lectores de pantalla) y se desplaza media anchura en bucle. */
-@keyframes roomly-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.marquee {
-  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-  overflow: hidden;
-}
-
-.marquee-track {
-  animation: roomly-marquee 38s linear infinite;
-  display: flex;
-  width: max-content;
-}
-
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-
 /* La mascota flota un poco. */
 @keyframes roomly-float {
   0%,

@@ -251,15 +251,12 @@ describe("Marca: logotipo y mascota", () => {
     for (const [tag] of mascots) expect(tag).toContain('aria-hidden="true"');
   });
 
-  it("la copia de la cinta de etiquetas está oculta a lectores de pantalla", () => {
+  it("la portada ya no tiene la cinta de categorías del test (sesión 112)", () => {
     const html = renderToStaticMarkup(<HomePage />);
-    const lists = [
-      ...html.matchAll(/<ul[^>]*>(?=<li[^>]*data-topic="Orden y limpieza")/g),
-    ].map((m) => m[0]);
-    expect(lists).toHaveLength(2);
-    expect(lists.filter((tag) => tag.includes('aria-hidden="true"'))).toHaveLength(1);
+    expect(html).not.toContain("Un test para cada manía de convivencia");
+    expect(html).not.toContain("data-topic=");
+    expect(html).not.toContain("marquee");
   });
-
   it("con «reducir movimiento», las animaciones infinitas se quedan quietas", () => {
     const css = readFileSync("app/globals.css", "utf8");
     const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
