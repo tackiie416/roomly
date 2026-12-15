@@ -645,6 +645,26 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+        {/* Sesión 112: «Based in Barcelona» sale del hero y aparece aquí,
+            al final del recorrido, con los colores de la marca. */}
+        <div
+          data-reveal
+          className="mt-16 flex flex-col items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] px-6 py-5 shadow-[var(--shadow-card)] sm:flex-row"
+          data-testid="based-in-barcelona"
+        >
+          <p className="group inline-flex items-center gap-3 font-semibold tracking-tight">
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--surface)] text-[var(--accent)] transition-transform duration-300 group-hover:-translate-y-0.5"
+            >
+              <Icon name="pin" className="h-5 w-5" />
+            </span>
+            Based in Barcelona
+          </p>
+          <p className="text-center text-[var(--muted)] sm:text-right">
+            Hecho para estudiantes que buscan piso y buena convivencia.
+          </p>
+        </div>
       </section>
     </main>
   );
