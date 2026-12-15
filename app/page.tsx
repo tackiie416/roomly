@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button";
 import { Mascot, type MascotVariant } from "@/components/brand/mascot";
-import { Icon } from "@/components/ui/icon";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { ROOM_SEARCH_PARAMS as P, roomSearchPath } from "@/lib/validation/room-search";
 
 /**
@@ -61,6 +61,13 @@ function PhoneExample() {
       </div>
       <div className="rounded-[44px] border-[10px] border-[var(--brand-dark)] bg-[var(--background)] p-4 pt-8 shadow-[var(--shadow-raised)]">
         <div className="mx-auto mb-4 h-5 w-24 rounded-full bg-[var(--brand-dark)]" />
+        {/* Sesión 112: el aviso de que es un ejemplo va dentro de la
+            pantalla, como una etiqueta, en vez de letra pequeña debajo. */}
+        <figcaption className="mb-3 flex justify-center">
+          <span className="rounded-full bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
+            Ejemplo
+          </span>
+        </figcaption>
         <div className="rounded-[22px] bg-[var(--card)] p-4 shadow-[var(--shadow-card)]">
           <div className="flex items-center gap-3">
             <span
@@ -106,28 +113,28 @@ function PhoneExample() {
           <p className="text-[var(--muted)]">Ya podéis hablar por el chat.</p>
         </div>
       </div>
-      <figcaption className="mt-3 text-center text-xs text-[var(--muted)]">
-        Ejemplo ilustrativo
-      </figcaption>
     </figure>
   );
 }
 
-/** Mini mascotas que flotan alrededor del móvil y se mueven con el ratón. */
+/** Mini mascotas que flotan a los lados del hero y se mueven con el ratón (desde `lg`). */
 const STICKERS: {
   variant: MascotVariant;
   className: string;
   depth: number;
 }[] = [
-  { variant: "key", className: "top-4 -left-4 h-16 w-16", depth: 24 },
-  { variant: "chat", className: "top-36 -right-4 h-16 w-16", depth: -18 },
-  { variant: "search", className: "bottom-20 -left-6 h-16 w-16", depth: 16 },
-  { variant: "wave", className: "bottom-2 right-0 h-16 w-16", depth: -26 },
+  { variant: "key", className: "top-16 left-0 h-20 w-20", depth: 24 },
+  { variant: "chat", className: "top-28 right-2 h-20 w-20", depth: -18 },
+  { variant: "search", className: "bottom-16 left-10 h-16 w-16", depth: 16 },
+  { variant: "heart", className: "bottom-10 right-12 h-16 w-16", depth: -26 },
 ];
 
 function Stickers() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-20 hidden lg:block"
+    >
       {STICKERS.map((sticker, index) => (
         <span
           key={sticker.variant}
@@ -297,6 +304,38 @@ function Features() {
   );
 }
 
+/** Ventajas de cada bloque: texto principal, no letra pequeña. */
+function Benefits({ items }: { items: { icon: IconName; text: string }[] }) {
+  return (
+    <ul className="mt-8 flex flex-col gap-3">
+      {items.map((item, index) => (
+        <li
+          key={item.text}
+          data-reveal
+          style={{ "--reveal-delay": `${index * 0.06}s` } as React.CSSProperties}
+          className="group flex items-center gap-3 text-base font-medium"
+        >
+          <span
+            aria-hidden="true"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--card)] text-[var(--accent)] shadow-[var(--shadow-card)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:rotate-[-6deg]"
+          >
+            <Icon name={item.icon} className="h-5 w-5" />
+          </span>
+          {item.text}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const eyebrow =
+  "inline-flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-[var(--accent)] uppercase";
+
+/**
+ * Sesión 112: el hero solo presenta y reparte; buscar piso y el perfil tienen
+ * cada uno su sección, con su propio layout. El hero sube por detrás de la
+ * cabecera de cristal (`.hero-bleed`) con un degradado que se desvanece.
+ */
 export default function HomePage() {
   return (
     <main className="overflow-x-clip">
@@ -312,27 +351,84 @@ export default function HomePage() {
             style={{ animationDelay: "-12s" }}
           />
         </div>
-        <section className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:grid-cols-[1.2fr_1fr]">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-[var(--surface)] px-3 py-1 text-sm font-bold text-[var(--accent)]">
-              <Icon name="pin" className="h-4 w-4" />
-              Based in Barcelona
-            </p>
-            <h1 className="display mt-5 text-5xl sm:text-7xl">
-              Encuentra habitación y compañeros con los que{" "}
-              <span className="marker">encajas</span>
-              <span className="text-[var(--accent)]">.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-[var(--muted)]">
-              Encuentra piso. Encuentra compañeros. Encaja de verdad.
-            </p>
-
-            <form
-              method="get"
-              action={SEARCH_PATH}
-              aria-label="Buscar habitaciones"
-              className="mt-8 grid grid-cols-1 gap-3 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-4 shadow-[var(--shadow-raised)] sm:grid-cols-2 sm:p-5"
+        <section className="relative mx-auto max-w-5xl px-4 pt-16 pb-24 text-center sm:px-6 sm:pt-24 sm:pb-32">
+          <Stickers />
+          <h1 className="display relative z-30 mx-auto max-w-4xl text-5xl sm:text-7xl">
+            Encuentra habitación y compañeros con los que{" "}
+            <span className="marker">encajas</span>
+            <span className="text-[var(--accent)]">.</span>
+          </h1>
+          <p className="relative z-30 mx-auto mt-6 max-w-xl text-lg text-[var(--muted)] sm:text-xl">
+            Encuentra piso. Encuentra compañeros. Encaja de verdad.
+          </p>
+          <div className="relative z-30 mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <a
+              href="#buscar"
+              data-sfx="click"
+              className={buttonClasses(
+                "cta",
+                "shine h-[52px] w-full px-7 text-base sm:w-auto"
+              )}
             >
+              <Icon name="search" className="h-5 w-5" />
+              Buscar piso
+            </a>
+            <a
+              href="#perfil"
+              data-sfx="click"
+              className={buttonClasses(
+                "secondary",
+                "h-[52px] w-full border-[var(--border)] bg-white/80 px-7 text-base text-[var(--foreground)] backdrop-blur hover:border-[var(--accent)] hover:text-[var(--accent)] sm:w-auto"
+              )}
+            >
+              <Icon name="users" className="h-5 w-5" />
+              Encontrar compañeros
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <section
+        id="buscar"
+        aria-labelledby="buscar-title"
+        className="mx-auto grid max-w-6xl scroll-mt-24 grid-cols-1 items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-16"
+      >
+        <div data-reveal>
+          <p className={eyebrow}>
+            <Icon name="search" className="h-4 w-4" />
+            Buscar piso
+          </p>
+          <h2 id="buscar-title" className="display mt-3 text-4xl sm:text-5xl">
+            Tu habitación, <span className="marker">sin vueltas</span>
+            <span className="text-[var(--accent)]">.</span>
+          </h2>
+          <p className="mt-4 max-w-md text-lg text-[var(--muted)]">
+            Mira habitaciones en Barcelona sin registrarte y filtra solo lo que te
+            importa.
+          </p>
+          <Benefits
+            items={[
+              { icon: "euro", text: "Precio, fecha de entrada y barrio" },
+              { icon: "pin", text: "Nunca mostramos la dirección exacta" },
+              { icon: "camera", text: "Fotos y datos claros de cada habitación" },
+            ]}
+          />
+        </div>
+
+        <div data-reveal style={{ "--reveal-delay": "0.1s" } as React.CSSProperties}>
+          <form
+            method="get"
+            action={SEARCH_PATH}
+            aria-label="Buscar habitaciones"
+            className="search-card relative rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-6 shadow-[var(--shadow-raised)] sm:p-8"
+          >
+            <div className="flex items-center gap-3">
+              <span className="rounded-2xl bg-[var(--surface)] p-1">
+                <Mascot variant="search" className="emoji float h-12 w-12" />
+              </span>
+              <p className="text-lg font-semibold tracking-tight">¿Qué estás buscando?</p>
+            </div>
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="home-precio" className={fieldLabel}>
                   Precio máximo (€/mes)
@@ -354,43 +450,92 @@ export default function HomePage() {
                 </label>
                 <input id="home-entrada" name={P.moveIn} type="date" className={field} />
               </div>
-              <button
-                type="submit"
-                data-sfx="click"
-                className={buttonClasses(
-                  "cta",
-                  "shine h-[52px] rounded-full px-6 text-base sm:col-span-2"
-                )}
-              >
-                Buscar habitaciones
-                <span aria-hidden="true">→</span>
-              </button>
-            </form>
-
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-[var(--muted)]">En Barcelona, hasta:</span>
-              {PRICE_SHORTCUTS.map((price) => (
-                <Link
-                  key={price}
-                  href={`${SEARCH_PATH}?${P.maxPrice}=${price}`}
-                  prefetch={false}
-                  data-sfx="click"
-                  className="rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 font-semibold transition-all hover:-translate-y-0.5 hover:scale-105 hover:shadow-[var(--shadow-card)] hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                >
-                  Hasta {price} €
-                </Link>
-              ))}
             </div>
-          </div>
+            <button
+              type="submit"
+              data-sfx="click"
+              className={buttonClasses(
+                "cta",
+                "shine mt-5 h-[52px] w-full rounded-full px-6 text-base"
+              )}
+            >
+              Buscar habitaciones
+              <Icon name="arrowRight" className="arrow-nudge h-4 w-4" />
+            </button>
+            <div className="mt-6 border-t border-[var(--border)] pt-5">
+              <p className={fieldLabel}>Atajos</p>
+              <div className="flex flex-wrap gap-2 text-sm">
+                {PRICE_SHORTCUTS.map((price) => (
+                  <Link
+                    key={price}
+                    href={`${SEARCH_PATH}?${P.maxPrice}=${price}`}
+                    prefetch={false}
+                    data-sfx="click"
+                    className="rounded-full border border-[var(--border)] bg-[var(--card)] px-3.5 py-1.5 font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)] hover:shadow-[var(--shadow-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    Hasta {price} €
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
 
-          <div className="relative pt-16 lg:pt-0">
-            <Stickers />
-            <div data-tilt className="rounded-[48px]">
+      <section
+        id="perfil"
+        aria-labelledby="perfil-title"
+        className="mx-auto max-w-6xl scroll-mt-24 px-4 sm:px-6"
+      >
+        <div className="relative overflow-hidden rounded-[40px] bg-[var(--surface)] px-6 py-16 sm:px-12 lg:py-20">
+          <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[1fr_1fr]">
+            <div
+              data-reveal
+              data-tilt
+              className="order-2 rounded-[48px] pt-16 lg:order-1"
+            >
               <PhoneExample />
             </div>
+            <div
+              data-reveal
+              style={{ "--reveal-delay": "0.1s" } as React.CSSProperties}
+              className="order-1 lg:order-2"
+            >
+              <p className={eyebrow}>
+                <Icon name="users" className="h-4 w-4" />
+                Tu perfil
+              </p>
+              <h2 id="perfil-title" className="display mt-3 text-4xl sm:text-5xl">
+                Compañeros con los que <span className="marker">encajas</span>
+                <span className="text-[var(--accent)]">.</span>
+              </h2>
+              <p className="mt-4 max-w-md text-lg text-[var(--muted)]">
+                Crea tu perfil, haz el test de convivencia y descubre con quién
+                compartirías piso a gusto.
+              </p>
+              <Benefits
+                items={[
+                  { icon: "spark", text: "Un test rápido, una pregunta por pantalla" },
+                  { icon: "heart", text: "Tu compatibilidad, con el porqué" },
+                  { icon: "chat", text: "Chat solo cuando los dos queréis" },
+                ]}
+              />
+              <Link
+                href="/login"
+                prefetch={false}
+                data-sfx="click"
+                className={buttonClasses(
+                  "primary",
+                  "shine mt-10 h-[52px] px-7 text-base"
+                )}
+              >
+                Empezar mi perfil
+                <Icon name="arrowRight" className="arrow-nudge h-4 w-4" />
+              </Link>
+            </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       <Features />
 

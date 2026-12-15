@@ -285,7 +285,7 @@ describe("Portada con movimiento", () => {
       "Tus datos, tuyos",
     ])
       expect(html).toContain(title);
-    expect(html).toMatch(/<div aria-hidden="true" class="aurora">/);
+    expect(html).toMatch(/<div aria-hidden="true" class="aurora aurora-soft">/);
   });
 });
 
