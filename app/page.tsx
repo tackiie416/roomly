@@ -202,17 +202,16 @@ function Features() {
         >
           <Mascot variant="heart" className="emoji h-16 w-16 drop-shadow-md" />
           <h3 className="display mt-3 text-2xl">Compatibilidad explicada</h3>
+          <p className="mt-2 text-white/85">En qué coincidís y en qué podéis diferir.</p>
           <p aria-hidden="true" className="display mt-4 text-6xl text-[var(--highlight)]">
             92%
-          </p>
-          <p className="mt-2 text-sm text-white/80">
-            Con el porqué: en qué coincidís y en qué podéis diferir.
           </p>
         </article>
 
         <article data-reveal data-tilt className={`${cardBase} md:col-span-2`}>
           <Mascot variant="chat" className="emoji h-16 w-16 drop-shadow-md" />
           <h3 className="display mt-3 text-2xl">Match y chat</h3>
+          <p className="mt-2 text-[var(--muted)]">Solo si los dos dais «Me interesa».</p>
           <div aria-hidden="true" className="mt-4 flex flex-col gap-2 text-sm">
             <span className="self-start rounded-2xl rounded-bl-sm bg-[var(--surface)] px-3 py-2">
               ¿Quedamos para ver el piso?
@@ -226,9 +225,6 @@ function Features() {
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--muted)]" />
             </span>
           </div>
-          <p className="mt-3 text-sm text-[var(--muted)]">
-            Solo si los dos dais «Me interesa».
-          </p>
         </article>
 
         <article
@@ -239,7 +235,7 @@ function Features() {
         >
           <Mascot variant="camera" className="emoji h-16 w-16 drop-shadow-md" />
           <h3 className="display mt-3 text-2xl">Tu perfil, tu rollo</h3>
-          <p className="mt-2 text-sm text-[var(--muted)]">
+          <p className="mt-2 text-[var(--muted)]">
             Cuéntate en «Sobre ti» y deja tu Instagram si quieres.
           </p>
           <span
@@ -259,7 +255,7 @@ function Features() {
         >
           <Mascot variant="key" className="emoji h-16 w-16 drop-shadow-md" />
           <h3 className="display mt-3 text-2xl">Habitaciones</h3>
-          <p className="mt-2 text-sm text-[var(--muted)]">
+          <p className="mt-2 text-[var(--muted)]">
             Busca por precio, fecha, barrio y lo que necesites. Y publica la tuya.
           </p>
           <div aria-hidden="true" className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
@@ -281,7 +277,7 @@ function Features() {
         <article data-reveal data-tilt className={`${cardBase} md:col-span-3`}>
           <Mascot variant="shield" className="emoji h-16 w-16 drop-shadow-md" />
           <h3 className="display mt-3 text-2xl">Tranquilidad</h3>
-          <p className="mt-2 text-sm text-[var(--muted)]">
+          <p className="mt-2 text-[var(--muted)]">
             Nadie te escribe sin match. Bloquea o reporta cuando quieras, y nunca
             mostramos la dirección exacta de una habitación.
           </p>
@@ -295,7 +291,7 @@ function Features() {
         >
           <Mascot variant="box" className="emoji h-16 w-16 drop-shadow-md" />
           <h3 className="display mt-3 text-2xl">Tus datos, tuyos</h3>
-          <p className="mt-2 text-sm text-[var(--muted)]">
+          <p className="mt-2 text-[var(--muted)]">
             Descarga todo lo que guardamos de ti o elimina tu cuenta desde Ajustes.
           </p>
         </article>
