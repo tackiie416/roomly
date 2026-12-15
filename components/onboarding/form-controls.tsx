@@ -2,6 +2,7 @@
 
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 
 /** Mensajes de error de un campo, enlazables con `aria-describedby`. */
 export function FieldError({ id, messages }: { id: string; messages?: string[] }) {
@@ -33,9 +34,12 @@ export function FormError({ message }: { message?: string }) {
 export function SubmitButton({
   label,
   pendingLabel,
+  arrow = false,
 }: {
   label: string;
   pendingLabel: string;
+  /** Flecha que avanza al pasar el ratón (pasos del onboarding, sesión 111). */
+  arrow?: boolean;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -56,11 +60,37 @@ export function SubmitButton({
           </span>
         </>
       ) : (
-        label
+        <>
+          {label}
+          {arrow ? <Icon name="arrowRight" className="arrow-nudge h-4 w-4" /> : null}
+        </>
       )}
     </Button>
   );
 }
 
-export const labelClass = "text-sm font-medium";
+export const labelClass = "text-sm font-semibold";
 export const hintClass = "text-xs text-[var(--muted)]";
+
+/**
+ * Mensaje de la validación en tiempo real (sesión 111, `useLiveValidation`):
+ * vacío hasta que la persona sale del campo con un valor que no vale.
+ */
+export function LiveMessage({ name }: { name: string }) {
+  return (
+    <p
+      id={`${name}-live`}
+      aria-live="polite"
+      className="field-live mt-1.5 flex items-center gap-1.5 text-sm font-medium text-[var(--danger)]"
+    />
+  );
+}
+
+/** Marca de campo correcto (decorativa: el estado lo dice el propio campo). */
+export function FieldOk() {
+  return (
+    <span className="field-ok" aria-hidden="true">
+      <Icon name="check" className="h-4 w-4" strokeWidth={2.6} />
+    </span>
+  );
+}

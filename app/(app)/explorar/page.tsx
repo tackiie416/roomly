@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireCompletedQuestionnaire } from "@/lib/auth/session";
@@ -109,7 +110,14 @@ function CandidateCard({
             <h3 className="font-medium">Por qué encajáis</h3>
             <ul className="mt-1 flex flex-col gap-1">
               {candidate.strengths.map((text) => (
-                <li key={text}>✓ {text}</li>
+                <li key={text} className="flex items-start gap-2">
+                  <Icon
+                    name="check"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
+                    strokeWidth={2.4}
+                  />
+                  {text}
+                </li>
               ))}
             </ul>
           </div>
@@ -119,7 +127,13 @@ function CandidateCard({
             <h3 className="font-medium">Posibles diferencias</h3>
             <ul className="mt-1 flex flex-col gap-1">
               {candidate.differences.map((text) => (
-                <li key={text}>⚠ {text}</li>
+                <li key={text} className="flex items-start gap-2">
+                  <Icon
+                    name="alert"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cta)]"
+                  />
+                  {text}
+                </li>
               ))}
             </ul>
           </div>

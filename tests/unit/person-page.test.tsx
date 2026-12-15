@@ -111,7 +111,7 @@ describe("/explorar/[id]", () => {
     expect(html).not.toContain("Sobre Ana");
     expect(html).toContain("Sin indicar");
     expect(html).toContain("Sin fecha");
-    expect(html).toContain("✓ Tenéis un match");
+    expect(html).toMatch(/data-icon="check"[^]*?Tenéis un match/);
     expect(html).toContain("Volver a tus matches");
     expect(html).toContain("¡Tenéis un match!");
     expect(html).not.toContain('data-testid="neighborhoods-attribution"');

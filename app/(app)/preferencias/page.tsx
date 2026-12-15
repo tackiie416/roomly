@@ -64,7 +64,7 @@ export default async function OwnPreferencesPage() {
   const completed = state.status === "complete";
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-65px)] max-w-md flex-col justify-center p-8">
+    <main className="mx-auto flex min-h-[calc(100vh-65px)] max-w-xl flex-col justify-center p-4 sm:p-8">
       <Card className="flex flex-col gap-6">
         <div>
           <PageTitle title="Tus preferencias de vivienda" mascot="search">

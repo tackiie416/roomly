@@ -6,6 +6,51 @@ próximos pasos.**
 
 ---
 
+## 2026-12-14 — Sesión 111: rediseño premium, onboarding guiado y sin emojis
+
+Petición del propietario: más acabado profesional (referencia de nivel:
+krillion.io, que **no se pudo consultar**: el dominio no está permitido en la
+red de la sesión), sin emojis de teclado, onboarding inmersivo y ninguna
+imagen de barrio con marca de agua. Sin cambios de lógica, datos ni
+migraciones. Rama `claude/rediseno-premium`, sin merge.
+
+**Imágenes con marca de agua:** el repositorio no contiene ninguna foto de
+banco de imágenes ni ninguna imagen de barrios (ni en `public/` ni en el
+código ni en el seed de demostración). Las únicas fotos son las que sube cada
+persona a su anuncio (Storage), que el código no puede ni debe retocar. Si en
+staging hay fotos con marca de agua, se subieron a mano a un anuncio y se
+quitan desde `/habitaciones/<id>/fotos`. Para las habitaciones sin foto hay
+ahora una portada generada por código (`NeighborhoodCover`).
+
+**Qué cambia**
+- `components/ui/icon.tsx`: iconos de línea propios (SVG, `aria-hidden`,
+  `currentColor`), sin dependencias. Sustituyen a todos los emojis de `app/` y
+  `components/`: barra inferior, fichas, sonido, categorías del test, portada,
+  «Por qué encajáis» (check y aviso), Instagram y el confeti (ahora formas de
+  colores). `tests/unit/design-system-static.test.tsx` falla si vuelve un
+  emoji.
+- `app/globals.css` y `app/layout.tsx`: tipografía Inter (next/font, alojada
+  por Next.js), sombras en capas, `--success`, `--ring`, `--ease`, foco de
+  teclado único (`:focus-visible`), degradado sutil de fondo, tarjetas de
+  opción, bloques de formulario, campo con «€», `fieldset { min-inline-size:
+  0 }` (dos fechas desbordaban el móvil) y animaciones de paso bajo `html.js`.
+- Onboarding: `OnboardingShell` (recorrido de 3 pasos con el actual marcado,
+  barra que avanza desde el paso anterior y entrada deslizada),
+  `useLiveValidation` (validación en tiempo real como mejora progresiva, con
+  mensajes amables, mínimo ≤ máximo y marca de correcto; la regla real sigue
+  en el servidor), radios como tarjetas con icono y preferencias en bloques
+  («Dónde», «Presupuesto y fechas», «Zonas», «Con quién»). Mismos nombres de
+  campos, acciones y botones («Continuar», «Terminar»).
+- Avisos de éxito con `--success` en perfil, habitaciones, fotos y ajustes.
+
+**Comprobado en local:** `format:check`, lint, typecheck, `test` 2155/2155 y
+E1 90/90 (incluida la accesibilidad con axe en escritorio y móvil). Capturas
+revisadas en escritorio y móvil (portada, onboarding con errores y correcto,
+preferencias, barra inferior y búsqueda sin foto). **Sin desplegar ni validar
+en staging.**
+
+---
+
 ## 2026-12-14 — Sesión 110 (2): Netlify copia la query en las redirecciones
 
 **Hecho comprobado (staging, ejecutado por el propietario):** tras desplegar

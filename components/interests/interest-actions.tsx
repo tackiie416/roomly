@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import { expressInterest, retractInterest } from "@/app/actions/interests";
 import type { InterestState } from "@/lib/services/interests";
 import { Button } from "@/components/ui/button";
@@ -32,8 +33,12 @@ export function InterestActions({
 
   if (state === "matched") {
     return (
-      <p className="text-sm font-medium" data-testid="interest-state">
-        ✓ Tenéis un match
+      <p
+        className="inline-flex items-center gap-1.5 text-sm font-medium"
+        data-testid="interest-state"
+      >
+        <Icon name="check" className="h-4 w-4 text-[var(--accent)]" strokeWidth={2.4} />
+        Tenéis un match
       </p>
     );
   }

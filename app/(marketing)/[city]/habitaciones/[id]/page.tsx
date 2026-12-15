@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NeighborhoodCover } from "@/components/rooms/neighborhood-cover";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getPublicEnv } from "@/lib/env";
@@ -160,7 +161,15 @@ export default async function PublicRoomPage({ params }: PageProps) {
           </p>
         </div>
       ) : (
-        <p className="text-sm text-[var(--muted)]">Esta habitación no tiene fotos.</p>
+        <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)]">
+          <NeighborhoodCover
+            name={room.neighborhood ?? room.city.name}
+            className="aspect-[16/7] h-auto w-full"
+          />
+          <p className="absolute right-3 bottom-3 rounded-full bg-[var(--card)]/90 px-3 py-1 text-sm text-[var(--muted)] backdrop-blur">
+            Esta habitación no tiene fotos.
+          </p>
+        </div>
       )}
 
       <section className="rounded-[var(--radius-lg)] border border-[var(--border)] p-6">

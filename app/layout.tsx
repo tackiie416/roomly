@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import { Nav } from "@/components/nav";
 import { Interactions } from "@/components/fx/interactions";
 import "./globals.css";
+
+// Sesión 111: tipografía propia del sitio (variable, autoalojada por Next.js
+// en el build: el navegador no pide nada a Google).
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Roomly",
@@ -10,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" className={inter.variable}>
       <body className="antialiased">
         <Interactions />
         <Nav />

@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -134,7 +135,7 @@ export default async function PersonPage({
               rel="noopener noreferrer nofollow ugc"
               className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--border)] px-4 py-2 text-sm font-bold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
-              <span aria-hidden="true">📸</span>@{person.instagramHandle}
+              <Icon name="camera" className="h-4 w-4" />@{person.instagramHandle}
               <span className="sr-only"> en Instagram (se abre en otra pestaña)</span>
             </a>
           </p>
@@ -178,7 +179,14 @@ export default async function PersonPage({
             </h2>
             <ul className="mt-1 flex flex-col gap-1">
               {person.strengths.map((text) => (
-                <li key={text}>✓ {text}</li>
+                <li key={text} className="flex items-start gap-2">
+                  <Icon
+                    name="check"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
+                    strokeWidth={2.4}
+                  />
+                  {text}
+                </li>
               ))}
             </ul>
           </section>
@@ -190,7 +198,13 @@ export default async function PersonPage({
             </h2>
             <ul className="mt-1 flex flex-col gap-1">
               {person.differences.map((text) => (
-                <li key={text}>⚠ {text}</li>
+                <li key={text} className="flex items-start gap-2">
+                  <Icon
+                    name="alert"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cta)]"
+                  />
+                  {text}
+                </li>
               ))}
             </ul>
           </section>

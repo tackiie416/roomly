@@ -253,9 +253,9 @@ describe("Marca: logotipo y mascota", () => {
 
   it("la copia de la cinta de etiquetas está oculta a lectores de pantalla", () => {
     const html = renderToStaticMarkup(<HomePage />);
-    const lists = [...html.matchAll(/<ul[^>]*>(?=<li[^>]*>🧽 Orden y)/g)].map(
-      (m) => m[0]
-    );
+    const lists = [
+      ...html.matchAll(/<ul[^>]*>(?=<li[^>]*data-topic="Orden y limpieza")/g),
+    ].map((m) => m[0]);
     expect(lists).toHaveLength(2);
     expect(lists.filter((tag) => tag.includes('aria-hidden="true"'))).toHaveLength(1);
   });

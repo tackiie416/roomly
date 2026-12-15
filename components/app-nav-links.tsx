@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icon, type IconName } from "@/components/ui/icon";
 
-type NavLink = { href: string; label: string; emoji: string };
+type NavLink = { href: string; label: string; icon: IconName };
 
 /**
  * Enlaces del shell; marca la ruta actual (o una subruta, como
@@ -12,8 +13,9 @@ type NavLink = { href: string; label: string; emoji: string };
  * Sesión 106:
  * - `dock`: en el móvil, barra inferior fija de pestañas con emoji grande (la
  *   actual crece y se marca); desde `md`, pestañas en la barra de arriba;
+ *   desde la sesión 111, iconos de línea propios en lugar de emojis;
  * - `chips`: fichas pequeñas (Test, Preferencias, Ajustes).
- * El emoji es decorativo (`aria-hidden`): el nombre del enlace es la etiqueta.
+ * El icono es decorativo (`aria-hidden`): el nombre del enlace es la etiqueta.
  */
 export function AppNavLinks({
   links,
@@ -48,13 +50,16 @@ export function AppNavLinks({
               >
                 <span
                   aria-hidden="true"
-                  className={`emoji flex h-9 w-12 items-center justify-center rounded-full text-2xl leading-none transition-transform group-active:scale-90 md:h-auto md:w-auto md:text-base ${
+                  className={`emoji flex h-8 w-12 items-center justify-center rounded-full transition-transform duration-200 group-active:scale-90 md:h-auto md:w-auto ${
                     current
-                      ? "scale-110 bg-[var(--surface)] md:scale-100 md:bg-transparent"
+                      ? "bg-[var(--surface)] md:bg-transparent"
                       : "group-hover:-translate-y-0.5"
                   }`}
                 >
-                  {link.emoji}
+                  <Icon
+                    name={link.icon}
+                    className="h-[22px] w-[22px] md:h-[18px] md:w-[18px]"
+                  />
                 </span>
                 <span className="tracking-tight whitespace-nowrap [overflow-wrap:normal]">
                   {link.label}
@@ -83,9 +88,7 @@ export function AppNavLinks({
                   : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--accent)]"
               }`}
             >
-              <span aria-hidden="true" className="emoji">
-                {link.emoji}
-              </span>
+              <Icon name={link.icon} className="emoji h-4 w-4" />
               {link.label}
             </Link>
           </li>

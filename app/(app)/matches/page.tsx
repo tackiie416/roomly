@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireCompletedQuestionnaire } from "@/lib/auth/session";
@@ -84,7 +85,14 @@ function PersonCard({
         {person.strengths.length > 0 ? (
           <ul className="flex flex-col gap-1 text-sm">
             {person.strengths.map((text) => (
-              <li key={text}>✓ {text}</li>
+              <li key={text} className="flex items-start gap-2">
+                <Icon
+                  name="check"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
+                  strokeWidth={2.4}
+                />
+                {text}
+              </li>
             ))}
           </ul>
         ) : null}
