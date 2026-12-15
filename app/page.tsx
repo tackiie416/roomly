@@ -300,15 +300,15 @@ function Features() {
 export default function HomePage() {
   return (
     <main className="overflow-x-clip">
-      <div className="relative isolate overflow-hidden">
-        <div aria-hidden="true" className="aurora">
-          <span className="top-[-10%] left-[-10%] h-[420px] w-[420px] bg-[var(--accent)]" />
+      <div className="hero-bleed relative isolate overflow-hidden">
+        <div aria-hidden="true" className="aurora aurora-soft">
+          <span className="top-[2%] left-[-8%] h-[460px] w-[460px] bg-[var(--accent)]" />
           <span
-            className="top-[20%] right-[-12%] h-[380px] w-[380px] bg-[#ff6b4a]"
+            className="top-[18%] right-[-10%] h-[420px] w-[420px] bg-[#b9a4f5]"
             style={{ animationDelay: "-6s" }}
           />
           <span
-            className="bottom-[-15%] left-[30%] h-[340px] w-[340px] bg-[var(--highlight)]"
+            className="bottom-[0%] left-[35%] h-[340px] w-[340px] bg-[#ffcfb8]"
             style={{ animationDelay: "-12s" }}
           />
         </div>

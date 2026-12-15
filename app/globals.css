@@ -289,6 +289,28 @@ html.js [data-reveal]:not(.is-visible) {
   position: absolute;
 }
 
+/* Sesión 112: el hero de la portada sube por detrás de la cabecera (que es
+   de cristal) y su degradado se desvanece arriba y abajo, así no hay corte
+   entre cabecera, hero y la sección siguiente. Tonos de la misma familia
+   (violetas y un melocotón suave), menos saturados que el resto. */
+.hero-bleed {
+  margin-top: -5.5rem;
+  padding-top: 5.5rem;
+}
+.aurora-soft {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 18%,
+    #000 70%,
+    transparent 100%
+  );
+}
+.aurora-soft > span {
+  filter: blur(90px);
+  opacity: 0.3;
+}
+
 /* Barra que se llena (compatibilidad de ejemplo). */
 @keyframes roomly-fill {
   from {
