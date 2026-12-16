@@ -261,7 +261,11 @@ export function PublicRoomSearchForm({
         >
           Buscar
         </button>
-        <Link href={roomSearchPath(citySlug)} className="text-sm underline">
+        <Link
+          prefetch={false}
+          href={roomSearchPath(citySlug)}
+          className="text-sm underline"
+        >
           Quitar filtros
         </Link>
       </div>
