@@ -91,6 +91,7 @@ export function PublicRoomCard({
         <div className="flex flex-1 flex-col gap-2 p-4">
           <h2 className="display text-xl">
             <Link
+              prefetch={false}
               href={publicRoomPath(citySlug, room.id)}
               className="text-[var(--foreground)] hover:text-[var(--accent)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >

@@ -109,7 +109,11 @@ export default async function PublicRoomPage({ params }: PageProps) {
 
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-6 p-8">
-      <Link href={roomSearchPath(room.city.slug)} className="text-sm underline">
+      <Link
+        prefetch={false}
+        href={roomSearchPath(room.city.slug)}
+        className="text-sm underline"
+      >
         Volver a las habitaciones en {room.city.name}
       </Link>
 
@@ -276,6 +280,7 @@ export default async function PublicRoomPage({ params }: PageProps) {
       <p className="text-sm text-[var(--muted)]">
         ¿Algo no cuadra en este anuncio?{" "}
         <Link
+          prefetch={false}
           href={roomReportPath(room.id)}
           className="underline"
           data-testid="room-report-link"

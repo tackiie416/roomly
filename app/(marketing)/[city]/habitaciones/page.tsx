@@ -167,7 +167,11 @@ export default async function PublicRoomSearchPage(props: PageProps) {
             </ul>
             <p className="mt-2">
               Revisa los filtros o{" "}
-              <Link href={roomSearchPath(city.slug)} className="underline">
+              <Link
+                prefetch={false}
+                href={roomSearchPath(city.slug)}
+                className="underline"
+              >
                 empieza una búsqueda nueva
               </Link>
               .
@@ -221,6 +225,7 @@ export default async function PublicRoomSearchPage(props: PageProps) {
             <nav aria-label="Páginas" className="flex flex-wrap gap-4 text-sm">
               {outcome.filters.cursor ? (
                 <Link
+                  prefetch={false}
                   href={roomSearchHref(city.slug, { ...outcome.filters, cursor: null })}
                   data-sfx="click"
                   className="rounded-full border-2 border-[var(--border)] bg-[var(--card)] px-4 py-2 font-bold transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)]"
@@ -230,6 +235,7 @@ export default async function PublicRoomSearchPage(props: PageProps) {
               ) : null}
               {outcome.nextCursor ? (
                 <Link
+                  prefetch={false}
                   href={roomSearchHref(city.slug, outcome.filters, outcome.nextCursor)}
                   data-sfx="click"
                   className="shine rounded-full bg-[var(--brand-dark)] px-5 py-2 font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[var(--accent)]"
