@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
  */
 const FILES = [
   "components/rooms/public-room-card.tsx",
+  "components/rooms/public-room-search-form.tsx",
   "app/(marketing)/[city]/habitaciones/page.tsx",
   "app/(marketing)/[city]/habitaciones/[id]/page.tsx",
 ];
