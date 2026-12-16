@@ -40,8 +40,12 @@ test("páginas públicas: home, login, registro y búsqueda de Barcelona", async
   page,
 }) => {
   for (const path of ["/", "/login", "/registro", "/barcelona/habitaciones"]) {
-    const response = await page.goto(path);
+    const start = Date.now();
+    // Basta con el HTML: lo que se comprueba es el estado, no la carga de cada recurso.
+    const response = await page.goto(path, { waitUntil: "domcontentloaded" });
     expect(response?.status(), path).toBe(200);
+    // Latencia a título informativo (sesión 113): no hace fallar el test.
+    console.log(`tiempo ${path}: ${Date.now() - start} ms`);
   }
 });
 
@@ -111,8 +115,12 @@ test("la versión desplegada incluye el lote UX (sesiones 100–101)", async ({ 
   ).toBe("light");
 
   await page.getByLabel("Precio máximo (€/mes)").fill("600");
-  await page.getByRole("button", { name: "Buscar habitaciones" }).click();
-  await expect(page).toHaveURL(/\/barcelona\/habitaciones\?precio_max=600/);
+  // La URL solo cambia cuando la búsqueda empieza a responder (2–4 s en
+  // staging, sesión 113): se espera la navegación a la vez que el clic.
+  await Promise.all([
+    page.waitForURL(/\/barcelona\/habitaciones\?precio_max=600/),
+    page.getByRole("button", { name: "Buscar habitaciones" }).click(),
+  ]);
 
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Entrar en Roomly" })).toBeVisible();

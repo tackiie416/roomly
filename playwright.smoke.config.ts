@@ -16,6 +16,13 @@ if (!baseURL) throw new Error("SMOKE_BASE_URL es obligatoria (la URL del desplie
 
 export default defineConfig({
   testDir: "./tests/e2e/smoke",
+  // Sesión 113: en staging cada página tarda 2–4 s en responder (medido por
+  // el propietario con curl el 2026-12-16; la búsqueda, hasta 3,7 s). Con los
+  // 30 s y 5 s por defecto, los smoke tests fallaban por lentitud y no por un
+  // error. Estos márgenes comprueban que todo funciona; la latencia se mide
+  // aparte (los tiempos salen en la consola del test de páginas públicas).
+  timeout: 90_000,
+  expect: { timeout: 20_000 },
   fullyParallel: false,
   workers: 1,
   forbidOnly: true,
