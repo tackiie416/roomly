@@ -116,11 +116,14 @@ test("la versión desplegada incluye el lote UX (sesiones 100–101)", async ({ 
 
   await page.getByLabel("Precio máximo (€/mes)").fill("600");
   // La URL solo cambia cuando la búsqueda empieza a responder (2–4 s en
-  // staging, sesión 113): se espera la navegación a la vez que el clic.
+  // staging, sesión 113): se espera la navegación a la vez que el clic. Basta
+  // con que llegue la respuesta («commit»): en staging, a mano, la búsqueda
+  // abre bien, pero el evento «load» no llegó en 90 s en Playwright.
   await Promise.all([
-    page.waitForURL(/\/barcelona\/habitaciones\?precio_max=600/),
+    page.waitForURL(/\/barcelona\/habitaciones\?precio_max=600/, { waitUntil: "commit" }),
     page.getByRole("button", { name: "Buscar habitaciones" }).click(),
   ]);
+  await expect(page.locator("#precio_max")).toHaveValue("600");
 
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Entrar en Roomly" })).toBeVisible();

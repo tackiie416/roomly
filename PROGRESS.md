@@ -6,6 +6,29 @@ próximos pasos.**
 
 ---
 
+## 2026-12-16 — Sesión 113 (2): búsqueda desde la portada y precargas
+
+**Hecho (staging, el propietario):** tras el PR #76, smoke 6/7. El test 7
+esperó 90 s a la búsqueda con `waitUntil: "load"`. A mano, en Chrome, la
+búsqueda desde la portada **sí abre** `/barcelona/habitaciones?precio_max=600`
+(primero se informó de lo contrario y después se corrigió). En la Consola no
+hay errores de la app (solo avisos de una extensión). Network: DOMContentLoaded
+2,25 s y Finish 4,15 s, con varias precargas `?_rsc=` de detalles de habitación
+de 1,2–1,5 s cada una. `curl` de la búsqueda con filtros: 200 en 3,0 s, sin
+redirección.
+
+**Cambios (rama `claude/smoke-commit-y-prefetch`, sin merge):**
+- `prefetch={false}` en todos los enlaces de la búsqueda y del detalle
+  públicos (`public-search-prefetch-static.test.ts`), como en la cabecera y
+  la portada.
+- Test 7 del smoke: espera a la respuesta (`waitUntil: "commit"`) y comprueba
+  que el filtro llega (`#precio_max` = 600). Por qué el evento «load» no llegó
+  en Playwright en staging: NO_VERIFICABLE desde la sesión.
+- Contra un build local con el mock: smoke 7/7; `test` 2160/2160 y lint en
+  verde.
+
+---
+
 ## 2026-12-16 — Sesión 113: smoke tests de staging y latencia
 
 **Hecho (staging, ejecutado por el propietario):** tras desplegar `06628ba`,
