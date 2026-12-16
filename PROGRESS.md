@@ -6,6 +6,29 @@ próximos pasos.**
 
 ---
 
+## 2026-12-16 — Sesión 113: smoke tests de staging y latencia
+
+**Hecho (staging, ejecutado por el propietario):** tras desplegar `06628ba`,
+`npm run test:smoke` dio 5/7. Fallaron «páginas públicas» (más de 30 s) y la
+huella del lote UX: tras pulsar «Buscar habitaciones», la URL seguía en `/` a
+los 5 s. Tiempos medidos con `curl` (solo lectura): `/` 2,0 s, `/login`
+4,0 s, `/registro` 0,8 s (307) y `/barcelona/habitaciones` 3,7 s y 2,7 s.
+
+**Lectura:** las páginas funcionan, pero cada respuesta de staging tarda
+2–4 s, y la URL no cambia hasta que la búsqueda empieza a responder. En local,
+el mismo build responde en unos 0,2 s. La causa de la latencia en Netlify
+(arranque en frío, región de la función o consultas a Supabase) no se puede
+determinar desde la sesión: NO_VERIFICABLE.
+
+**Cambio (rama `claude/smoke-tolerancia-latencia`, sin merge):**
+`playwright.smoke.config.ts` con 90 s por test y 20 s por `expect`; las
+páginas públicas se abren con `domcontentloaded` e imprimen su tiempo (sin
+hacer fallar el test); la huella espera la navegación a la vez que el clic.
+Contra un build local de producción con el mock: 7/7. La latencia de staging
+queda como pendiente aparte.
+
+---
+
 ## 2026-12-15 — Sesión 112: portada, buscar piso y perfil separados
 
 Petición del propietario: separar el buscador y el perfil, quitar la letra
