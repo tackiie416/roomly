@@ -9,10 +9,13 @@ import { Button } from "@/components/ui/button";
 export function UndoMatch({ targetId, name }: { targetId: string; name: string }) {
   return (
     <details className="text-sm" data-testid="undo-match">
-      <summary className="cursor-pointer text-[var(--muted)] underline">
+      <summary className="inline-flex cursor-pointer items-center rounded-full px-2 py-1 text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]">
         Deshacer match<span className="sr-only"> con {name}</span>
       </summary>
-      <form action={undoMatchAction} className="mt-2 flex flex-col items-start gap-2">
+      <form
+        action={undoMatchAction}
+        className="mt-2 flex flex-col items-start gap-2 rounded-2xl bg-[var(--surface)] p-4"
+      >
         <input type="hidden" name="targetId" value={targetId} />
         <p>
           Si deshaces el match, el chat se cierra para las dos personas: ninguna podrá
