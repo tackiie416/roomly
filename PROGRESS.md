@@ -6,6 +6,33 @@ próximos pasos.**
 
 ---
 
+## 2026-12-17 — Sesión 114: O1 cerrado en staging y smoke 7/7
+
+**Hechos (staging, ejecutado por el propietario; Claude no se conectó a
+staging):**
+- Smoke tests contra `https://roomly-staging.netlify.app`, con la copia local
+  en `9fc61a8`: **7/7, dos veces seguidas**. Tiempos de las páginas públicas:
+  `/` 3,5–3,8 s, `/login` 0,6–0,8 s, `/registro` 0,9 s y
+  `/barcelona/habitaciones` 2,5–3,8 s.
+- Network de la búsqueda tras el PR #77: 17 peticiones, sin las precargas
+  `de0000de-…` de cada tarjeta. La última precarga (`habitaciones?_rsc=`, del
+  enlace «Quitar filtros») se quitó en el PR #78 (`9fdcf4f`). No se ha vuelto
+  a comprobar en Network después de desplegarlo.
+- **O1:** login real por magic link en una ventana de incógnito, con el enlace
+  abierto una sola vez. La URL final es `https://roomly-staging.netlify.app/explorar`,
+  limpia, sin `?code=` ni `?error=`. `/explorar` es una ruta protegida: sin
+  sesión redirige a `/login`, así que la sesión quedó iniciada. Con esto se da
+  por cerrado O1 (PR #63, #72 y #73).
+
+**Sigue pendiente:**
+- la latencia de staging, de 2–4 s por página en la portada y la búsqueda
+  (causa NO_VERIFICABLE desde la sesión);
+- el script `hud?variant=public`, que no está en el repositorio y se ve en
+  Network;
+- el despliegue de producción, que no está autorizado.
+
+---
+
 ## 2026-12-16 — Sesión 113 (2): búsqueda desde la portada y precargas
 
 **Hecho (staging, el propietario):** tras el PR #76, smoke 6/7. El test 7
