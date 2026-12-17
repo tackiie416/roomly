@@ -716,6 +716,13 @@ cierre: `docs/ROADMAP.md` («Cierre de la Fase 3») y `PROGRESS.md`, sesión 41.
   onboarding guiado (`OnboardingShell`) y validación en tiempo real
   (`useLiveValidation`) solo como mejora progresiva: la regla real es la del
   servidor. No uses fotos de bancos de imágenes: sin foto, `NeighborhoodCover`.
+- **Sesión 115** (rama `claude/app-social`, sin merge): Matches, Explorar y
+  Ajustes con el kit `components/social/social-ui.tsx`. Avatar de iniciales,
+  nunca fotos inventadas. La atribución de los barrios ya no va bajo las
+  tarjetas de `/explorar`: vive en `/creditos`, enlazada desde el pie global
+  (`components/site-footer.tsx`). No la quites de `/creditos` ni de los
+  formularios del catálogo. Sin `loading.tsx` en páginas con guard: rompería
+  sus 307.
 - **Staging** (sesión 87, preparación sin ejecutar): `docs/STAGING.md`,
   `npm run check:deploy-config` y `npm run test:smoke`. No conectes ni
   modifiques Netlify, Vercel ni Supabase sin autorización.

@@ -122,7 +122,11 @@ export function CompatRing({ score, size = 72 }: { score: number; size?: number 
         />
       </svg>
       <span className="relative text-center leading-none">
-        <span className="block text-lg font-extrabold tracking-tight">{value}%</span>
+        <span
+          className={`block font-extrabold tracking-tight ${value >= 100 ? "text-base" : "text-lg"}`}
+        >
+          {value}%
+        </span>
         <span className="sr-only"> de compatibilidad</span>
       </span>
     </span>
