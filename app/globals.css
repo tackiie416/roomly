@@ -734,3 +734,87 @@ html.js .step-progress {
 :is(a, button):hover > .arrow-nudge {
   transform: translateX(3px);
 }
+
+/* ------------------------------------------------------------------------
+   Sesión 115: pantallas sociales (Matches, Explorar, Ajustes).
+   ------------------------------------------------------------------------ */
+/* Dentro de la app, en el móvil, el pie deja sitio a la barra inferior. */
+@media (max-width: 767px) {
+  body:has([data-testid="app-dock"]) .site-footer {
+    padding-bottom: 7.5rem;
+  }
+}
+
+/* Tarjeta de persona: se eleva al pasar el ratón o al enfocar algo dentro. */
+.social-card {
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+.social-card:hover,
+.social-card:focus-within {
+  border-color: rgb(107 43 217 / 0.35);
+  box-shadow: var(--shadow-raised);
+  transform: translateY(-2px);
+}
+.social-card .chip {
+  transition: transform 0.2s var(--ease);
+}
+.social-card:hover .chip:hover {
+  transform: translateY(-1px);
+}
+
+/* El arco de compatibilidad se dibuja al cargar (solo con JavaScript). */
+@keyframes roomly-arc {
+  from {
+    stroke-dashoffset: var(--c);
+  }
+}
+html.js .compat-arc {
+  animation: roomly-arc 1.1s var(--ease) 0.2s both;
+}
+
+/* El corazón de «Me interesa» late al pasar el ratón. */
+@keyframes roomly-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.25);
+  }
+  60% {
+    transform: scale(0.95);
+  }
+}
+.heart-btn:hover .heart-icon,
+.heart-btn:focus-visible .heart-icon {
+  animation: roomly-beat 0.7s var(--ease);
+}
+
+/* Fila de ajustes: toda la fila es el enlace. */
+.settings-row {
+  align-items: center;
+  border-radius: 18px;
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.8rem 0.9rem;
+  transition:
+    background-color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+.settings-row:hover {
+  background: var(--surface);
+}
+.settings-row:active {
+  transform: scale(0.99);
+}
+.settings-row .chev {
+  color: var(--muted);
+  margin-left: auto;
+  transition: transform 0.2s var(--ease);
+}
+.settings-row:hover .chev {
+  transform: translateX(3px);
+}
