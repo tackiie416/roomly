@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Nav } from "@/components/nav";
 import { Interactions } from "@/components/fx/interactions";
+import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
 // Sesión 111: tipografía propia del sitio (variable, autoalojada por Next.js
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Interactions />
         <Nav />
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

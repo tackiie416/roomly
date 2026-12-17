@@ -77,7 +77,7 @@ beforeEach(() => {
 });
 
 describe("/explorar: atribución de los barrios del catálogo", () => {
-  it("si alguna tarjeta muestra zonas, una sola atribución, debajo de la lista", async () => {
+  it("con zonas en las tarjetas, la atribución no va en /explorar sino en /creditos (sesión 115)", async () => {
     pageWith({
       candidates: [
         candidate({ neighborhoods: ["Gràcia", "Sants"], neighborhoodsTotal: 4 }),
@@ -87,28 +87,14 @@ describe("/explorar: atribución de los barrios del catálogo", () => {
       totalPages: 1,
     });
     const html = await render();
-    expect(attributions(html)).toBe(1);
-    expect(html.indexOf('data-testid="neighborhoods-attribution"')).toBeGreaterThan(
-      html.lastIndexOf('data-testid="candidate"')
-    );
     expect(html).toContain("Gràcia, Sants y 2 más");
-    for (const url of [
-      NEIGHBORHOODS_SOURCE.datasetUrl,
-      NEIGHBORHOODS_SOURCE.resourceUrl,
-      NEIGHBORHOODS_SOURCE.licenseUrl,
-    ])
-      expect(html).toContain(`href="${url}"`);
-    expect(NEIGHBORHOODS_SOURCE.datasetUrl).toBe(
-      "https://datos.gob.es/es/catalogo/l01080193-unidades-administrativas-de-la-ciudad-de-barcelona"
-    );
-    expect(NEIGHBORHOODS_SOURCE.resourceUrl).toBe(
-      "https://opendata-ajuntament.barcelona.cat/data/dataset/808daafa-d9ce-48c0-925a-fa5afdb1ed41/resource/75197dfe-0306-4c5e-9643-34948af07fb6/download"
-    );
+    expect(attributions(html)).toBe(0);
+    expect(html).not.toMatch(/Unidades administrativas|CC BY|Open Data BCN/);
+    // La atribución sigue completa en la página de créditos.
+    const credits = readFileSync("app/creditos/page.tsx", "utf8");
+    expect(credits).toContain("<NeighborhoodsAttribution");
     expect(NEIGHBORHOODS_SOURCE.licenseUrl).toBe(
       "https://creativecommons.org/licenses/by/4.0/deed.es"
-    );
-    expect(html).toContain(
-      'datos procedentes del conjunto “<a href="https://datos.gob.es/es/catalogo/l01080193-unidades-administrativas-de-la-ciudad-de-barcelona"'
     );
   });
 
@@ -130,15 +116,10 @@ describe("/explorar: atribución de los barrios del catálogo", () => {
     expect(attributions(html)).toBe(0);
   });
 
-  it("usa el componente compartido, sin copiar el texto", () => {
+  it("no copia el texto de la atribución en la página", () => {
     const source = readFileSync("app/(app)/explorar/page.tsx", "utf8");
-    expect(source).toContain(
-      'import { NeighborhoodsAttribution } from "@/components/rooms/neighborhoods-attribution";'
-    );
-    expect(source).toContain("<NeighborhoodsAttribution />");
-    expect(source).not.toMatch(
-      /Unidades administrativas|CC BY|Open Data BCN|datos\.gob\.es/
-    );
+    expect(source).not.toContain("<NeighborhoodsAttribution");
+    expect(source).not.toMatch(/Unidades administrativas|Open Data BCN|datos\.gob\.es/);
   });
 });
 
