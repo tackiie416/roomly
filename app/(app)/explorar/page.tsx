@@ -9,8 +9,15 @@ import { interestNotice } from "@/lib/interests/notices";
 import { Celebrate } from "@/components/fx/celebrate";
 import { InterestActions } from "@/components/interests/interest-actions";
 import { personPath } from "@/lib/interests/paths";
-import { NeighborhoodsAttribution } from "@/components/rooms/neighborhoods-attribution";
-import { Card } from "@/components/ui/card";
+import {
+  Avatar,
+  Chip,
+  ChipGroup,
+  CompatRing,
+  EmptyState,
+  Notice,
+  softButton,
+} from "@/components/social/social-ui";
 import { PageTitle } from "@/components/ui/page-title";
 
 /**
@@ -23,8 +30,14 @@ import { PageTitle } from "@/components/ui/page-title";
  * cada tarjeta lleva «Me interesa» (o su estado: enviado, recibido o match),
  * con formularios que funcionan sin JavaScript.
  * Si falta la clave de servicio o falla la consulta, error genérico (2.7).
- * Los nombres de las zonas salen del catálogo de barrios (R1): si alguna
- * tarjeta los muestra, debajo de la lista va su atribución (sesión 70).
+ * Los nombres de las zonas salen del catálogo de barrios (R1). Su atribución
+ * (CC BY 4.0) estaba debajo de la lista desde la sesión 70; por decisión del
+ * propietario (sesión 115) vive en `/creditos`, enlazada desde el pie de cada
+ * página, para no ensuciar la pantalla social.
+ *
+ * Sesión 115: tarjetas de app social (avatar con iniciales, anillo de
+ * compatibilidad, chips de zona, presupuesto y motivos) y estados vacíos con
+ * la mascota. Mismos datos, mismas acciones.
  */
 
 class CandidatesUnavailableError extends Error {
@@ -56,89 +69,82 @@ function CandidateCard({
   candidate,
   state,
   page,
+  index,
 }: {
   candidate: CandidateDTO;
   state: InterestState | undefined;
   page: number;
+  index: number;
 }) {
   const extra = candidate.neighborhoodsTotal - candidate.neighborhoods.length;
   const budget = budgetText(candidate.budgetRange);
+  const zone =
+    candidate.neighborhoods.length > 0
+      ? `${candidate.neighborhoods.join(", ")}${extra > 0 ? ` y ${extra} más` : ""}`
+      : "Sin zonas preferidas";
   return (
-    <li>
-      <Card className="flex flex-col gap-3" data-testid="candidate">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] text-sm font-medium"
-            >
-              {candidate.fullName.trim().charAt(0).toUpperCase()}
-            </span>
-            <div>
-              <h2 className="font-medium">
-                <Link href={personPath(candidate.id)} className="hover:underline">
-                  {candidate.fullName}
-                </Link>
-              </h2>
-              <p className="text-sm text-[var(--muted)]">
-                {candidate.age} años
-                {candidate.university ? ` · ${candidate.university}` : ""}
-              </p>
-            </div>
+    <li
+      data-reveal
+      style={{ "--reveal-delay": `${Math.min(index, 5) * 0.06}s` } as React.CSSProperties}
+    >
+      <article
+        data-testid="candidate"
+        className="social-card group flex flex-col gap-5 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-5 shadow-[var(--shadow-card)] sm:p-6"
+      >
+        <header className="flex items-center gap-4">
+          <Avatar seed={candidate.id} name={candidate.fullName} />
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-lg font-bold tracking-tight">
+              <Link
+                prefetch={false}
+                href={personPath(candidate.id)}
+                className="rounded-md hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                {candidate.fullName}
+              </Link>
+            </h2>
+            <p className="text-sm text-[var(--muted)]">{candidate.age} años</p>
           </div>
-          <p className="text-right">
-            <span className="text-2xl font-medium">{candidate.score}%</span>
-            <span className="block text-xs text-[var(--muted)]">compatibilidad</span>
-          </p>
-        </div>
-        <dl className="grid grid-cols-1 gap-1 text-sm sm:grid-cols-2">
+          <CompatRing score={candidate.score} />
+        </header>
+
+        <dl className="flex flex-wrap gap-2">
+          {candidate.university ? (
+            <div>
+              <dt className="sr-only">Universidad</dt>
+              <dd>
+                <Chip icon="book">{candidate.university}</Chip>
+              </dd>
+            </div>
+          ) : null}
           <div>
-            <dt className="text-[var(--muted)]">Zona</dt>
+            <dt className="sr-only">Zona</dt>
             <dd>
-              {candidate.neighborhoods.length > 0
-                ? `${candidate.neighborhoods.join(", ")}${extra > 0 ? ` y ${extra} más` : ""}`
-                : "Sin zonas preferidas"}
+              <Chip icon="pin">{zone}</Chip>
             </dd>
           </div>
           <div>
-            <dt className="text-[var(--muted)]">Presupuesto</dt>
-            <dd>{budget ?? "Sin presupuesto indicado"}</dd>
+            <dt className="sr-only">Presupuesto</dt>
+            <dd>
+              <Chip icon="euro">{budget ?? "Sin presupuesto indicado"}</Chip>
+            </dd>
           </div>
         </dl>
-        {candidate.strengths.length > 0 ? (
-          <div className="text-sm">
-            <h3 className="font-medium">Por qué encajáis</h3>
-            <ul className="mt-1 flex flex-col gap-1">
-              {candidate.strengths.map((text) => (
-                <li key={text} className="flex items-start gap-2">
-                  <Icon
-                    name="check"
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
-                    strokeWidth={2.4}
-                  />
-                  {text}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        {candidate.differences.length > 0 ? (
-          <div className="text-sm">
-            <h3 className="font-medium">Posibles diferencias</h3>
-            <ul className="mt-1 flex flex-col gap-1">
-              {candidate.differences.map((text) => (
-                <li key={text} className="flex items-start gap-2">
-                  <Icon
-                    name="alert"
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cta)]"
-                  />
-                  {text}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+
+        <ChipGroup
+          title="Por qué encajáis"
+          items={candidate.strengths}
+          icon="check"
+          tone="good"
+        />
+        <ChipGroup
+          title="Posibles diferencias"
+          items={candidate.differences}
+          icon="alert"
+          tone="warn"
+        />
+
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
           <InterestActions
             targetId={candidate.id}
             name={candidate.fullName}
@@ -146,11 +152,12 @@ function CandidateCard({
             back="explorar"
             page={page}
           />
-          <Link href={personPath(candidate.id)} className="text-sm underline">
+          <Link prefetch={false} href={personPath(candidate.id)} className={softButton}>
+            <Icon name="user" className="h-4 w-4" />
             Ver perfil<span className="sr-only"> de {candidate.fullName}</span>
           </Link>
-        </div>
-      </Card>
+        </footer>
+      </article>
     </li>
   );
 }
@@ -182,7 +189,11 @@ export default async function ExplorePage({
         <PageTitle title="Compañeros compatibles" mascot="search">
           Personas de tu ciudad con fechas, presupuesto y número de compañeros compatibles
           con los tuyos, ordenadas por compatibilidad. Puedes{" "}
-          <Link href={TEST_PATH} className="underline">
+          <Link
+            prefetch={false}
+            href={TEST_PATH}
+            className="font-semibold text-[var(--accent)] hover:underline"
+          >
             revisar tu test
           </Link>{" "}
           cuando quieras.
@@ -190,92 +201,110 @@ export default async function ExplorePage({
       </div>
 
       {testCompleted ? (
-        <p
-          role="status"
-          data-testid="test-completed"
-          className="rounded-[var(--radius)] border border-[var(--border)] p-3 text-sm"
-        >
+        <Notice icon="flag" testId="test-completed">
           Tus respuestas están guardadas y tu test está completo. Estos son tus compañeros
           compatibles.
-        </p>
+        </Notice>
       ) : null}
 
       {testCompleted ? <Celebrate kind="test" /> : null}
       {params.aviso === "match" ? <Celebrate kind="match" /> : null}
       {notice ? (
-        <p
-          role="status"
-          data-testid="interest-notice"
-          className="rounded-[var(--radius)] border border-[var(--border)] p-3 text-sm"
-        >
+        <Notice icon="heart" testId="interest-notice">
           {notice}{" "}
-          <Link href={MATCHES_PATH} className="underline">
+          <Link
+            prefetch={false}
+            href={MATCHES_PATH}
+            className="font-semibold text-[var(--highlight)] underline"
+          >
             Ver tus matches
           </Link>
-        </p>
+        </Notice>
       ) : null}
 
       {!viewerAcceptsRoommates ? (
-        <p
-          role="status"
-          className="rounded-[var(--radius)] border border-[var(--border)] p-3 text-sm"
-        >
-          En tus preferencias indicas que no quieres compañeros, así que no te mostramos
-          candidatos. Si quieres compartir piso,{" "}
-          <Link href="/preferencias" className="underline">
-            cambia el número de compañeros
-          </Link>
-          .
-        </p>
+        <div role="status">
+          <EmptyState
+            mascot="sleep"
+            title="Has elegido vivir sin compañeros"
+            action={{
+              href: "/preferencias",
+              label: "Cambiar mis preferencias",
+              icon: "users",
+            }}
+          >
+            En tus preferencias indicas que no quieres compañeros, así que no te mostramos
+            candidatos. Si quieres compartir piso, cambia el número de compañeros.
+          </EmptyState>
+        </div>
       ) : total === 0 ? (
-        <p role="status" className="text-sm text-[var(--muted)]">
-          Todavía no hay compañeros compatibles contigo. Vuelve más adelante o revisa tus
-          preferencias.
-        </p>
+        <div role="status">
+          <EmptyState
+            mascot="search"
+            title="Aún no hay nadie por aquí"
+            action={{
+              href: "/preferencias",
+              label: "Revisar mis preferencias",
+              icon: "target",
+            }}
+          >
+            Todavía no hay compañeros compatibles contigo. Vuelve más adelante o revisa
+            tus preferencias.
+          </EmptyState>
+        </div>
       ) : candidates.length === 0 ? (
-        <p role="status" className="text-sm text-[var(--muted)]">
-          Esta página no existe.{" "}
-          <Link href={EXPLORE_PATH} className="underline">
-            Vuelve a la primera
-          </Link>
-          .
-        </p>
+        <div role="status">
+          <EmptyState
+            mascot="box"
+            title="Esta página no existe."
+            action={{
+              href: EXPLORE_PATH,
+              label: "Vuelve a la primera",
+              icon: "arrowRight",
+            }}
+          >
+            Esa página de resultados ya no tiene a nadie.
+          </EmptyState>
+        </div>
       ) : (
         <>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="inline-flex items-center gap-2 self-start rounded-full bg-[var(--card)] px-3.5 py-1.5 text-sm font-semibold shadow-[var(--shadow-card)]">
+            <Icon name="users" className="h-4 w-4 text-[var(--accent)]" />
             {total === 1 ? "1 compañero compatible" : `${total} compañeros compatibles`}
           </p>
-          <ul className="flex flex-col gap-4">
-            {candidates.map((candidate) => (
+          <ul className="flex flex-col gap-5">
+            {candidates.map((candidate, index) => (
               <CandidateCard
                 key={candidate.id}
                 candidate={candidate}
                 state={states.data.get(candidate.id)}
                 page={page}
+                index={index}
               />
             ))}
           </ul>
-          {candidates.some((candidate) => candidate.neighborhoods.length > 0) ? (
-            <NeighborhoodsAttribution />
-          ) : null}
         </>
       )}
 
       {totalPages > 1 && candidates.length > 0 ? (
-        <nav aria-label="Páginas" className="flex items-center justify-between text-sm">
+        <nav
+          aria-label="Páginas"
+          className="flex items-center justify-between gap-3 text-sm"
+        >
           {page > 1 ? (
-            <Link href={pageHref(page - 1)} className="underline">
+            <Link prefetch={false} href={pageHref(page - 1)} className={softButton}>
               Anterior
             </Link>
           ) : (
             <span />
           )}
-          <span className="text-[var(--muted)]">
+          <span className="rounded-full bg-[var(--card)] px-3 py-1.5 font-semibold text-[var(--muted)] shadow-[var(--shadow-card)]">
             Página {page} de {totalPages}
           </span>
           {page < totalPages ? (
-            <Link href={pageHref(page + 1)} className="underline">
+            <Link prefetch={false} href={pageHref(page + 1)} className={softButton}>
               Siguiente
+              <Icon name="arrowRight" className="arrow-nudge h-4 w-4" />
             </Link>
           ) : (
             <span />

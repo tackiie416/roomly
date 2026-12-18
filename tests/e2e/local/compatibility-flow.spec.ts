@@ -282,9 +282,10 @@ test("el test funciona sin JavaScript", async ({ page, browser }) => {
 });
 
 // Sesión 70: las zonas de las tarjetas son nombres del catálogo de barrios
-// (R1), así que /explorar muestra debajo la atribución compartida (CC BY 4.0),
-// también sin JavaScript.
-test("/explorar: las zonas del catálogo llevan su atribución, también sin JavaScript", async ({
+// (R1). Sesión 115 (decisión del propietario): la atribución (CC BY 4.0) ya
+// no va bajo las tarjetas, sino en /creditos, enlazada desde el pie de todas
+// las páginas. Se comprueba el recorrido completo, también sin JavaScript.
+test("/explorar: las zonas del catálogo tienen su atribución en Créditos, también sin JavaScript", async ({
   page,
   browser,
 }) => {
@@ -318,6 +319,12 @@ test("/explorar: las zonas del catálogo llevan su atribución, también sin Jav
     const cards = p.getByTestId("candidate");
     await expect(cards).toHaveCount(1);
     await expect(cards).toContainText("Gràcia, Sants");
+    await expect(p.getByTestId("neighborhoods-attribution")).toHaveCount(0);
+    await p
+      .getByRole("contentinfo")
+      .getByRole("link", { name: "Créditos y licencias" })
+      .click();
+    await expect(p).toHaveURL(`${APP}/creditos`);
     const attribution = p.getByTestId("neighborhoods-attribution");
     await expect(attribution).toHaveCount(1);
     await expect(attribution).toBeVisible();

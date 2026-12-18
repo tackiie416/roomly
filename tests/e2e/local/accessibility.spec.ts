@@ -273,6 +273,8 @@ test("modo oscuro: páginas y mensajes de error sin infracciones de axe", async 
   await page.locator("#date_of_birth").fill("2015-01-01");
   await page.getByLabel("Busco habitación").check();
   await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page.getByText("Tienes que tener al menos 18 años")).toBeVisible();
+  await expect(page.locator("#date_of_birth-error")).toHaveText(
+    "Tienes que tener al menos 18 años"
+  );
   await expectNoViolations(page, "/bienvenida/perfil con error (oscuro)");
 });

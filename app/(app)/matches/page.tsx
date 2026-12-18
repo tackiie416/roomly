@@ -13,7 +13,16 @@ import { interestNotice } from "@/lib/interests/notices";
 import { Celebrate } from "@/components/fx/celebrate";
 import { InterestActions } from "@/components/interests/interest-actions";
 import { personPath } from "@/lib/interests/paths";
-import { Card } from "@/components/ui/card";
+import {
+  Avatar,
+  Chip,
+  ChipGroup,
+  CompatRing,
+  EmptyState,
+  Notice,
+  SectionHeader,
+  softButton,
+} from "@/components/social/social-ui";
 import { UndoMatch } from "@/components/chat/undo-match";
 import { conversationPath } from "@/lib/chat/paths";
 import { PageTitle } from "@/components/ui/page-title";
@@ -26,6 +35,10 @@ import { PageTitle } from "@/components/ui/page-title";
  * (Fase 6) y se puede deshacer. Un interés por habitación (Fase 6) dice por
  * qué habitación es: así las dos personas saben quién publica y quién se
  * interesa, sin que el detalle público lo muestre.
+ *
+ * Sesión 115: tarjetas de app social, atajos a cada sección con su contador,
+ * botones con jerarquía («Abrir chat» destacado) y estados vacíos con la
+ * mascota y una llamada a explorar. Mismos datos y acciones.
  */
 
 class MatchesUnavailableError extends Error {
@@ -49,79 +62,92 @@ function PersonCard({
   person,
   state,
   detail,
+  index,
 }: {
   person: MatchSummary | InterestSummary;
   state: InterestState;
   detail: string;
+  index: number;
 }) {
   const room = roomText(person, state);
   const chat = "conversationId" in person ? person.conversationId : null;
   return (
-    <li>
-      <Card className="flex flex-col gap-3" data-testid={`person-${state}`}>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h3 className="font-medium">
-              <Link href={personPath(person.id)} className="hover:underline">
+    <li
+      data-reveal
+      style={{ "--reveal-delay": `${Math.min(index, 5) * 0.06}s` } as React.CSSProperties}
+    >
+      <article
+        data-testid={`person-${state}`}
+        className="social-card flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-5 shadow-[var(--shadow-card)] sm:p-6"
+      >
+        <header className="flex items-center gap-4">
+          <Avatar seed={person.id} name={person.fullName} />
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-lg font-bold tracking-tight">
+              <Link
+                prefetch={false}
+                href={personPath(person.id)}
+                className="rounded-md hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
                 {person.fullName}
               </Link>
             </h3>
-            <p className="text-sm text-[var(--muted)]">
-              {person.age} años
-              {person.university ? ` · ${person.university}` : ""}
-            </p>
-            <p className="text-xs text-[var(--muted)]">{detail}</p>
-            {room ? (
-              <p className="mt-1 text-sm" data-testid="room-context">
-                {room}
-              </p>
-            ) : null}
+            <p className="text-sm text-[var(--muted)]">{person.age} años</p>
           </div>
-          <p className="text-right">
-            <span className="text-2xl font-medium">{person.score}%</span>
-            <span className="block text-xs text-[var(--muted)]">compatibilidad</span>
-          </p>
+          <CompatRing score={person.score} size={64} />
+        </header>
+
+        <div className="flex flex-wrap gap-2">
+          {person.university ? <Chip icon="book">{person.university}</Chip> : null}
+          <Chip icon="calendar">{detail}</Chip>
         </div>
-        {person.strengths.length > 0 ? (
-          <ul className="flex flex-col gap-1 text-sm">
-            {person.strengths.map((text) => (
-              <li key={text} className="flex items-start gap-2">
-                <Icon
-                  name="check"
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
-                  strokeWidth={2.4}
-                />
-                {text}
-              </li>
-            ))}
-          </ul>
+        {room ? (
+          <p
+            className="flex items-start gap-2 rounded-2xl bg-[var(--surface)] px-4 py-3 text-sm font-medium"
+            data-testid="room-context"
+          >
+            <Icon name="key" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
+            {room}
+          </p>
         ) : null}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+
+        <ChipGroup
+          title="Por qué encajáis"
+          items={person.strengths}
+          icon="check"
+          tone="good"
+        />
+
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
           <InterestActions
             targetId={person.id}
             name={person.fullName}
             state={state}
             back="matches"
           />
-          <span className="flex flex-wrap items-center gap-4 text-sm">
+          <span className="flex flex-wrap items-center gap-2">
             {chat ? (
               <Link
+                prefetch={false}
                 href={conversationPath(chat)}
-                className="underline"
                 data-testid="open-chat"
+                data-sfx="click"
+                className="shine inline-flex items-center gap-2 rounded-full bg-[var(--brand-dark)] px-4 py-2.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
               >
+                <Icon name="chat" className="h-4 w-4" />
                 Abrir chat<span className="sr-only"> con {person.fullName}</span>
               </Link>
             ) : null}
-            <Link href={personPath(person.id)} className="underline">
+            <Link prefetch={false} href={personPath(person.id)} className={softButton}>
+              <Icon name="user" className="h-4 w-4" />
               Ver perfil<span className="sr-only"> de {person.fullName}</span>
             </Link>
           </span>
-        </div>
+        </footer>
         {state === "matched" ? (
           <UndoMatch targetId={person.id} name={person.fullName} />
         ) : null}
-      </Card>
+      </article>
     </li>
   );
 }
@@ -146,50 +172,103 @@ export default async function MatchesPage({
   const { matches, received, sent } = result.data;
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-6 sm:p-8">
+    <main className="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-6 sm:p-8">
       <div>
         <PageTitle title="Matches" mascot="heart">
           Cuando dos personas se envían «Me interesa», hacen match. Busca compañeros en{" "}
-          <Link href={EXPLORE_PATH} className="underline">
+          <Link
+            prefetch={false}
+            href={EXPLORE_PATH}
+            className="font-semibold text-[var(--accent)] hover:underline"
+          >
             Explorar
           </Link>
           .
         </PageTitle>
+        {/* Atajos a cada sección, como pestañas de app (anclas, sin JavaScript). */}
+        <nav aria-label="Secciones" className="mt-5 flex flex-wrap gap-2">
+          {[
+            {
+              href: "#matches-heading",
+              label: "Matches",
+              n: matches.length,
+              icon: "heart" as const,
+            },
+            {
+              href: "#received-heading",
+              label: "Interés",
+              n: received.length,
+              icon: "sparkles" as const,
+            },
+            {
+              href: "#sent-heading",
+              label: "Enviados",
+              n: sent.length,
+              icon: "arrowRight" as const,
+            },
+          ].map((tab) => (
+            <a
+              key={tab.href}
+              href={tab.href}
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] px-3.5 py-2 text-sm font-semibold shadow-[var(--shadow-card)] transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <Icon name={tab.icon} className="h-4 w-4 text-[var(--accent)]" />
+              {tab.label}
+              <span className="rounded-full bg-[var(--surface)] px-2 text-xs font-bold">
+                {tab.n}
+              </span>
+            </a>
+          ))}
+        </nav>
       </div>
 
       {aviso === "match" ? <Celebrate kind="match" /> : null}
       {notice ? (
-        <p
-          role="status"
-          data-testid="interest-notice"
-          className="rounded-[var(--radius)] border border-[var(--border)] p-3 text-sm"
-        >
+        <Notice icon="heart" testId="interest-notice">
           {notice}
-        </p>
+        </Notice>
       ) : null}
 
-      <section aria-labelledby="matches-heading" className="flex flex-col gap-3">
-        <h2 id="matches-heading" className="font-medium">
-          Tus matches
-        </h2>
+      <section
+        aria-labelledby="matches-heading"
+        className="flex scroll-mt-24 flex-col gap-4"
+      >
+        <SectionHeader
+          id="matches-heading"
+          icon="heart"
+          title="Tus matches"
+          count={matches.length}
+        />
         {matches.length === 0 ? (
-          <p className="text-sm text-[var(--muted)]">Todavía no tienes ningún match.</p>
+          <EmptyState
+            mascot="heart"
+            title="Todavía no tienes ningún match."
+            action={{ href: EXPLORE_PATH, label: "Explorar compañeros", icon: "compass" }}
+          >
+            Envía «Me interesa» a quien te encaje: si te lo devuelven, aparecerá aquí y
+            podréis hablar.
+          </EmptyState>
         ) : (
           <>
             <p className="text-sm text-[var(--muted)]">
               Con un match ya podéis escribiros: abre el chat desde su tarjeta o desde{" "}
-              <Link href={MESSAGES_PATH} className="underline">
+              <Link
+                prefetch={false}
+                href={MESSAGES_PATH}
+                className="font-semibold text-[var(--accent)] hover:underline"
+              >
                 Mensajes
               </Link>
               .
             </p>
-            <ul className="flex flex-col gap-4">
-              {matches.map((m) => (
+            <ul className="flex flex-col gap-5">
+              {matches.map((m, index) => (
                 <PersonCard
                   key={m.id}
                   person={m}
                   state="matched"
                   detail={`Match desde el ${dateText(m.matchedAt)}`}
+                  index={index}
                 />
               ))}
             </ul>
@@ -197,42 +276,62 @@ export default async function MatchesPage({
         )}
       </section>
 
-      <section aria-labelledby="received-heading" className="flex flex-col gap-3">
-        <h2 id="received-heading" className="font-medium">
-          Te han mostrado interés
-        </h2>
+      <section
+        aria-labelledby="received-heading"
+        className="flex scroll-mt-24 flex-col gap-4"
+      >
+        <SectionHeader
+          id="received-heading"
+          icon="sparkles"
+          title="Te han mostrado interés"
+          count={received.length}
+        />
         {received.length === 0 ? (
-          <p className="text-sm text-[var(--muted)]">Nadie pendiente de respuesta.</p>
+          <EmptyState mascot="sleep" title="Nadie pendiente de respuesta.">
+            Cuando alguien te envíe «Me interesa», te avisaremos aquí para que decidas.
+          </EmptyState>
         ) : (
-          <ul className="flex flex-col gap-4">
-            {received.map((i) => (
+          <ul className="flex flex-col gap-5">
+            {received.map((i, index) => (
               <PersonCard
                 key={i.id}
                 person={i}
                 state="received"
                 detail={`Desde el ${dateText(i.at)}`}
+                index={index}
               />
             ))}
           </ul>
         )}
       </section>
 
-      <section aria-labelledby="sent-heading" className="flex flex-col gap-3">
-        <h2 id="sent-heading" className="font-medium">
-          Intereses enviados
-        </h2>
+      <section
+        aria-labelledby="sent-heading"
+        className="flex scroll-mt-24 flex-col gap-4"
+      >
+        <SectionHeader
+          id="sent-heading"
+          icon="arrowRight"
+          title="Intereses enviados"
+          count={sent.length}
+        />
         {sent.length === 0 ? (
-          <p className="text-sm text-[var(--muted)]">
-            No tienes intereses sin respuesta.
-          </p>
+          <EmptyState
+            mascot="search"
+            title="No tienes intereses sin respuesta."
+            action={{ href: EXPLORE_PATH, label: "Buscar compañeros", icon: "search" }}
+          >
+            Los «Me interesa» que envíes esperarán aquí hasta que te respondan.
+          </EmptyState>
         ) : (
-          <ul className="flex flex-col gap-4">
-            {sent.map((i) => (
+          <ul className="flex flex-col gap-5">
+            {sent.map((i, index) => (
               <PersonCard
                 key={i.id}
                 person={i}
                 state="sent"
                 detail={`Enviado el ${dateText(i.at)}`}
+                index={index}
               />
             ))}
           </ul>

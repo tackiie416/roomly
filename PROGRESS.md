@@ -6,6 +6,47 @@ próximos pasos.**
 
 ---
 
+## 2026-12-17 — Sesión 115: Matches, Compañeros compatibles y Ajustes como app social
+
+Petición del propietario: que estas tres pantallas dejen de ser texto en
+tarjetas blancas y se sientan como una app social joven. Solo presentación;
+sin cambios de lógica, datos ni migraciones. Rama `claude/app-social`, un
+commit por pantalla, sin merge. **El propietario se ha quedado sin créditos
+en Netlify:** no se puede desplegar staging hasta que se recarguen.
+
+- Kit `components/social/social-ui.tsx`:
+  - `Avatar`: iniciales con un degradado estable por id; nunca fotos
+    inventadas;
+  - `CompatRing`: anillo con color por tramo y arco que se dibuja con
+    `html.js`;
+  - `Chip`, `ChipGroup`, `SectionHeader` (con contador), `EmptyState` (con la
+    mascota y una llamada a la acción) y `Notice`.
+- «Me interesa» y «Hacer match» pasan a botón principal con corazón;
+  «Retirar» queda como secundario y cada estado tiene su etiqueta. Mismos
+  textos, `data-testid` y formularios.
+- `/explorar`: tarjetas con avatar, anillo y chips; «Ver perfil» como botón;
+  estados vacíos con mascota.
+- **Atribución de los barrios:** sale de `/explorar` y pasa a `/creditos`,
+  enlazada desde un pie global nuevo (`components/site-footer.tsx`). Sigue
+  junto a los formularios del catálogo (onboarding, `/preferencias`,
+  habitaciones) y en «Ver perfil».
+- `/matches`: atajos a cada sección con contador, cabeceras con icono,
+  tarjetas sociales, «Abrir chat» destacado, «Deshacer match» discreto y tres
+  estados vacíos propios.
+- `/ajustes`: cabecera oscura con avatar y «Editar tu perfil», y grupos de
+  filas con icono, título, descripción y flecha. Mismos enlaces, descarga y
+  cierre de sesión.
+- **Sin skeleton loading:** un `loading.tsx` convertiría los redirects 307 de
+  los guards de cada página en redirecciones tras una respuesta 200 en
+  streaming. Las tarjetas entran animadas al aparecer.
+
+Comprobado en local: `format:check`, lint, typecheck, `test` 2165/2165 y E1
+90/90. El test de la atribución de `/explorar` ahora recorre pie →
+`/creditos`, también sin JavaScript. Capturas en móvil y escritorio, sin
+errores de consola. **Sin desplegar ni validar en staging.**
+
+---
+
 ## 2026-12-17 — Sesión 114: O1 cerrado en staging y smoke 7/7
 
 **Hechos (staging, ejecutado por el propietario; Claude no se conectó a
