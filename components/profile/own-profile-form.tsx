@@ -422,7 +422,7 @@ export function OwnProfileForm({
             {state.success}
           </p>
         ) : null}
-        <div className="sticky bottom-24 z-10 md:bottom-4">
+        <div>
           <SubmitButton label="Guardar cambios" pendingLabel="Guardando…" arrow />
         </div>
       </form>
