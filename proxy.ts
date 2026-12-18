@@ -4,6 +4,7 @@ import type { Database } from "@/types/database";
 import { getPublicEnv } from "@/lib/env";
 import { isProtectedPath } from "@/lib/auth/protected-routes";
 import { loginPath } from "@/lib/auth/destination";
+import { authCodeRedirect } from "@/lib/auth/auth-code-redirect";
 import { oversizedPhotoUploadRedirect } from "@/lib/uploads/oversized-upload";
 import { strayAuthCodeRedirect } from "@/lib/auth/stray-auth-code";
 
@@ -18,6 +19,10 @@ import { strayAuthCodeRedirect } from "@/lib/auth/stray-auth-code";
  *    La segunda capa — el estado del perfil y, en /admin, el rol — vive en
  *    los guards de lib/auth/session.ts. Aquí NUNCA se consulta la base de
  *    datos ni se decide "es admin" solo con la sesión.
+ * 3. Reconducir un `code` de Supabase Auth que llegue a una ruta que no es
+ *    `/callback` (lib/auth/auth-code-redirect.ts): sin sesión, al endpoint de
+ *    canje; con sesión, limpiando la URL. Solo reacciona a `code`, no a
+ *    `error` (parámetro propio de la app). Nunca se registra el `code`.
  *
  * Convención `proxy` de Next.js 16 (antes `middleware.ts`). Se ejecuta en
  * el runtime Node.js, que en `proxy` no se puede configurar: no añadir
@@ -80,6 +85,24 @@ export async function proxy(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // Un `code` de Supabase Auth que aterriza fuera de `/callback` (por
+  // configuración remota de Auth) se reconduce: sin sesión, al endpoint de
+  // canje; con sesión, se limpia la URL. Ver lib/auth/auth-code-redirect.ts.
+  const authRedirect = authCodeRedirect({
+    pathname: request.nextUrl.pathname,
+    search: request.nextUrl.search,
+    method: request.method,
+    hasSession: Boolean(user),
+  });
+  if (authRedirect) {
+    const response = NextResponse.redirect(new URL(authRedirect, request.url));
+    // Conservar las cookies que getUser pudo refrescar: no perder la sesión.
+    supabaseResponse.cookies.getAll().forEach(({ name, value, ...options }) => {
+      response.cookies.set(name, value, options);
+    });
+    return response;
+  }
 
   if (!user && isProtectedPath(request.nextUrl.pathname)) {
     const next = `${request.nextUrl.pathname}${request.nextUrl.search}`;
