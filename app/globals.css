@@ -827,3 +827,11 @@ html.js .compat-arc {
 .choice-stack > span:first-child {
   width: 100%;
 }
+
+/* Deslizadores (presupuesto, sesión 116). */
+.range {
+  accent-color: var(--accent);
+  cursor: pointer;
+  height: 1.5rem;
+  width: 100%;
+}
