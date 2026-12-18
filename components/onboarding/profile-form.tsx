@@ -39,12 +39,14 @@ export const SEEKING_STATUS_OPTIONS = [
   { value: "flexible", label: "Estoy abierto a las dos cosas" },
 ] as const;
 
-const SEEKING_ICONS: Record<(typeof SEEKING_STATUS_OPTIONS)[number]["value"], IconName> =
-  {
-    looking_for_room: "search",
-    has_room_looking_for_roommate: "key",
-    flexible: "users",
-  };
+export const SEEKING_ICONS: Record<
+  (typeof SEEKING_STATUS_OPTIONS)[number]["value"],
+  IconName
+> = {
+  looking_for_room: "search",
+  has_room_looking_for_roommate: "key",
+  flexible: "users",
+};
 
 const initialState: OnboardingFormState = {};
 

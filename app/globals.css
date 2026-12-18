@@ -818,3 +818,12 @@ html.js .compat-arc {
 .settings-row:hover .chev {
   transform: translateX(3px);
 }
+
+/* Sesión 116: tarjeta de opción en vertical (icono arriba, texto debajo). */
+.choice.choice-stack {
+  align-items: flex-start;
+  flex-direction: column;
+}
+.choice-stack > span:first-child {
+  width: 100%;
+}
