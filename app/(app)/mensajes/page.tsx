@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireCompletedQuestionnaire } from "@/lib/auth/session";
-import { MATCHES_PATH, MESSAGES_PATH } from "@/lib/auth/destination";
+import { EXPLORE_PATH, MATCHES_PATH, MESSAGES_PATH } from "@/lib/auth/destination";
 import { listConversations } from "@/lib/services/chat";
 import { chatNotice } from "@/lib/chat/notices";
 import { conversationPath } from "@/lib/chat/paths";
 import { chatTime } from "@/lib/chat/format";
-import { Card } from "@/components/ui/card";
+import { Icon } from "@/components/ui/icon";
+import { Avatar, EmptyState, Notice } from "@/components/social/social-ui";
 import { PageTitle } from "@/components/ui/page-title";
 
 /**
@@ -15,6 +16,10 @@ import { PageTitle } from "@/components/ui/page-title";
  * la más reciente primero. Mismo guard que `/matches`. Cada persona sale como
  * `CandidateDTO` (lista blanca); sin vista previa de los mensajes, solo si hay
  * alguno sin leer.
+ *
+ * Sesión 116: lista de chats de app social (avatar de iniciales, nombre,
+ * compatibilidad, hora del último mensaje y «Nuevo»), y estado vacío con la
+ * mascota y llamada a Matches. Sin vista previa del texto, como antes.
  */
 
 export const metadata: Metadata = {
@@ -50,40 +55,81 @@ export default async function MessagesPage({
       </div>
 
       {notice ? (
-        <p
-          role="status"
-          data-testid="chat-notice"
-          className="rounded-[var(--radius)] border border-[var(--border)] p-3 text-sm"
-        >
+        <Notice icon="chat" testId="chat-notice">
           {notice}
-        </p>
+        </Notice>
       ) : null}
 
       {conversations.length === 0 ? (
-        <Card className="flex flex-col gap-2" data-testid="conversations-empty">
-          <p>Todavía no tienes conversaciones.</p>
-          <p className="text-sm text-[var(--muted)]">
-            Cuando hagas match con alguien, podréis escribiros aquí. Mira tus{" "}
-            <Link href={MATCHES_PATH} className="underline">
-              matches
+        <div data-testid="conversations-empty">
+          <EmptyState
+            mascot="chat"
+            title="Todavía no tienes conversaciones."
+            action={{ href: MATCHES_PATH, label: "Ver mis matches", icon: "heart" }}
+          >
+            Cuando hagas match con alguien, se abrirá un chat aquí para que quedéis a ver
+            piso. ¿Aún no tienes matches?{" "}
+            <Link
+              prefetch={false}
+              href={EXPLORE_PATH}
+              className="font-semibold text-[var(--accent)] hover:underline"
+            >
+              Explora compañeros
             </Link>
             .
-          </p>
-        </Card>
+          </EmptyState>
+        </div>
       ) : (
-        <ul className="flex flex-col gap-3" aria-label="Conversaciones">
-          {conversations.map((c) => {
+        <ul
+          className="flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-card)]"
+          aria-label="Conversaciones"
+        >
+          {conversations.map((c, index) => {
             const name = c.person?.fullName ?? "Persona no disponible";
             return (
-              <li key={c.id}>
+              <li
+                key={c.id}
+                data-reveal
+                style={
+                  {
+                    "--reveal-delay": `${Math.min(index, 6) * 0.04}s`,
+                  } as React.CSSProperties
+                }
+                className="border-b border-[var(--border)] last:border-b-0"
+              >
                 <Link
+                  prefetch={false}
                   href={conversationPath(c.id)}
-                  className="flex items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--border)] p-4 hover:bg-[var(--surface)]"
                   data-testid="conversation-link"
+                  data-sfx="click"
+                  className="group flex items-center gap-4 px-4 py-4 transition-colors hover:bg-[var(--surface)] focus-visible:bg-[var(--surface)] focus-visible:outline-none sm:px-5"
                 >
-                  <span className="flex min-w-0 flex-col">
-                    <span className={c.unread ? "font-medium" : undefined}>{name}</span>
-                    <span className="text-xs text-[var(--muted)]">
+                  {c.person ? (
+                    <Avatar seed={c.person.id} name={name} />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[20px] bg-[var(--surface)] text-[var(--muted)]"
+                    >
+                      <Icon name="user" className="h-6 w-6" />
+                    </span>
+                  )}
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="flex items-center gap-2">
+                      <span
+                        className={`truncate text-base tracking-tight ${c.unread ? "font-bold" : "font-semibold"}`}
+                      >
+                        {name}
+                      </span>
+                      {c.person ? (
+                        <span className="shrink-0 rounded-full bg-[var(--surface)] px-2 py-0.5 text-xs font-bold text-[var(--accent)]">
+                          {c.person.score}%
+                        </span>
+                      ) : null}
+                    </span>
+                    <span
+                      className={`truncate text-sm ${c.unread ? "font-semibold text-[var(--foreground)]" : "text-[var(--muted)]"}`}
+                    >
                       {c.lastMessageAt
                         ? `Último mensaje: ${chatTime(c.lastMessageAt)}`
                         : "Sin mensajes todavía"}
@@ -91,12 +137,17 @@ export default async function MessagesPage({
                   </span>
                   {c.unread ? (
                     <span
-                      className="shrink-0 rounded-full bg-[var(--accent)] px-2 py-0.5 text-xs text-[var(--accent-foreground)]"
+                      className="pop-in shrink-0 rounded-full bg-[var(--accent)] px-2.5 py-1 text-xs font-bold text-[var(--accent-foreground)]"
                       data-testid="unread"
                     >
                       Nuevo<span className="sr-only"> mensaje sin leer</span>
                     </span>
-                  ) : null}
+                  ) : (
+                    <Icon
+                      name="arrowRight"
+                      className="h-4 w-4 shrink-0 text-[var(--muted)] transition-transform group-hover:translate-x-1"
+                    />
+                  )}
                 </Link>
               </li>
             );
