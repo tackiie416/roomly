@@ -13,7 +13,7 @@ import {
 import { preferencesFormValues } from "@/lib/validation/preferences-form";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { PreferencesForm } from "@/components/onboarding/preferences-form";
-import { Card } from "@/components/ui/card";
+import { Notice } from "@/components/social/social-ui";
 import { PageTitle } from "@/components/ui/page-title";
 
 /**
@@ -64,40 +64,41 @@ export default async function OwnPreferencesPage() {
   const completed = state.status === "complete";
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-65px)] max-w-xl flex-col justify-center p-4 sm:p-8">
-      <Card className="flex flex-col gap-6">
-        <div>
-          <PageTitle title="Tus preferencias de vivienda" mascot="search">
-            {completed
-              ? "La ciudad es obligatoria. El resto nos ayuda a afinar tus matches."
-              : "Todo es opcional hasta que termines de configurar tu cuenta."}
-          </PageTitle>
-        </div>
-        {!completed ? (
-          <p className="rounded-[var(--radius)] border border-[var(--border)] p-3 text-sm">
-            Todavía no has terminado de configurar tu cuenta.{" "}
-            <Link href={ONBOARDING_PREFERENCES_PATH} className="underline">
-              Termínala aquí
-            </Link>{" "}
-            (hace falta elegir ciudad).
-          </p>
-        ) : null}
-        {preferences === null ? (
-          <p className="text-sm text-[var(--muted)]">
-            Aún no tienes preferencias guardadas.
-          </p>
-        ) : null}
-        <PreferencesForm
-          cities={cities}
-          universities={universities.data}
-          neighborhoods={neighborhoods.data}
-          initialValues={preferences ? preferencesFormValues(preferences) : {}}
-          submitAction={submitOwnPreferences}
-          submitLabel="Guardar preferencias"
-          cityRequired={completed}
-        />
-      </Card>
-      <div className="mt-4 self-center">
+    <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:p-8">
+      <PageTitle title="Tus preferencias de vivienda" mascot="search">
+        {completed
+          ? "La ciudad es obligatoria. El resto nos ayuda a afinar tus matches."
+          : "Todo es opcional hasta que termines de configurar tu cuenta."}
+      </PageTitle>
+      {!completed ? (
+        <Notice icon="flag">
+          Todavía no has terminado de configurar tu cuenta.{" "}
+          <Link
+            prefetch={false}
+            href={ONBOARDING_PREFERENCES_PATH}
+            className="font-semibold text-[var(--highlight)] underline"
+          >
+            Termínala aquí
+          </Link>{" "}
+          (hace falta elegir ciudad).
+        </Notice>
+      ) : null}
+      {preferences === null ? (
+        <p className="inline-flex items-center gap-2 self-start rounded-full bg-[var(--card)] px-3.5 py-1.5 text-sm text-[var(--muted)] shadow-[var(--shadow-card)]">
+          Aún no tienes preferencias guardadas.
+        </p>
+      ) : null}
+      <PreferencesForm
+        cities={cities}
+        universities={universities.data}
+        neighborhoods={neighborhoods.data}
+        initialValues={preferences ? preferencesFormValues(preferences) : {}}
+        submitAction={submitOwnPreferences}
+        submitLabel="Guardar preferencias"
+        cityRequired={completed}
+        wide
+      />
+      <div className="self-center">
         <SignOutButton />
       </div>
     </main>

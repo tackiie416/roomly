@@ -6,6 +6,50 @@ próximos pasos.**
 
 ---
 
+## 2026-12-18 — Sesión 116: toda la app con la energía del test
+
+Petición del propietario: que Compañeros compatibles, Matches, Mensajes, Tus
+habitaciones, Tu perfil, Tus preferencias y Ajustes tengan la misma vida que
+el test. Solo presentación; sin cambios de lógica, datos ni migraciones.
+Rama `claude/app-viva`, un commit por apartado, sin merge.
+
+Compañeros compatibles, Matches y Ajustes ya se rediseñaron en la sesión 115
+(PR #80, en `master`). Staging no lo muestra porque no hay créditos en
+Netlify: las capturas del propietario son de la versión anterior.
+
+- `/mensajes`:
+  - lista de chats con avatar de iniciales, nombre, compatibilidad, hora del
+    último mensaje y «Nuevo»;
+  - estado vacío con la mascota y llamadas a Matches y Explorar;
+  - sigue sin mostrar el texto de los mensajes.
+- `/habitaciones`:
+  - «Nueva habitación» protagonista;
+  - tarjetas en rejilla con la portada del barrio, el estado como insignia,
+    el precio, chips y botones; «Borrar» se ve distinto de las demás
+    acciones;
+  - estado vacío con los tres pasos para crear la primera;
+  - sin fotos reales en el listado: firmarlas exige service_role, y esta
+    página no lo usa (`rooms-crud-pages.test.tsx`).
+- `/perfil`:
+  - «Así te ven» (vista previa en directo) y «Perfil completado»;
+  - bloques, «¿Qué estás buscando?» como tarjetas, contador en «Sobre ti» y
+    validación en tiempo real;
+  - sin foto de perfil: M3 sigue fuera de alcance.
+- `/preferencias`:
+  - dos columnas desde `lg`;
+  - deslizadores de presupuesto como mejora progresiva (`budget-slider.tsx`,
+    sin `name`: escriben en `budget_min` y `budget_max`) y una explicación
+    del rango;
+  - el onboarding sigue en una columna.
+- Sin skeleton loading, por lo mismo que en la sesión 115: los 307 de los
+  guards de cada página.
+
+Comprobado en local: `format:check`, lint, typecheck, `test` 2166/2166 y E1
+90/90. Capturas en móvil y escritorio, sin errores de consola. **Sin
+desplegar.**
+
+---
+
 ## 2026-12-17 — Sesión 115: Matches, Compañeros compatibles y Ajustes como app social
 
 Petición del propietario: que estas tres pantallas dejen de ser texto en

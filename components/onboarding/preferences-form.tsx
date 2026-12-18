@@ -18,6 +18,7 @@ import {
   labelClass,
 } from "./form-controls";
 import { useLiveValidation } from "./live-validation";
+import { BudgetSlider } from "./budget-slider";
 
 /**
  * Formulario de preferencias de vivienda: paso 2 del onboarding (por
@@ -39,14 +40,16 @@ function Section({
   title,
   hint,
   children,
+  className = "",
 }: {
   icon: IconName;
   title: string;
   hint: string;
   children: ReactNode;
+  className?: string;
 }) {
   return (
-    <section className="form-section flex flex-col gap-5">
+    <section className={`form-section flex flex-col gap-5 ${className}`}>
       <header className="flex items-center gap-3">
         <span
           aria-hidden="true"
@@ -87,6 +90,7 @@ export function PreferencesForm({
   submitAction = submitOnboardingPreferences,
   submitLabel = "Terminar",
   cityRequired = true,
+  wide = false,
 }: {
   cities: Option[];
   universities: CityScopedOption[];
@@ -96,6 +100,8 @@ export function PreferencesForm({
   submitLabel?: string;
   /** El `required` del navegador; la regla real la aplica el servidor. */
   cityRequired?: boolean;
+  /** Sesión 116: en `/preferencias`, bloques en dos columnas desde `lg`. */
+  wide?: boolean;
 }) {
   const [state, action] = useActionState(submitAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
@@ -115,6 +121,7 @@ export function PreferencesForm({
     (neighborhood) => neighborhood.city_id === cityId
   );
 
+  const full = wide ? "lg:col-span-2" : "";
   const described = (key: string) => (errors[key] ? `${key}-error` : undefined);
   const describedLive = (key: string) =>
     [errors[key] ? `${key}-error` : null, `${key}-live`].filter(Boolean).join(" ");
@@ -193,7 +200,7 @@ export function PreferencesForm({
       ref={formRef}
       key={JSON.stringify(state.values ?? null)}
       action={action}
-      className="flex flex-col gap-5"
+      className={wide ? "grid gap-5 lg:grid-cols-2" : "flex flex-col gap-5"}
     >
       <Section icon="pin" title="Dónde" hint="La ciudad es lo único obligatorio.">
         <div data-field>
@@ -290,6 +297,7 @@ export function PreferencesForm({
               pairMessage: "El máximo no puede ser menor que el mínimo.",
             })}
           </div>
+          <BudgetSlider />
         </fieldset>
 
         <fieldset>
@@ -303,7 +311,12 @@ export function PreferencesForm({
         </fieldset>
       </Section>
 
-      <Section icon="compass" title="Zonas" hint="Marca los barrios que te gustan.">
+      <Section
+        icon="compass"
+        title="Zonas"
+        hint="Marca los barrios que te gustan."
+        className={full}
+      >
         <fieldset
           key={`neighborhoods-${cityId}`}
           aria-describedby={described("preferred_neighborhood_ids")}
@@ -335,6 +348,7 @@ export function PreferencesForm({
         icon="users"
         title="Con quién"
         hint="Cuántas personas te gustaría tener en casa."
+        className={full}
       >
         <fieldset>
           <legend className={labelClass}>
@@ -350,17 +364,19 @@ export function PreferencesForm({
         </fieldset>
       </Section>
 
-      <FormError message={state.formError} />
-      {state.success ? (
-        <p
-          role="status"
-          className="pop-in flex items-center gap-2 text-sm font-medium text-[var(--success)]"
-        >
-          <Icon name="check" className="h-4 w-4" strokeWidth={2.4} />
-          {state.success}
-        </p>
-      ) : null}
-      <SubmitButton label={submitLabel} pendingLabel="Guardando…" arrow />
+      <div className={`flex flex-col gap-5 ${full}`}>
+        <FormError message={state.formError} />
+        {state.success ? (
+          <p
+            role="status"
+            className="pop-in flex items-center gap-2 text-sm font-medium text-[var(--success)]"
+          >
+            <Icon name="check" className="h-4 w-4" strokeWidth={2.4} />
+            {state.success}
+          </p>
+        ) : null}
+        <SubmitButton label={submitLabel} pendingLabel="Guardando…" arrow />
+      </div>
     </form>
   );
 }
